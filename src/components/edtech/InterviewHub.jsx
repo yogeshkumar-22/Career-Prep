@@ -1,0 +1,240 @@
+import React, { useState, useEffect } from 'react';
+import {
+  MessageSquareText,
+  Code2,
+  Bookmark,
+  ChevronDown,
+  ChevronUp,
+  Search,
+} from 'lucide-react';
+import { INTERVIEW_QUESTIONS_BANK } from '../../data/docsAndInterviewData';
+import CodingArena from '../placement/CodingArena';
+
+const TOPICS = ['All', 'OS', 'DBMS', 'CN', 'OOP', 'System Design', 'Web Dev', 'HR / Behavioral'];
+
+export default function InterviewHub({
+  initialSubTab,
+  initialTopic,
+  initialCompanyFilter,
+  initialProblemId,
+  solvedProblemIds,
+  onMarkProblemSolved,
+  onOpenCompanyInVault,
+  bookmarkedIds,
+  onToggleBookmark,
+  onToast,
+}) {
+  const [subTab, setSubTab] = useState(initialSubTab || 'arena');
+  const [topicFilter, setTopicFilter] = useState(initialTopic || 'All');
+  const [searchQ, setSearchQ] = useState('');
+  const [expandedId, setExpandedId] = useState(INTERVIEW_QUESTIONS_BANK[0].id);
+
+  useEffect(() => {
+    if (initialSubTab) setSubTab(initialSubTab);
+  }, [initialSubTab]);
+
+  useEffect(() => {
+    if (initialTopic) {
+      setTopicFilter(initialTopic);
+      setSubTab('questions');
+    }
+  }, [initialTopic]);
+
+  const filteredQuestions = INTERVIEW_QUESTIONS_BANK.filter((item) => {
+    const byTopic = topicFilter === 'All' || item.topic === topicFilter;
+    const byText =
+      !searchQ.trim() ||
+      item.question.toLowerCase().includes(searchQ.toLowerCase()) ||
+      item.companies.join(' ').toLowerCase().includes(searchQ.toLowerCase());
+    return byTopic && byText;
+  });
+
+  return (
+    <div>
+      {/* Top Sub-Navigation Switcher: Coding Arena vs Interview Questions Bank */}
+      <div className="border-b border-[var(--ed-border)] bg-[var(--ed-surface)]">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setSubTab('arena')}
+              className={`inline-flex cursor-pointer items-center gap-2 rounded-[6px] px-4 py-2 font-mono text-[12.5px] font-bold transition-colors ${
+                subTab === 'arena'
+                  ? 'bg-[var(--ed-green)] text-white'
+                  : 'border border-[var(--ed-border)] bg-[var(--ed-bg)] text-[var(--ed-text-secondary)] hover:text-[var(--ed-text)]'
+              }`}
+            >
+              <Code2 className="h-4 w-4" />
+              <span>Coding Practice Arena (Open Access)</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setSubTab('questions')}
+              className={`inline-flex cursor-pointer items-center gap-2 rounded-[6px] px-4 py-2 font-mono text-[12.5px] font-bold transition-colors ${
+                subTab === 'questions'
+                  ? 'bg-[var(--ed-green)] text-white'
+                  : 'border border-[var(--ed-border)] bg-[var(--ed-bg)] text-[var(--ed-text-secondary)] hover:text-[var(--ed-text)]'
+              }`}
+            >
+              <MessageSquareText className="h-4 w-4" />
+              <span>Core CS &amp; HR Interview Questions ({INTERVIEW_QUESTIONS_BANK.length})</span>
+            </button>
+          </div>
+
+          <span className="font-mono text-[11.5px] text-[var(--ed-text-muted)]">
+            All Easy, Medium &amp; Hard problems unlocked for every student
+          </span>
+        </div>
+      </div>
+
+      {subTab === 'arena' ? (
+        <CodingArena
+          initialCompanyFilter={initialCompanyFilter}
+          initialProblemId={initialProblemId}
+          solvedProblemIds={solvedProblemIds}
+          onMarkProblemSolved={onMarkProblemSolved}
+          onOpenCompanyInVault={onOpenCompanyInVault}
+          onToast={onToast}
+        />
+      ) : (
+        <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <div className="ed-eyebrow text-[var(--ed-green)]">
+                // INTERVIEW PREPARATION BANK
+              </div>
+              <h1 className="mt-1.5 text-2xl font-bold text-[var(--ed-text)] sm:text-3xl">
+                Core CS, System Design &amp; HR Interview Questions
+              </h1>
+              <p className="mt-1.5 text-[14.5px] text-[var(--ed-text-secondary)]">
+                Concise 30-second model answers + deep-dive follow-ups asked by campus recruiters.
+              </p>
+            </div>
+
+            <div className="relative w-full sm:w-64">
+              <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[var(--ed-text-muted)]" />
+              <input
+                type="text"
+                value={searchQ}
+                onChange={(e) => setSearchQ(e.target.value)}
+                placeholder="Filter topic or company..."
+                className="h-9 w-full rounded-[6px] border border-[var(--ed-border)] bg-[var(--ed-surface)] pr-3 pl-9 text-[13px] text-[var(--ed-text)] outline-none focus:border-[var(--ed-green)]"
+              />
+            </div>
+          </div>
+
+          {/* Topic Filter Pills */}
+          <div className="mt-5 flex flex-wrap gap-2">
+            {TOPICS.map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => setTopicFilter(t)}
+                className={`cursor-pointer rounded-full px-3.5 py-1.5 font-mono text-[11.5px] font-bold transition-colors ${
+                  topicFilter === t
+                    ? 'bg-[var(--ed-green)] text-white'
+                    : 'border border-[var(--ed-border)] bg-[var(--ed-surface)] text-[var(--ed-text-secondary)] hover:border-[var(--ed-green)]'
+                }`}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+
+          {/* Accordion Q&A List */}
+          <div className="mt-6 space-y-3">
+            {filteredQuestions.map((q) => {
+              const isOpen = expandedId === q.id;
+              const bKey = `iq:${q.id}`;
+              const isSaved = bookmarkedIds.includes(bKey);
+              return (
+                <div key={q.id} className="ed-card overflow-hidden">
+                  <div className="flex items-start justify-between gap-3 p-5">
+                    <button
+                      type="button"
+                      onClick={() => setExpandedId(isOpen ? null : q.id)}
+                      className="flex-1 cursor-pointer text-left"
+                    >
+                      <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+                        <span className="rounded bg-[var(--ed-green-soft)] px-2 py-0.5 font-bold text-[var(--ed-green)]">
+                          {q.topic}
+                        </span>
+                        <span className="rounded border border-[var(--ed-border)] bg-[var(--ed-bg)] px-2 py-0.5 text-[var(--ed-text-muted)]">
+                          {q.difficulty}
+                        </span>
+                        {q.companies.map((c) => (
+                          <span
+                            key={c}
+                            className="text-[var(--ed-text-muted)]"
+                          >
+                            • {c}
+                          </span>
+                        ))}
+                      </div>
+                      <h2 className="mt-2 text-[16px] font-bold text-[var(--ed-text)]">
+                        {q.question}
+                      </h2>
+                    </button>
+
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onToggleBookmark({
+                            id: bKey,
+                            title: q.question,
+                            meta: `${q.topic} Interview Q&A`,
+                            portal: 'interview',
+                            subTab: 'questions',
+                            topic: q.topic,
+                          })
+                        }
+                        title="Bookmark for revision"
+                        className={`cursor-pointer rounded p-1.5 ${
+                          isSaved
+                            ? 'bg-[var(--ed-green-soft)] text-[var(--ed-green)]'
+                            : 'text-[var(--ed-text-muted)] hover:bg-[var(--ed-hover)]'
+                        }`}
+                      >
+                        <Bookmark className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setExpandedId(isOpen ? null : q.id)}
+                        className="cursor-pointer rounded p-1.5 text-[var(--ed-text-muted)] hover:bg-[var(--ed-hover)]"
+                      >
+                        {isOpen ? (
+                          <ChevronUp className="h-4 w-4" />
+                        ) : (
+                          <ChevronDown className="h-4 w-4" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  {isOpen && (
+                    <div className="border-t border-[var(--ed-border)] bg-[var(--ed-bg)] p-5">
+                      <div className="ed-eyebrow text-[var(--ed-green)]">
+                        MODEL INTERVIEW ANSWER
+                      </div>
+                      <p className="mt-2 text-[14.5px] leading-relaxed text-[var(--ed-text)]">
+                        {q.shortAnswer}
+                      </p>
+                      <div className="mt-4 rounded-[6px] border border-[var(--ed-border)] bg-[var(--ed-surface)] p-3 text-[13px] text-[var(--ed-text-secondary)]">
+                        <strong className="font-mono text-[11px] text-[var(--ed-green)]">
+                          LIKELY FOLLOW-UP:{' '}
+                        </strong>
+                        {q.followUp}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -5,7 +5,6 @@ import {
   XCircle,
   RotateCcw,
   Lightbulb,
-  Lock,
   Unlock,
   Code2,
   Terminal,
@@ -161,7 +160,7 @@ export default function CodingArena({
           if (allPassed && isSubmit) {
             onMarkProblemSolved(activeProblem.id);
             onToast(
-              `Accepted! "${activeProblem.title}" solved — Company Fit & Readiness updated`
+              `Accepted! "${activeProblem.title}" solved (+50 XP) — Company Fit updated`
             );
           }
         } else {
@@ -207,7 +206,7 @@ export default function CodingArena({
 
           if (isSubmit) {
             onMarkProblemSolved(activeProblem.id);
-            onToast(`Accepted (${lang.toUpperCase()})! "${activeProblem.title}" marked solved`);
+            onToast(`Accepted (${lang.toUpperCase()})! "${activeProblem.title}" solved (+50 XP)`);
           }
         }
       } catch (err) {
@@ -243,97 +242,94 @@ export default function CodingArena({
       : (CAMPUS_COMPANIES.find((c) => c.id === companyFilter)?.name || 'RECRUITER').toUpperCase();
 
   return (
-    <div className="mx-auto max-w-7xl px-3 py-6 sm:px-6 sm:py-8 space-y-6">
-      {/* TOP PROGRESSION & FILTER HEADER BOX */}
-      <div className="nb-card-lg p-6">
+    <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 space-y-5">
+      {/* Top Open-Access Filter & Progress Header */}
+      <div className="ed-card p-5 sm:p-6">
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
           <div>
-            <span className="nb-sticker bg-[#FDA4AF]">
-              MODULE 04 // 2ND-YEAR TO FINAL-YEAR CODING ARENA
-            </span>
-            <h1 className="oc-h2 mt-3 text-[var(--nb-ink)]">
-              Company-Wise OA Practice &amp; Readiness Ladder.
+            <div className="ed-eyebrow text-[var(--ed-green)]">
+              // OPEN-ACCESS COMPANY CODING ARENA
+            </div>
+            <h1 className="mt-1.5 text-2xl font-bold text-[var(--ed-text)]">
+              Company-Wise OA Practice &amp; Readiness Tracker
             </h1>
           </div>
 
-          {/* Tactile Easy -> Medium -> Hard Stamp Gates */}
-          <div className="flex flex-wrap gap-2">
-            <span className="nb-sticker bg-[#A3E635] px-3 py-1.5">
+          {/* All Levels Openly Accessible Progress Badges */}
+          <div className="flex flex-wrap gap-2 font-mono text-[11.5px] font-bold tabular-nums">
+            <button
+              type="button"
+              onClick={() => setDifficultyFilter('Easy')}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-[6px] border border-[var(--ed-green-border)] bg-[var(--ed-green-soft)] px-3 py-1.5 text-[var(--ed-green)]"
+            >
               <Unlock className="h-3.5 w-3.5" />
-              LVL 1 EASY: {easySolved}/4
-            </span>
-            <span
-              className={`nb-sticker px-3 py-1.5 ${
-                easySolved >= 2 ? 'bg-[#FDE047]' : 'bg-[#EAE6DC]'
-              }`}
+              <span>EASY: {easySolved}/4</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setDifficultyFilter('Medium')}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-[6px] border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-amber-600 dark:text-amber-400"
             >
-              {easySolved >= 2 ? (
-                <Unlock className="h-3.5 w-3.5" />
-              ) : (
-                <Lock className="h-3.5 w-3.5" />
-              )}
-              LVL 2 MEDIUM: {mediumSolved}/5
-            </span>
-            <span
-              className={`nb-sticker px-3 py-1.5 ${
-                mediumSolved >= 2 ? 'bg-[#FDA4AF]' : 'bg-[#EAE6DC]'
-              }`}
+              <Unlock className="h-3.5 w-3.5" />
+              <span>MEDIUM: {mediumSolved}/5</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setDifficultyFilter('Hard')}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-[6px] border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-rose-600 dark:text-rose-400"
             >
-              {mediumSolved >= 2 ? (
-                <Unlock className="h-3.5 w-3.5" />
-              ) : (
-                <Lock className="h-3.5 w-3.5" />
-              )}
-              LVL 3 HARD: {hardSolved}/3
-            </span>
+              <Unlock className="h-3.5 w-3.5" />
+              <span>HARD: {hardSolved}/3</span>
+            </button>
           </div>
         </div>
 
-        {/* Company Dropdown + Difficulty Pills + Thick Readiness Meter */}
-        <div className="mt-5 grid grid-cols-1 items-center gap-4 border-t-2 border-dashed border-[var(--nb-border)]/30 pt-5 lg:grid-cols-12">
+        <div className="mt-5 grid grid-cols-1 items-center gap-4 border-t border-[var(--ed-border)] pt-4 lg:grid-cols-12">
           <div className="flex flex-wrap items-center gap-2.5 lg:col-span-7">
             <select
               value={companyFilter}
               onChange={(e) => setCompanyFilter(e.target.value)}
               aria-label="Filter by Campus Company"
-              className="h-9 border-2 border-[var(--nb-border)] bg-[var(--nb-card)] px-3 font-mono text-[12px] font-bold text-[var(--nb-ink)] shadow-[2px_2px_0px_var(--nb-shadow)] outline-none"
+              className="h-9 rounded-[6px] border border-[var(--ed-border)] bg-[var(--ed-bg)] px-3 font-mono text-[12px] font-bold text-[var(--ed-text)] outline-none focus:border-[var(--ed-green)]"
             >
-              <option value="all">ALL CAMPUS COMPANIES (8)</option>
+              <option value="all">All Campus Companies (8)</option>
               {CAMPUS_COMPANIES.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {c.name.toUpperCase()} (₹{c.latestCtcLpa}L)
+                  {c.name} (₹{c.latestCtcLpa}L)
                 </option>
               ))}
             </select>
 
-            <div className="inline-flex border-2 border-[var(--nb-border)] bg-[var(--nb-subtle)] p-0.5 font-mono text-[11.5px] font-bold">
+            <div className="inline-flex rounded-[6px] border border-[var(--ed-border)] bg-[var(--ed-bg)] p-0.5 font-mono text-[11.5px] font-bold">
               {['All', 'Easy', 'Medium', 'Hard'].map((diff) => (
                 <button
                   key={diff}
                   type="button"
                   onClick={() => setDifficultyFilter(diff)}
-                  className={`cursor-pointer px-3 py-1 transition-colors ${
+                  className={`cursor-pointer rounded-[5px] px-3 py-1 transition-colors ${
                     difficultyFilter === diff
-                      ? 'border border-[#111111] bg-[#A3E635] text-[#111111]'
-                      : 'text-[var(--nb-muted)] hover:text-[var(--nb-ink)]'
+                      ? 'bg-[var(--ed-green)] text-white'
+                      : 'text-[var(--ed-text-secondary)] hover:text-[var(--ed-text)]'
                   }`}
                 >
-                  {diff.toUpperCase()}
+                  {diff}
                 </button>
               ))}
             </div>
           </div>
 
-          <div className="border-2 border-[var(--nb-border)] bg-[var(--nb-subtle)] p-3 lg:col-span-5">
+          <div className="rounded-[6px] border border-[var(--ed-border)] bg-[var(--ed-bg)] p-3 lg:col-span-5">
             <div className="flex items-center justify-between font-mono text-[11px] font-bold tabular-nums">
-              <span className="truncate">READINESS // {activeCompanyName}</span>
-              <span>
+              <span className="truncate text-[var(--ed-text-secondary)]">
+                READINESS // {activeCompanyName}
+              </span>
+              <span className="text-[var(--ed-green)]">
                 {targetSolved}/{targetPool.length} ({readinessPct}%)
               </span>
             </div>
-            <div className="mt-1.5 h-3 w-full border-2 border-[#111111] bg-white">
+            <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[var(--ed-border)]">
               <div
-                className="h-full bg-[#A3E635] transition-all duration-300"
+                className="h-full bg-[var(--ed-green)] transition-all duration-300"
                 style={{ width: `${readinessPct}%` }}
               />
             </div>
@@ -341,25 +337,17 @@ export default function CodingArena({
         </div>
       </div>
 
-      {/* 3-ZONE NEO-BRUTALIST CODING WORKBENCH */}
-      <div className="nb-card-lg grid grid-cols-1 overflow-hidden lg:grid-cols-12">
-        {/* Zone 1: Problem Ladder */}
-        <aside className="border-b-2 border-[var(--nb-border)] lg:col-span-3 lg:border-r-2 lg:border-b-0">
-          <div className="border-b-2 border-[var(--nb-border)] bg-[#111111] px-4 py-2.5 font-mono text-[11px] font-bold text-[#FDE047]">
-            PROBLEM LADDER ({filteredProblems.length})
+      {/* 3-Zone Workspace */}
+      <div className="ed-card grid grid-cols-1 overflow-hidden lg:grid-cols-12">
+        {/* Problem List */}
+        <aside className="border-b border-[var(--ed-border)] lg:col-span-3 lg:border-r lg:border-b-0">
+          <div className="border-b border-[var(--ed-border)] bg-[var(--ed-subtle)] px-4 py-2.5 font-mono text-[11px] font-bold text-[var(--ed-text-muted)]">
+            PROBLEMS ({filteredProblems.length})
           </div>
-
-          <div className="max-h-[680px] divide-y-2 divide-[var(--nb-border)] overflow-y-auto">
+          <div className="max-h-[680px] divide-y divide-[var(--ed-border)] overflow-y-auto">
             {filteredProblems.map((prob) => {
               const isSelected = prob.id === activeProblem.id;
               const isSolved = solvedProblemIds.includes(prob.id);
-              const diffBg =
-                prob.difficulty === 'Easy'
-                  ? 'bg-[#A3E635]'
-                  : prob.difficulty === 'Medium'
-                  ? 'bg-[#FDE047]'
-                  : 'bg-[#FDA4AF]';
-
               return (
                 <button
                   key={prob.id}
@@ -367,28 +355,33 @@ export default function CodingArena({
                   onClick={() => setActiveProblemId(prob.id)}
                   className={`flex w-full cursor-pointer flex-col items-start p-3.5 px-4 text-left transition-colors ${
                     isSelected
-                      ? 'bg-[#FDE047]/45'
-                      : 'bg-[var(--nb-card)] hover:bg-[var(--nb-subtle)]'
+                      ? 'bg-[var(--ed-green-soft)]'
+                      : 'bg-[var(--ed-surface)] hover:bg-[var(--ed-hover)]'
                   }`}
                 >
-                  <div className="flex w-full items-center justify-between gap-2">
+                  <div className="flex w-full items-center justify-between gap-2 font-mono text-[11px] font-bold">
                     <span
-                      className={`border border-[#111111] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#111111] ${diffBg}`}
+                      className={
+                        prob.difficulty === 'Easy'
+                          ? 'text-[var(--ed-green)]'
+                          : prob.difficulty === 'Medium'
+                          ? 'text-amber-500'
+                          : 'text-rose-500'
+                      }
                     >
-                      #{prob.number} {prob.difficulty.toUpperCase()}
+                      #{prob.number} • {prob.difficulty}
                     </span>
                     {isSolved && (
-                      <span className="inline-flex items-center gap-1 border border-[#111111] bg-[#A3E635] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#111111]">
-                        <CheckCircle2 className="h-3 w-3" />
-                        SOLVED
+                      <span className="inline-flex items-center gap-1 text-[10.5px] text-[var(--ed-green)]">
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        Solved
                       </span>
                     )}
                   </div>
-
-                  <div className="mt-1.5 font-mono text-[13px] font-bold leading-snug text-[var(--nb-ink)]">
+                  <div className="mt-1 text-[13.5px] font-semibold text-[var(--ed-text)]">
                     {prob.title}
                   </div>
-                  <div className="mt-0.5 font-mono text-[10.5px] text-[var(--nb-faint)]">
+                  <div className="mt-0.5 font-mono text-[11px] text-[var(--ed-text-muted)]">
                     {prob.topic}
                   </div>
                 </button>
@@ -397,40 +390,41 @@ export default function CodingArena({
           </div>
         </aside>
 
-        {/* Zone 2: Problem Statement, Campus Stickers, Examples & Hints */}
-        <div className="border-b-2 border-[var(--nb-border)] bg-[var(--nb-card)] p-5 sm:p-6 lg:col-span-4 lg:border-r-2 lg:border-b-0">
-          <div className="flex flex-wrap items-center gap-2">
+        {/* Problem Statement */}
+        <div className="border-b border-[var(--ed-border)] bg-[var(--ed-surface)] p-5 sm:p-6 lg:col-span-4 lg:border-r lg:border-b-0">
+          <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] font-bold">
             <span
-              className={`nb-sticker ${
+              className={`rounded px-2 py-0.5 ${
                 activeProblem.difficulty === 'Easy'
-                  ? 'bg-[#A3E635]'
+                  ? 'bg-[var(--ed-green-soft)] text-[var(--ed-green)]'
                   : activeProblem.difficulty === 'Medium'
-                  ? 'bg-[#FDE047]'
-                  : 'bg-[#FDA4AF]'
+                  ? 'bg-amber-500/15 text-amber-500'
+                  : 'bg-rose-500/15 text-rose-500'
               }`}
             >
               {activeProblem.difficulty}
             </span>
-            <span className="nb-sticker bg-[#7DD3FC]">{activeProblem.topic}</span>
+            <span className="rounded border border-[var(--ed-border)] bg-[var(--ed-bg)] px-2 py-0.5 text-[var(--ed-text-secondary)]">
+              {activeProblem.topic}
+            </span>
           </div>
 
-          <h2 className="oc-h3 mt-3 text-[var(--nb-ink)]">
+          <h2 className="mt-3 text-xl font-bold text-[var(--ed-text)]">
             {activeProblem.number}. {activeProblem.title}
           </h2>
 
-          {/* Asked in Campus Drives Stickers */}
-          <div className="mt-3 flex flex-wrap gap-1.5">
+          <div className="mt-2.5 flex flex-wrap gap-1.5">
             {activeProblem.askedTags.map((tag) => (
               <span
                 key={tag}
-                className="border border-[#111111] bg-[#111111] px-2 py-0.5 font-mono text-[10.5px] font-bold text-[#A3E635]"
+                className="rounded border border-[var(--ed-green-border)] bg-[var(--ed-green-soft)] px-2 py-0.5 font-mono text-[10.5px] font-bold text-[var(--ed-green)]"
               >
                 {tag}
               </span>
             ))}
           </div>
 
-          <p className="mt-4 font-sans text-[14px] leading-relaxed text-[var(--nb-muted)]">
+          <p className="mt-4 text-[14.5px] leading-relaxed text-[var(--ed-text-secondary)]">
             {activeProblem.description}
           </p>
 
@@ -438,19 +432,17 @@ export default function CodingArena({
             {activeProblem.examples.map((ex, i) => (
               <div
                 key={i}
-                className="border-2 border-[var(--nb-border)] bg-[var(--nb-subtle)] p-3 font-mono text-[11.5px]"
+                className="rounded-[6px] border border-[var(--ed-border)] bg-[var(--ed-bg)] p-3 font-mono text-[12px]"
               >
-                <div className="font-bold text-[var(--nb-faint)]">
+                <div className="text-[10.5px] font-bold text-[var(--ed-text-muted)]">
                   EXAMPLE 0{i + 1}
                 </div>
-                <div className="mt-1 font-bold text-[var(--nb-ink)]">
-                  Input: {ex.input}
-                </div>
-                <div className="mt-0.5 font-bold text-[#059669]">
+                <div className="mt-1 text-[var(--ed-text)]">Input: {ex.input}</div>
+                <div className="mt-0.5 font-bold text-[var(--ed-green)]">
                   Output: {ex.output}
                 </div>
                 {ex.explanation && (
-                  <div className="mt-1 font-sans text-[12px] text-[var(--nb-muted)]">
+                  <div className="mt-1 font-sans text-[12px] text-[var(--ed-text-secondary)]">
                     {ex.explanation}
                   </div>
                 )}
@@ -458,45 +450,45 @@ export default function CodingArena({
             ))}
           </div>
 
-          <div className="mt-5 border-t-2 border-dashed border-[var(--nb-border)]/30 pt-4 font-mono text-[11px] font-bold">
-            <div className="flex justify-between">
-              <span>TARGET TIME: {activeProblem.timeTarget}</span>
+          <div className="mt-5 border-t border-[var(--ed-border)] pt-4 font-mono text-[11.5px] text-[var(--ed-text-secondary)]">
+            <div className="flex justify-between font-bold">
+              <span>TARGET: {activeProblem.timeTarget}</span>
               <span>SPACE: {activeProblem.spaceTarget}</span>
             </div>
-            <ul className="mt-2 space-y-1 font-normal text-[var(--nb-muted)]">
+            <ul className="mt-2 space-y-1 text-[var(--ed-text-muted)]">
               {activeProblem.constraints.map((c) => (
                 <li key={c}>• {c}</li>
               ))}
             </ul>
           </div>
 
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t-2 border-dashed border-[var(--nb-border)]/30 pt-4">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--ed-border)] pt-4">
             <button
               type="button"
               onClick={() => setShowHints((p) => !p)}
-              className="nb-btn inline-flex cursor-pointer items-center gap-1.5 bg-[#FDE047] px-2.5 py-1 font-mono text-[11px] font-bold text-[#111111]"
+              className="inline-flex cursor-pointer items-center gap-1.5 font-mono text-[12px] font-bold text-[var(--ed-green)] hover:underline"
             >
               <Lightbulb className="h-3.5 w-3.5" />
-              <span>{showHints ? 'HIDE HINTS' : 'SHOW HINTS'}</span>
+              <span>{showHints ? 'Hide Hints' : 'Show Approach Hints'}</span>
             </button>
 
             {activeProblem.companies[0] && (
               <button
                 type="button"
                 onClick={() => onOpenCompanyInVault(activeProblem.companies[0])}
-                className="inline-flex cursor-pointer items-center gap-1 font-mono text-[11px] font-bold underline"
+                className="inline-flex cursor-pointer items-center gap-1 font-mono text-[11.5px] font-medium text-[var(--ed-text-secondary)] hover:text-[var(--ed-green)]"
               >
                 <Building2 className="h-3.5 w-3.5" />
-                <span>COMPANY ARCHIVE</span>
+                <span>Recruiter Vault</span>
               </button>
             )}
           </div>
 
           {showHints && (
-            <div className="mt-3 space-y-2 border-2 border-[#111111] bg-[#FDE047]/40 p-3 font-sans text-[12.5px] font-medium text-[var(--nb-ink)]">
+            <div className="mt-3 space-y-2 rounded-[6px] border border-[var(--ed-green-border)] bg-[var(--ed-green-soft)] p-3 text-[13px] text-[var(--ed-text)]">
               {activeProblem.hints.map((h, idx) => (
                 <p key={idx}>
-                  <strong className="font-mono text-[11px]">
+                  <strong className="font-mono text-[11px] text-[var(--ed-green)]">
                     HINT {idx + 1}:{' '}
                   </strong>
                   {h}
@@ -506,17 +498,17 @@ export default function CodingArena({
           )}
         </div>
 
-        {/* Zone 3: Jet-Black Code IDE + Neo-Brutalist Runner Console */}
-        <div className="flex flex-col justify-between bg-[#111111] text-white lg:col-span-5">
+        {/* Code IDE & Live Runner */}
+        <div className="flex flex-col justify-between bg-[var(--ed-code-bg)] text-[var(--ed-code-text)] lg:col-span-5">
           <div>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-white/15 bg-[#191919] px-4 py-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[var(--ed-code-header)] px-4 py-2.5">
               <div className="flex items-center gap-2">
-                <Code2 className="h-4 w-4 text-[#A3E635]" />
+                <Code2 className="h-4 w-4 text-[#3FB950]" />
                 <select
                   value={lang}
                   onChange={(e) => setLang(e.target.value)}
                   aria-label="Programming Language"
-                  className="border-2 border-white/30 bg-[#111111] px-2.5 py-1 font-mono text-[11.5px] font-bold text-white outline-none focus:border-[#A3E635]"
+                  className="rounded border border-white/20 bg-black/40 px-2.5 py-1 font-mono text-[11.5px] font-bold text-white outline-none focus:border-[#3FB950]"
                 >
                   {LANGUAGES.map((l) => (
                     <option key={l.id} value={l.id}>
@@ -529,10 +521,10 @@ export default function CodingArena({
               <button
                 type="button"
                 onClick={handleResetCode}
-                className="inline-flex cursor-pointer items-center gap-1 border border-white/30 bg-white/10 px-2.5 py-1 font-mono text-[11px] font-bold text-white hover:bg-white/20"
+                className="inline-flex cursor-pointer items-center gap-1 rounded border border-white/15 bg-white/5 px-2.5 py-1 font-mono text-[11px] text-neutral-300 hover:text-white"
               >
                 <RotateCcw className="h-3 w-3" />
-                <span>RESET</span>
+                <span>Reset</span>
               </button>
             </div>
 
@@ -543,15 +535,15 @@ export default function CodingArena({
               spellCheck={false}
               rows={16}
               aria-label="Code Editor"
-              className="w-full resize-y border-b-2 border-white/15 bg-[#0D0D0D] p-4 font-mono text-[12.5px] leading-[1.6] text-[#F5F5F5] outline-none"
+              className="w-full resize-y border-b border-white/10 bg-transparent p-4 font-mono text-[12.5px] leading-[1.6] text-[#E6EDF3] outline-none"
             />
           </div>
 
           <div>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-white/15 bg-[#191919] px-4 py-2.5">
-              <div className="flex items-center gap-1.5 font-mono text-[11px] font-bold text-[#A3E635]">
-                <Terminal className="h-3.5 w-3.5" />
-                <span>OA_RUNNER // {activeProblem.testCases.length} TESTS</span>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[var(--ed-code-header)] px-4 py-2.5">
+              <div className="flex items-center gap-1.5 font-mono text-[11px] text-neutral-400">
+                <Terminal className="h-3.5 w-3.5 text-[#3FB950]" />
+                <span>TEST RUNNER ({activeProblem.testCases.length} CASES)</span>
               </div>
 
               <div className="flex items-center gap-2">
@@ -559,32 +551,31 @@ export default function CodingArena({
                   type="button"
                   disabled={isRunning}
                   onClick={() => executeTests(false)}
-                  className="inline-flex cursor-pointer items-center gap-1.5 border-2 border-white bg-white px-3 py-1.5 font-mono text-[11.5px] font-bold text-[#111111]"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-[5px] border border-white/20 bg-white/10 px-3 py-1.5 font-mono text-[11.5px] font-bold text-white hover:bg-white/20"
                 >
-                  <Play className="h-3 w-3" />
-                  <span>RUN SAMPLE</span>
+                  <Play className="h-3 w-3 text-[#3FB950]" />
+                  <span>Run Sample</span>
                 </button>
 
                 <button
                   type="button"
                   disabled={isRunning}
                   onClick={() => executeTests(true)}
-                  className="inline-flex cursor-pointer items-center gap-1.5 border-2 border-white bg-[#A3E635] px-3.5 py-1.5 font-mono text-[11.5px] font-bold text-[#111111]"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-[5px] bg-[#2F8D46] px-3.5 py-1.5 font-mono text-[11.5px] font-bold text-white hover:bg-[#257338]"
                 >
-                  <span>SUBMIT ALL</span>
+                  <span>Submit All</span>
                 </button>
               </div>
             </div>
 
-            <div className="min-h-[190px] max-h-[250px] overflow-y-auto bg-[#080808] p-4 font-mono text-[12px]">
+            <div className="min-h-[180px] max-h-[240px] overflow-y-auto bg-black/40 p-4 font-mono text-[12px]">
               {!testResults ? (
                 <div className="text-neutral-400">
-                  &gt; Click <strong className="text-white">RUN SAMPLE</strong> or{' '}
-                  <strong className="text-[#A3E635]">SUBMIT ALL</strong> to execute{' '}
-                  <code>{activeProblem.fnName}()</code> against campus OA test cases.
+                  &gt; Click <strong>Run Sample</strong> or <strong>Submit All</strong> to test{' '}
+                  <code>{activeProblem.fnName}()</code>.
                 </div>
               ) : testResults.error ? (
-                <div className="border-2 border-[#FDA4AF] bg-[#FDA4AF]/15 p-3 text-[#FDA4AF]">
+                <div className="rounded border border-rose-500/40 bg-rose-500/10 p-3 text-rose-300">
                   <div className="flex items-center gap-1.5 font-bold">
                     <XCircle className="h-4 w-4" />
                     <span>EXECUTION ERROR</span>
@@ -597,23 +588,23 @@ export default function CodingArena({
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5">
                     <span
-                      className={`inline-flex items-center gap-1.5 px-2 py-0.5 font-bold text-[#111111] ${
-                        testResults.allPassed ? 'bg-[#A3E635]' : 'bg-[#FDA4AF]'
+                      className={`inline-flex items-center gap-1.5 font-bold ${
+                        testResults.allPassed ? 'text-[#3FB950]' : 'text-rose-400'
                       }`}
                     >
                       {testResults.allPassed ? (
-                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        <CheckCircle2 className="h-4 w-4" />
                       ) : (
-                        <XCircle className="h-3.5 w-3.5" />
+                        <XCircle className="h-4 w-4" />
                       )}
                       {testResults.allPassed
                         ? testResults.isSubmit
-                          ? 'ACCEPTED — ALL OA TESTS PASSED'
+                          ? 'ACCEPTED — ALL TESTS PASSED'
                           : 'SAMPLE TESTS PASSED'
                         : 'WRONG ANSWER'}
                     </span>
                     <span className="text-[11px] text-neutral-400 tabular-nums">
-                      Runtime: {testResults.elapsedMs} ms
+                      {testResults.elapsedMs} ms
                     </span>
                   </div>
 
@@ -621,37 +612,26 @@ export default function CodingArena({
                     {testResults.cases.map((c) => (
                       <div
                         key={c.index}
-                        className={`border p-2.5 text-[11px] tabular-nums ${
+                        className={`rounded border p-2.5 text-[11px] tabular-nums ${
                           c.passed
-                            ? 'border-[#A3E635]/40 bg-[#A3E635]/10'
-                            : 'border-[#FDA4AF]/50 bg-[#FDA4AF]/10'
+                            ? 'border-[#3FB950]/35 bg-[#3FB950]/10'
+                            : 'border-rose-500/40 bg-rose-500/10'
                         }`}
                       >
                         <div className="flex justify-between font-bold">
                           <span>CASE #{c.index}</span>
-                          <span
-                            className={
-                              c.passed ? 'text-[#A3E635]' : 'text-[#FDA4AF]'
-                            }
-                          >
-                            {c.passed ? 'PASS ✓' : 'FAIL ✕'}
+                          <span className={c.passed ? 'text-[#3FB950]' : 'text-rose-400'}>
+                            {c.passed ? 'PASS' : 'FAIL'}
                           </span>
                         </div>
                         <div className="mt-1 text-neutral-300">Args: {c.input}</div>
                         <div className="mt-0.5 text-neutral-300">
-                          Expected:{' '}
-                          <span className="text-[#A3E635]">{c.expected}</span> • Actual:{' '}
+                          Expected: <span className="text-[#3FB950]">{c.expected}</span> • Actual:{' '}
                           <span className="text-white">{c.actual}</span>
                         </div>
                       </div>
                     ))}
                   </div>
-
-                  {testResults.modeNote && (
-                    <div className="mt-2.5 text-[10.5px] text-neutral-500">
-                      // {testResults.modeNote}
-                    </div>
-                  )}
                 </div>
               )}
             </div>
