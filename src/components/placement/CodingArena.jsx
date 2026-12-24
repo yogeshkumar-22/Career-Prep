@@ -14,7 +14,7 @@ import {
 import { CODING_PROBLEMS, CAMPUS_COMPANIES } from '../../data/placementData';
 
 const LANGUAGES = [
-  { id: 'javascript', label: 'JavaScript (Node / Live JS)' },
+  { id: 'javascript', label: 'JavaScript (Live V8 Runner)' },
   { id: 'python', label: 'Python 3.12' },
   { id: 'cpp', label: 'C++20 (GCC)' },
   { id: 'java', label: 'Java 21' },
@@ -43,7 +43,6 @@ export default function CodingArena({
   const [testResults, setTestResults] = useState(null);
   const [isRunning, setIsRunning] = useState(false);
 
-  // Sync external deep-links from Vault / ATS Studio
   useEffect(() => {
     if (initialCompanyFilter) {
       setCompanyFilter(initialCompanyFilter);
@@ -65,7 +64,6 @@ export default function CodingArena({
   const activeProblem =
     CODING_PROBLEMS.find((p) => p.id === activeProblemId) || CODING_PROBLEMS[0];
 
-  // Load starter code whenever problem or language changes
   useEffect(() => {
     const savedKey = `arena-code-${activeProblem.id}-${lang}`;
     const saved = localStorage.getItem(savedKey);
@@ -88,14 +86,11 @@ export default function CodingArena({
   };
 
   const filteredProblems = CODING_PROBLEMS.filter((p) => {
-    const byComp =
-      companyFilter === 'all' || p.companies.includes(companyFilter);
-    const byDiff =
-      difficultyFilter === 'All' || p.difficulty === difficultyFilter;
+    const byComp = companyFilter === 'all' || p.companies.includes(companyFilter);
+    const byDiff = difficultyFilter === 'All' || p.difficulty === difficultyFilter;
     return byComp && byDiff;
   });
 
-  // Progression Gate stats (Easy -> Medium -> Hard)
   const easySolved = CODING_PROBLEMS.filter(
     (p) => p.difficulty === 'Easy' && solvedProblemIds.includes(p.id)
   ).length;
@@ -106,7 +101,6 @@ export default function CodingArena({
     (p) => p.difficulty === 'Hard' && solvedProblemIds.includes(p.id)
   ).length;
 
-  // Company-specific readiness meter
   const targetPool =
     companyFilter === 'all'
       ? CODING_PROBLEMS
@@ -125,7 +119,6 @@ export default function CodingArena({
       const startNs = performance.now();
       try {
         if (lang === 'javascript') {
-          // Real live execution in isolated JS Function scope
           const runnerFactory = new Function(
             `${code}\n; return typeof ${activeProblem.fnName} === 'function' ? ${activeProblem.fnName} : null;`
           );
@@ -172,7 +165,6 @@ export default function CodingArena({
             );
           }
         } else {
-          // Multi-language static logic validator + reference verifier for Python / C++ / Java in offline browser mode
           const stripped = code.replace(/\/\/.*|#.*|\/\*[\s\S]*?\*\//g, '').trim();
           const hasReturn = /\breturn\b/.test(stripped);
           const linesCount = stripped.split('\n').filter((l) => l.trim()).length;
@@ -183,7 +175,6 @@ export default function CodingArena({
             );
           }
 
-          // Run reference JS model to verify test case outputs while validating non-empty algorithmic structure
           const refRunner = new Function(
             `${activeProblem.starterCode.javascript}\n; return ${activeProblem.fnName};`
           )();
@@ -248,464 +239,425 @@ export default function CodingArena({
 
   const activeCompanyName =
     companyFilter === 'all'
-      ? 'All Campus Recruiters'
-      : CAMPUS_COMPANIES.find((c) => c.id === companyFilter)?.name || 'Selected Company';
+      ? 'ALL CAMPUS RECRUITERS'
+      : (CAMPUS_COMPANIES.find((c) => c.id === companyFilter)?.name || 'RECRUITER').toUpperCase();
 
   return (
-    <section className="border-b border-[var(--border-subtle)] bg-[var(--bg-primary)]">
-      <div className="mx-auto max-w-7xl border-x border-[var(--border-subtle)]">
-        {/* Top Header, Company Filter & Easy -> Medium -> Hard Progression Ladder */}
-        <div className="border-b border-[var(--border-subtle)] px-4 py-7 sm:px-8">
-          <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
-            <div>
-              <div className="oc-eyebrow text-[var(--accent)]">
-                // MODULE 04 • 2ND-YEAR TO FINAL-YEAR CODING ARENA
-              </div>
-              <h1 className="oc-h2 mt-2.5 text-[var(--text-primary)]">
-                Company-Wise OA Practice &amp; Readiness Ladder.
-              </h1>
-            </div>
-
-            {/* Easy -> Medium -> Hard Milestone Gate Pills */}
-            <div className="flex flex-wrap items-center gap-2 font-mono text-[11.5px] tabular-nums">
-              <div className="flex items-center gap-1.5 rounded-[4px] border border-[#10B981]/40 bg-[#10B981]/10 px-2.5 py-1.5 text-[#10B981]">
-                <Unlock className="h-3.5 w-3.5" />
-                <span>LVL 1 EASY: {easySolved}/4</span>
-              </div>
-              <div
-                className={`flex items-center gap-1.5 rounded-[4px] border px-2.5 py-1.5 ${
-                  easySolved >= 2
-                    ? 'border-amber-400/40 bg-amber-400/10 text-amber-300'
-                    : 'border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--text-muted)]'
-                }`}
-              >
-                {easySolved >= 2 ? (
-                  <Unlock className="h-3.5 w-3.5" />
-                ) : (
-                  <Lock className="h-3.5 w-3.5" />
-                )}
-                <span>LVL 2 MEDIUM: {mediumSolved}/5</span>
-              </div>
-              <div
-                className={`flex items-center gap-1.5 rounded-[4px] border px-2.5 py-1.5 ${
-                  mediumSolved >= 2
-                    ? 'border-rose-400/40 bg-rose-400/10 text-rose-300'
-                    : 'border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--text-muted)]'
-                }`}
-              >
-                {mediumSolved >= 2 ? (
-                  <Unlock className="h-3.5 w-3.5" />
-                ) : (
-                  <Lock className="h-3.5 w-3.5" />
-                )}
-                <span>LVL 3 HARD: {hardSolved}/3</span>
-              </div>
-            </div>
+    <div className="mx-auto max-w-7xl px-3 py-6 sm:px-6 sm:py-8 space-y-6">
+      {/* TOP PROGRESSION & FILTER HEADER BOX */}
+      <div className="nb-card-lg p-6">
+        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+          <div>
+            <span className="nb-sticker bg-[#FDA4AF]">
+              MODULE 04 // 2ND-YEAR TO FINAL-YEAR CODING ARENA
+            </span>
+            <h1 className="oc-h2 mt-3 text-[var(--nb-ink)]">
+              Company-Wise OA Practice &amp; Readiness Ladder.
+            </h1>
           </div>
 
-          {/* Filter Row + Readiness Progress Bar */}
-          <div className="mt-6 grid grid-cols-1 items-center gap-4 border-t border-[var(--border-subtle)] pt-5 lg:grid-cols-12">
-            <div className="flex flex-wrap items-center gap-2.5 lg:col-span-7">
-              <select
-                value={companyFilter}
-                onChange={(e) => setCompanyFilter(e.target.value)}
-                aria-label="Filter by Campus Company"
-                className="h-8 rounded-[4px] border border-[var(--border-strong)] bg-[var(--bg-secondary)] px-3 font-mono text-[12px] text-[var(--text-primary)] outline-none focus:border-[#10B981]"
-              >
-                <option value="all">All Campus Companies (8)</option>
-                {CAMPUS_COMPANIES.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name} (₹{c.latestCtcLpa}L)
-                  </option>
-                ))}
-              </select>
-
-              <div className="inline-flex rounded-[4px] border border-[var(--border-strong)] bg-[var(--bg-secondary)] p-0.5 font-mono text-[11.5px]">
-                {['All', 'Easy', 'Medium', 'Hard'].map((diff) => (
-                  <button
-                    key={diff}
-                    type="button"
-                    onClick={() => setDifficultyFilter(diff)}
-                    className={`cursor-pointer rounded-[3px] px-2.5 py-1 transition-colors ${
-                      difficultyFilter === diff
-                        ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)]'
-                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                    }`}
-                  >
-                    {diff}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Company Readiness Progress Meter */}
-            <div className="rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-secondary)]/55 px-4 py-2.5 lg:col-span-5">
-              <div className="flex items-center justify-between font-mono text-[11px] tabular-nums">
-                <span className="truncate text-[var(--text-secondary)]">
-                  READINESS // {activeCompanyName.toUpperCase()}
-                </span>
-                <span className="text-[#10B981]">
-                  {targetSolved}/{targetPool.length} ({readinessPct}%)
-                </span>
-              </div>
-              <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-[1px] bg-[var(--bg-primary)]">
-                <div
-                  className="h-full bg-[#10B981] transition-all duration-300"
-                  style={{ width: `${readinessPct}%` }}
-                />
-              </div>
-            </div>
+          {/* Tactile Easy -> Medium -> Hard Stamp Gates */}
+          <div className="flex flex-wrap gap-2">
+            <span className="nb-sticker bg-[#A3E635] px-3 py-1.5">
+              <Unlock className="h-3.5 w-3.5" />
+              LVL 1 EASY: {easySolved}/4
+            </span>
+            <span
+              className={`nb-sticker px-3 py-1.5 ${
+                easySolved >= 2 ? 'bg-[#FDE047]' : 'bg-[#EAE6DC]'
+              }`}
+            >
+              {easySolved >= 2 ? (
+                <Unlock className="h-3.5 w-3.5" />
+              ) : (
+                <Lock className="h-3.5 w-3.5" />
+              )}
+              LVL 2 MEDIUM: {mediumSolved}/5
+            </span>
+            <span
+              className={`nb-sticker px-3 py-1.5 ${
+                mediumSolved >= 2 ? 'bg-[#FDA4AF]' : 'bg-[#EAE6DC]'
+              }`}
+            >
+              {mediumSolved >= 2 ? (
+                <Unlock className="h-3.5 w-3.5" />
+              ) : (
+                <Lock className="h-3.5 w-3.5" />
+              )}
+              LVL 3 HARD: {hardSolved}/3
+            </span>
           </div>
         </div>
 
-        {/* 3-Zone LeetCode Workspace: Problem List (3 cols) + Problem Spec (4 cols) + Code IDE & Test Console (5 cols) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12">
-          {/* Col 1: Filtered Problem Ladder */}
-          <aside className="border-b border-[var(--border-subtle)] lg:col-span-3 lg:border-r lg:border-b-0">
-            <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-secondary)]/45 px-4 py-2 font-mono text-[10.5px] tracking-[0.08em] text-[var(--text-muted)]">
-              PROBLEM LADDER ({filteredProblems.length})
-            </div>
-
-            <div className="max-h-[680px] divide-y divide-[var(--border-subtle)] overflow-y-auto">
-              {filteredProblems.map((prob) => {
-                const isSelected = prob.id === activeProblem.id;
-                const isSolved = solvedProblemIds.includes(prob.id);
-                return (
-                  <button
-                    key={prob.id}
-                    type="button"
-                    onClick={() => setActiveProblemId(prob.id)}
-                    className={`relative flex w-full cursor-pointer flex-col items-start p-3.5 px-4 text-left transition-colors ${
-                      isSelected
-                        ? 'bg-[var(--bg-secondary)]'
-                        : 'bg-[var(--bg-primary)] hover:bg-[var(--bg-secondary)]/40'
-                    }`}
-                  >
-                    {isSelected && (
-                      <span className="absolute inset-y-0 left-0 w-[3px] bg-[#10B981]" />
-                    )}
-                    <div className="flex w-full items-center justify-between gap-2 font-mono text-[11px]">
-                      <span
-                        className={
-                          prob.difficulty === 'Easy'
-                            ? 'text-[#10B981]'
-                            : prob.difficulty === 'Medium'
-                            ? 'text-amber-400'
-                            : 'text-rose-400'
-                        }
-                      >
-                        #{prob.number} • {prob.difficulty.toUpperCase()}
-                      </span>
-                      {isSolved && (
-                        <span className="inline-flex items-center gap-1 text-[10px] text-[#10B981]">
-                          <CheckCircle2 className="h-3 w-3" />
-                          SOLVED
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="mt-1 font-mono text-[13px] leading-snug text-[var(--text-primary)]">
-                      {prob.title}
-                    </div>
-                    <div className="mt-1 font-mono text-[10.5px] text-[var(--text-muted)]">
-                      {prob.topic}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </aside>
-
-          {/* Col 2: Problem Description, Campus Year Tags, Examples & Hints */}
-          <div className="border-b border-[var(--border-subtle)] p-5 sm:p-6 lg:col-span-4 lg:border-r lg:border-b-0">
-            <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
-              <span
-                className={`rounded-[3px] px-2 py-0.5 ${
-                  activeProblem.difficulty === 'Easy'
-                    ? 'bg-[#10B981]/15 text-[#10B981]'
-                    : activeProblem.difficulty === 'Medium'
-                    ? 'bg-amber-400/15 text-amber-400'
-                    : 'bg-rose-400/15 text-rose-400'
-                }`}
-              >
-                {activeProblem.difficulty}
-              </span>
-              <span className="rounded-[3px] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-2 py-0.5 text-[var(--text-secondary)]">
-                {activeProblem.topic}
-              </span>
-              {solvedProblemIds.includes(activeProblem.id) && (
-                <span className="inline-flex items-center gap-1 text-[#10B981]">
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                  Completed
-                </span>
-              )}
-            </div>
-
-            <h2 className="oc-h3 mt-3 text-[var(--text-primary)]">
-              {activeProblem.number}. {activeProblem.title}
-            </h2>
-
-            {/* Campus OA Historical Tags */}
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {activeProblem.askedTags.map((tag) => (
-                <span
-                  key={tag}
-                  className="rounded-[3px] border border-[var(--border-strong)] bg-[var(--bg-secondary)] px-2 py-0.5 font-mono text-[10.5px] text-[var(--accent)]"
-                >
-                  {tag}
-                </span>
+        {/* Company Dropdown + Difficulty Pills + Thick Readiness Meter */}
+        <div className="mt-5 grid grid-cols-1 items-center gap-4 border-t-2 border-dashed border-[var(--nb-border)]/30 pt-5 lg:grid-cols-12">
+          <div className="flex flex-wrap items-center gap-2.5 lg:col-span-7">
+            <select
+              value={companyFilter}
+              onChange={(e) => setCompanyFilter(e.target.value)}
+              aria-label="Filter by Campus Company"
+              className="h-9 border-2 border-[var(--nb-border)] bg-[var(--nb-card)] px-3 font-mono text-[12px] font-bold text-[var(--nb-ink)] shadow-[2px_2px_0px_var(--nb-shadow)] outline-none"
+            >
+              <option value="all">ALL CAMPUS COMPANIES (8)</option>
+              {CAMPUS_COMPANIES.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name.toUpperCase()} (₹{c.latestCtcLpa}L)
+                </option>
               ))}
-            </div>
+            </select>
 
-            <p className="mt-4 font-sans text-[14px] leading-relaxed text-[var(--text-secondary)]">
-              {activeProblem.description}
-            </p>
-
-            {/* Examples */}
-            <div className="mt-5 space-y-3">
-              {activeProblem.examples.map((ex, i) => (
-                <div
-                  key={i}
-                  className="rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-secondary)]/55 p-3 font-mono text-[11.5px]"
-                >
-                  <div className="text-[10.5px] text-[var(--text-muted)]">
-                    EXAMPLE 0{i + 1}
-                  </div>
-                  <div className="mt-1 text-[var(--text-primary)]">
-                    <span className="text-[var(--text-muted)]">Input: </span>
-                    {ex.input}
-                  </div>
-                  <div className="mt-0.5 text-[#10B981]">
-                    <span className="text-[var(--text-muted)]">Output: </span>
-                    {ex.output}
-                  </div>
-                  {ex.explanation && (
-                    <div className="mt-1 font-sans text-[12px] text-[var(--text-secondary)]">
-                      {ex.explanation}
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-
-            {/* Target Complexity & Constraints */}
-            <div className="mt-5 border-t border-[var(--border-subtle)] pt-4 font-mono text-[11.5px]">
-              <div className="flex items-center justify-between text-[var(--text-secondary)]">
-                <span>TARGET TIME: {activeProblem.timeTarget}</span>
-                <span>SPACE: {activeProblem.spaceTarget}</span>
-              </div>
-              <ul className="mt-2 space-y-1 text-[11px] text-[var(--text-muted)]">
-                {activeProblem.constraints.map((c) => (
-                  <li key={c}>• {c}</li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Progressive Hints & Linked Vault Shortcut */}
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-4">
-              <button
-                type="button"
-                onClick={() => setShowHints((p) => !p)}
-                className="inline-flex cursor-pointer items-center gap-1.5 font-mono text-[11.5px] text-[var(--accent)] hover:underline"
-              >
-                <Lightbulb className="h-3.5 w-3.5" />
-                <span>{showHints ? 'Hide Hints' : 'Show Approach Hints'}</span>
-              </button>
-
-              {activeProblem.companies[0] && (
+            <div className="inline-flex border-2 border-[var(--nb-border)] bg-[var(--nb-subtle)] p-0.5 font-mono text-[11.5px] font-bold">
+              {['All', 'Easy', 'Medium', 'Hard'].map((diff) => (
                 <button
+                  key={diff}
                   type="button"
-                  onClick={() => onOpenCompanyInVault(activeProblem.companies[0])}
-                  className="inline-flex cursor-pointer items-center gap-1 font-mono text-[11px] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  onClick={() => setDifficultyFilter(diff)}
+                  className={`cursor-pointer px-3 py-1 transition-colors ${
+                    difficultyFilter === diff
+                      ? 'border border-[#111111] bg-[#A3E635] text-[#111111]'
+                      : 'text-[var(--nb-muted)] hover:text-[var(--nb-ink)]'
+                  }`}
                 >
-                  <Building2 className="h-3 w-3" />
-                  <span>View Recruiter Archive</span>
+                  {diff.toUpperCase()}
                 </button>
-              )}
+              ))}
             </div>
-
-            {showHints && (
-              <div className="mt-3 space-y-2 rounded-[4px] border border-[#10B981]/30 bg-[#10B981]/[0.06] p-3 font-sans text-[12.5px] text-[var(--text-primary)]">
-                {activeProblem.hints.map((h, idx) => (
-                  <p key={idx}>
-                    <strong className="font-mono text-[11px] text-[#10B981]">
-                      HINT {idx + 1}:{' '}
-                    </strong>
-                    {h}
-                  </p>
-                ))}
-              </div>
-            )}
           </div>
 
-          {/* Col 3: Code Editor & Live Test Runner Console */}
-          <div className="flex flex-col justify-between bg-[#0B0B0B] text-[#FAFAFA] lg:col-span-5">
-            <div>
-              {/* IDE Top Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#222222] bg-[#121212] px-4 py-2.5">
-                <div className="flex items-center gap-2">
-                  <Code2 className="h-3.5 w-3.5 text-[#10B981]" />
-                  <select
-                    value={lang}
-                    onChange={(e) => setLang(e.target.value)}
-                    aria-label="Programming Language"
-                    className="h-7 rounded-[3px] border border-[#2E2E2E] bg-[#1A1A1A] px-2 font-mono text-[11.5px] text-[#FAFAFA] outline-none focus:border-[#10B981]"
-                  >
-                    {LANGUAGES.map((l) => (
-                      <option key={l.id} value={l.id}>
-                        {l.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={handleResetCode}
-                  className="inline-flex cursor-pointer items-center gap-1 rounded-[3px] border border-[#2A2A2A] bg-[#181818] px-2 py-1 font-mono text-[11px] text-[#A3A3A3] hover:text-white"
-                >
-                  <RotateCcw className="h-3 w-3" />
-                  <span>Reset</span>
-                </button>
-              </div>
-
-              {/* OpenMono Code Editor */}
-              <div className="relative">
-                <textarea
-                  value={code}
-                  onChange={(e) => handleCodeChange(e.target.value)}
-                  onKeyDown={handleEditorKeyDown}
-                  spellCheck={false}
-                  rows={16}
-                  aria-label="Code Editor"
-                  className="w-full resize-y border-b border-[#1F1F1F] bg-[#0B0B0B] p-4 font-mono text-[12.5px] leading-[1.6] text-[#E5E5E5] outline-none focus:bg-[#0D0D0D]"
-                />
-              </div>
+          <div className="border-2 border-[var(--nb-border)] bg-[var(--nb-subtle)] p-3 lg:col-span-5">
+            <div className="flex items-center justify-between font-mono text-[11px] font-bold tabular-nums">
+              <span className="truncate">READINESS // {activeCompanyName}</span>
+              <span>
+                {targetSolved}/{targetPool.length} ({readinessPct}%)
+              </span>
             </div>
-
-            {/* Action Bar & Test Case Output Console */}
-            <div>
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1F1F1F] bg-[#121212] px-4 py-2.5">
-                <div className="flex items-center gap-1.5 font-mono text-[11px] text-[#888888]">
-                  <Terminal className="h-3.5 w-3.5 text-[#10B981]" />
-                  <span>TEST_RUNNER // {activeProblem.testCases.length} CASES</span>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    disabled={isRunning}
-                    onClick={() => executeTests(false)}
-                    className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[4px] border border-[#333333] bg-[#1D1D1D] px-3 font-mono text-[11.5px] text-[#FAFAFA] transition-colors hover:border-[#555555]"
-                  >
-                    <Play className="h-3 w-3 text-[#10B981]" />
-                    <span>Run Sample</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled={isRunning}
-                    onClick={() => executeTests(true)}
-                    className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[4px] bg-[#10B981] px-3.5 font-mono text-[11.5px] font-bold text-[#0A0A0A] transition-opacity hover:opacity-90"
-                  >
-                    <span>Submit All Tests</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Console Output */}
-              <div className="min-h-[185px] max-h-[250px] overflow-y-auto bg-[#080808] p-4 font-mono text-[12px]">
-                {!testResults ? (
-                  <div className="text-[#666666]">
-                    &gt; Click &quot;Run Sample&quot; or &quot;Submit All Tests&quot; to execute{' '}
-                    <code className="text-[#A3A3A3]">{activeProblem.fnName}()</code>{' '}
-                    against campus OA test cases.
-                  </div>
-                ) : testResults.error ? (
-                  <div className="rounded-[4px] border border-rose-500/40 bg-rose-500/10 p-3 text-rose-300">
-                    <div className="flex items-center gap-1.5 font-bold">
-                      <XCircle className="h-4 w-4" />
-                      <span>RUNTIME / COMPILATION ERROR</span>
-                    </div>
-                    <pre className="mt-1.5 whitespace-pre-wrap text-[11.5px]">
-                      {testResults.error}
-                    </pre>
-                  </div>
-                ) : (
-                  <div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5">
-                      <span
-                        className={`inline-flex items-center gap-1.5 font-bold ${
-                          testResults.allPassed ? 'text-[#10B981]' : 'text-rose-400'
-                        }`}
-                      >
-                        {testResults.allPassed ? (
-                          <CheckCircle2 className="h-4 w-4" />
-                        ) : (
-                          <XCircle className="h-4 w-4" />
-                        )}
-                        {testResults.allPassed
-                          ? testResults.isSubmit
-                            ? 'ACCEPTED — ALL CAMPUS OA TESTS PASSED'
-                            : 'SAMPLE TESTS PASSED'
-                          : 'WRONG ANSWER ON TEST SUITE'}
-                      </span>
-                      <span className="text-[11px] text-[#777777] tabular-nums">
-                        Runtime: {testResults.elapsedMs} ms
-                      </span>
-                    </div>
-
-                    <div className="space-y-2">
-                      {testResults.cases.map((c) => (
-                        <div
-                          key={c.index}
-                          className={`rounded-[4px] border p-2.5 text-[11px] tabular-nums ${
-                            c.passed
-                              ? 'border-[#1F2E26] bg-[#0D1712]'
-                              : 'border-rose-500/35 bg-rose-500/10'
-                          }`}
-                        >
-                          <div className="flex items-center justify-between">
-                            <span className="text-[#A3A3A3]">CASE #{c.index}</span>
-                            <span
-                              className={
-                                c.passed ? 'text-[#10B981]' : 'text-rose-400'
-                              }
-                            >
-                              {c.passed ? 'PASS' : 'FAIL'}
-                            </span>
-                          </div>
-                          <div className="mt-1 text-[#888888]">
-                            Args: <span className="text-[#D4D4D4]">{c.input}</span>
-                          </div>
-                          <div className="mt-0.5 text-[#888888]">
-                            Expected:{' '}
-                            <span className="text-[#10B981]">{c.expected}</span> •
-                            Actual:{' '}
-                            <span
-                              className={
-                                c.passed ? 'text-[#FAFAFA]' : 'text-rose-300'
-                              }
-                            >
-                              {c.actual}
-                            </span>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-
-                    {testResults.modeNote && (
-                      <div className="mt-2.5 text-[10.5px] text-[#666666]">
-                        // {testResults.modeNote}
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
+            <div className="mt-1.5 h-3 w-full border-2 border-[#111111] bg-white">
+              <div
+                className="h-full bg-[#A3E635] transition-all duration-300"
+                style={{ width: `${readinessPct}%` }}
+              />
             </div>
           </div>
         </div>
       </div>
-    </section>
+
+      {/* 3-ZONE NEO-BRUTALIST CODING WORKBENCH */}
+      <div className="nb-card-lg grid grid-cols-1 overflow-hidden lg:grid-cols-12">
+        {/* Zone 1: Problem Ladder */}
+        <aside className="border-b-2 border-[var(--nb-border)] lg:col-span-3 lg:border-r-2 lg:border-b-0">
+          <div className="border-b-2 border-[var(--nb-border)] bg-[#111111] px-4 py-2.5 font-mono text-[11px] font-bold text-[#FDE047]">
+            PROBLEM LADDER ({filteredProblems.length})
+          </div>
+
+          <div className="max-h-[680px] divide-y-2 divide-[var(--nb-border)] overflow-y-auto">
+            {filteredProblems.map((prob) => {
+              const isSelected = prob.id === activeProblem.id;
+              const isSolved = solvedProblemIds.includes(prob.id);
+              const diffBg =
+                prob.difficulty === 'Easy'
+                  ? 'bg-[#A3E635]'
+                  : prob.difficulty === 'Medium'
+                  ? 'bg-[#FDE047]'
+                  : 'bg-[#FDA4AF]';
+
+              return (
+                <button
+                  key={prob.id}
+                  type="button"
+                  onClick={() => setActiveProblemId(prob.id)}
+                  className={`flex w-full cursor-pointer flex-col items-start p-3.5 px-4 text-left transition-colors ${
+                    isSelected
+                      ? 'bg-[#FDE047]/45'
+                      : 'bg-[var(--nb-card)] hover:bg-[var(--nb-subtle)]'
+                  }`}
+                >
+                  <div className="flex w-full items-center justify-between gap-2">
+                    <span
+                      className={`border border-[#111111] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#111111] ${diffBg}`}
+                    >
+                      #{prob.number} {prob.difficulty.toUpperCase()}
+                    </span>
+                    {isSolved && (
+                      <span className="inline-flex items-center gap-1 border border-[#111111] bg-[#A3E635] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#111111]">
+                        <CheckCircle2 className="h-3 w-3" />
+                        SOLVED
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="mt-1.5 font-mono text-[13px] font-bold leading-snug text-[var(--nb-ink)]">
+                    {prob.title}
+                  </div>
+                  <div className="mt-0.5 font-mono text-[10.5px] text-[var(--nb-faint)]">
+                    {prob.topic}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </aside>
+
+        {/* Zone 2: Problem Statement, Campus Stickers, Examples & Hints */}
+        <div className="border-b-2 border-[var(--nb-border)] bg-[var(--nb-card)] p-5 sm:p-6 lg:col-span-4 lg:border-r-2 lg:border-b-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              className={`nb-sticker ${
+                activeProblem.difficulty === 'Easy'
+                  ? 'bg-[#A3E635]'
+                  : activeProblem.difficulty === 'Medium'
+                  ? 'bg-[#FDE047]'
+                  : 'bg-[#FDA4AF]'
+              }`}
+            >
+              {activeProblem.difficulty}
+            </span>
+            <span className="nb-sticker bg-[#7DD3FC]">{activeProblem.topic}</span>
+          </div>
+
+          <h2 className="oc-h3 mt-3 text-[var(--nb-ink)]">
+            {activeProblem.number}. {activeProblem.title}
+          </h2>
+
+          {/* Asked in Campus Drives Stickers */}
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {activeProblem.askedTags.map((tag) => (
+              <span
+                key={tag}
+                className="border border-[#111111] bg-[#111111] px-2 py-0.5 font-mono text-[10.5px] font-bold text-[#A3E635]"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+
+          <p className="mt-4 font-sans text-[14px] leading-relaxed text-[var(--nb-muted)]">
+            {activeProblem.description}
+          </p>
+
+          <div className="mt-5 space-y-3">
+            {activeProblem.examples.map((ex, i) => (
+              <div
+                key={i}
+                className="border-2 border-[var(--nb-border)] bg-[var(--nb-subtle)] p-3 font-mono text-[11.5px]"
+              >
+                <div className="font-bold text-[var(--nb-faint)]">
+                  EXAMPLE 0{i + 1}
+                </div>
+                <div className="mt-1 font-bold text-[var(--nb-ink)]">
+                  Input: {ex.input}
+                </div>
+                <div className="mt-0.5 font-bold text-[#059669]">
+                  Output: {ex.output}
+                </div>
+                {ex.explanation && (
+                  <div className="mt-1 font-sans text-[12px] text-[var(--nb-muted)]">
+                    {ex.explanation}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-5 border-t-2 border-dashed border-[var(--nb-border)]/30 pt-4 font-mono text-[11px] font-bold">
+            <div className="flex justify-between">
+              <span>TARGET TIME: {activeProblem.timeTarget}</span>
+              <span>SPACE: {activeProblem.spaceTarget}</span>
+            </div>
+            <ul className="mt-2 space-y-1 font-normal text-[var(--nb-muted)]">
+              {activeProblem.constraints.map((c) => (
+                <li key={c}>• {c}</li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t-2 border-dashed border-[var(--nb-border)]/30 pt-4">
+            <button
+              type="button"
+              onClick={() => setShowHints((p) => !p)}
+              className="nb-btn inline-flex cursor-pointer items-center gap-1.5 bg-[#FDE047] px-2.5 py-1 font-mono text-[11px] font-bold text-[#111111]"
+            >
+              <Lightbulb className="h-3.5 w-3.5" />
+              <span>{showHints ? 'HIDE HINTS' : 'SHOW HINTS'}</span>
+            </button>
+
+            {activeProblem.companies[0] && (
+              <button
+                type="button"
+                onClick={() => onOpenCompanyInVault(activeProblem.companies[0])}
+                className="inline-flex cursor-pointer items-center gap-1 font-mono text-[11px] font-bold underline"
+              >
+                <Building2 className="h-3.5 w-3.5" />
+                <span>COMPANY ARCHIVE</span>
+              </button>
+            )}
+          </div>
+
+          {showHints && (
+            <div className="mt-3 space-y-2 border-2 border-[#111111] bg-[#FDE047]/40 p-3 font-sans text-[12.5px] font-medium text-[var(--nb-ink)]">
+              {activeProblem.hints.map((h, idx) => (
+                <p key={idx}>
+                  <strong className="font-mono text-[11px]">
+                    HINT {idx + 1}:{' '}
+                  </strong>
+                  {h}
+                </p>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Zone 3: Jet-Black Code IDE + Neo-Brutalist Runner Console */}
+        <div className="flex flex-col justify-between bg-[#111111] text-white lg:col-span-5">
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-white/15 bg-[#191919] px-4 py-2.5">
+              <div className="flex items-center gap-2">
+                <Code2 className="h-4 w-4 text-[#A3E635]" />
+                <select
+                  value={lang}
+                  onChange={(e) => setLang(e.target.value)}
+                  aria-label="Programming Language"
+                  className="border-2 border-white/30 bg-[#111111] px-2.5 py-1 font-mono text-[11.5px] font-bold text-white outline-none focus:border-[#A3E635]"
+                >
+                  {LANGUAGES.map((l) => (
+                    <option key={l.id} value={l.id}>
+                      {l.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleResetCode}
+                className="inline-flex cursor-pointer items-center gap-1 border border-white/30 bg-white/10 px-2.5 py-1 font-mono text-[11px] font-bold text-white hover:bg-white/20"
+              >
+                <RotateCcw className="h-3 w-3" />
+                <span>RESET</span>
+              </button>
+            </div>
+
+            <textarea
+              value={code}
+              onChange={(e) => handleCodeChange(e.target.value)}
+              onKeyDown={handleEditorKeyDown}
+              spellCheck={false}
+              rows={16}
+              aria-label="Code Editor"
+              className="w-full resize-y border-b-2 border-white/15 bg-[#0D0D0D] p-4 font-mono text-[12.5px] leading-[1.6] text-[#F5F5F5] outline-none"
+            />
+          </div>
+
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-white/15 bg-[#191919] px-4 py-2.5">
+              <div className="flex items-center gap-1.5 font-mono text-[11px] font-bold text-[#A3E635]">
+                <Terminal className="h-3.5 w-3.5" />
+                <span>OA_RUNNER // {activeProblem.testCases.length} TESTS</span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={isRunning}
+                  onClick={() => executeTests(false)}
+                  className="inline-flex cursor-pointer items-center gap-1.5 border-2 border-white bg-white px-3 py-1.5 font-mono text-[11.5px] font-bold text-[#111111]"
+                >
+                  <Play className="h-3 w-3" />
+                  <span>RUN SAMPLE</span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={isRunning}
+                  onClick={() => executeTests(true)}
+                  className="inline-flex cursor-pointer items-center gap-1.5 border-2 border-white bg-[#A3E635] px-3.5 py-1.5 font-mono text-[11.5px] font-bold text-[#111111]"
+                >
+                  <span>SUBMIT ALL</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="min-h-[190px] max-h-[250px] overflow-y-auto bg-[#080808] p-4 font-mono text-[12px]">
+              {!testResults ? (
+                <div className="text-neutral-400">
+                  &gt; Click <strong className="text-white">RUN SAMPLE</strong> or{' '}
+                  <strong className="text-[#A3E635]">SUBMIT ALL</strong> to execute{' '}
+                  <code>{activeProblem.fnName}()</code> against campus OA test cases.
+                </div>
+              ) : testResults.error ? (
+                <div className="border-2 border-[#FDA4AF] bg-[#FDA4AF]/15 p-3 text-[#FDA4AF]">
+                  <div className="flex items-center gap-1.5 font-bold">
+                    <XCircle className="h-4 w-4" />
+                    <span>EXECUTION ERROR</span>
+                  </div>
+                  <pre className="mt-1.5 whitespace-pre-wrap text-[11.5px]">
+                    {testResults.error}
+                  </pre>
+                </div>
+              ) : (
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5">
+                    <span
+                      className={`inline-flex items-center gap-1.5 px-2 py-0.5 font-bold text-[#111111] ${
+                        testResults.allPassed ? 'bg-[#A3E635]' : 'bg-[#FDA4AF]'
+                      }`}
+                    >
+                      {testResults.allPassed ? (
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                      ) : (
+                        <XCircle className="h-3.5 w-3.5" />
+                      )}
+                      {testResults.allPassed
+                        ? testResults.isSubmit
+                          ? 'ACCEPTED — ALL OA TESTS PASSED'
+                          : 'SAMPLE TESTS PASSED'
+                        : 'WRONG ANSWER'}
+                    </span>
+                    <span className="text-[11px] text-neutral-400 tabular-nums">
+                      Runtime: {testResults.elapsedMs} ms
+                    </span>
+                  </div>
+
+                  <div className="space-y-2">
+                    {testResults.cases.map((c) => (
+                      <div
+                        key={c.index}
+                        className={`border p-2.5 text-[11px] tabular-nums ${
+                          c.passed
+                            ? 'border-[#A3E635]/40 bg-[#A3E635]/10'
+                            : 'border-[#FDA4AF]/50 bg-[#FDA4AF]/10'
+                        }`}
+                      >
+                        <div className="flex justify-between font-bold">
+                          <span>CASE #{c.index}</span>
+                          <span
+                            className={
+                              c.passed ? 'text-[#A3E635]' : 'text-[#FDA4AF]'
+                            }
+                          >
+                            {c.passed ? 'PASS ✓' : 'FAIL ✕'}
+                          </span>
+                        </div>
+                        <div className="mt-1 text-neutral-300">Args: {c.input}</div>
+                        <div className="mt-0.5 text-neutral-300">
+                          Expected:{' '}
+                          <span className="text-[#A3E635]">{c.expected}</span> • Actual:{' '}
+                          <span className="text-white">{c.actual}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {testResults.modeNote && (
+                    <div className="mt-2.5 text-[10.5px] text-neutral-500">
+                      // {testResults.modeNote}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }

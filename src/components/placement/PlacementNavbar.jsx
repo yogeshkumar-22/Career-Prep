@@ -8,15 +8,13 @@ import {
   Building2,
   Code2,
   LayoutGrid,
-  Layers,
 } from 'lucide-react';
-import { PLATFORM_BRAND } from '../../data/placementData';
 
 const TABS = [
-  { id: 'overview', label: '01. Command Center', icon: LayoutGrid },
-  { id: 'ats', label: '02. ATS & Fit Studio', icon: FileCheck2 },
-  { id: 'vault', label: '03. Campus Vault', icon: Building2 },
-  { id: 'arena', label: '04. Coding Arena', icon: Code2 },
+  { id: 'overview', label: '01. COMMAND', icon: LayoutGrid },
+  { id: 'ats', label: '02. ATS & FIT', icon: FileCheck2 },
+  { id: 'vault', label: '03. CAMPUS VAULT', icon: Building2 },
+  { id: 'arena', label: '04. CODING ARENA', icon: Code2 },
 ];
 
 export default function PlacementNavbar({
@@ -28,34 +26,33 @@ export default function PlacementNavbar({
   onToggleTheme,
   solvedCount,
   totalProblems,
-  onSwitchToCloudLanding,
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-[var(--border-subtle)] bg-[var(--bg-primary)]/95 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-        {/* Left: Brand Wordmark */}
-        <div className="flex items-center gap-3">
+    <header className="sticky top-0 z-50 w-full bg-[var(--nb-bg)]/95 px-3 pt-3 pb-2 backdrop-blur-xs sm:px-6">
+      <div className="nb-card mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-5">
+        {/* Left: Startup Stamp Brand */}
+        <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={() => onSelectTab('overview')}
-            className="group flex cursor-pointer items-center gap-2 font-mono text-[15px] tracking-[-0.02em] text-[var(--text-primary)]"
+            className="flex cursor-pointer items-center gap-2 font-mono text-[15px] font-bold tracking-tight text-[var(--nb-ink)]"
           >
-            <span className="flex h-6 w-6 items-center justify-center rounded-[3px] border border-[var(--border-strong)] bg-[var(--bg-secondary)] font-mono text-xs text-[var(--accent)] transition-colors group-hover:border-[var(--accent)]">
-              &gt;_
+            <span className="border-2 border-[#111111] bg-[#A3E635] px-2 py-0.5 font-mono text-[13px] font-bold text-[#111111]">
+              CP
             </span>
-            <span>{PLATFORM_BRAND}</span>
-            <span className="hidden rounded-[3px] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-1.5 py-0.5 font-mono text-[10px] tracking-[0.08em] text-[var(--accent)] uppercase sm:inline-block">
-              PLACEMENT_OS
-            </span>
+            <span>[CAREER_PREP.OS]</span>
           </button>
+          <span className="hidden border-2 border-[#111111] bg-[#FDE047] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#111111] xl:inline-block">
+            CAMPUS v2.5
+          </span>
         </div>
 
-        {/* Center: Module Tabs in OpenMono */}
+        {/* Center: Tactile Neo-Brutalist Navigation Tabs */}
         <nav
-          aria-label="Placement Platform Modules"
-          className="hidden items-center gap-1 lg:flex"
+          aria-label="Main Modules"
+          className="hidden items-center gap-2 lg:flex"
         >
           {TABS.map((tab) => {
             const active = activeTab === tab.id;
@@ -64,10 +61,10 @@ export default function PlacementNavbar({
                 key={tab.id}
                 type="button"
                 onClick={() => onSelectTab(tab.id)}
-                className={`cursor-pointer rounded-[4px] px-3 py-1.5 font-mono text-[13px] transition-colors ${
+                className={`cursor-pointer px-3 py-1.5 font-mono text-[12px] font-bold transition-all ${
                   active
-                    ? 'border border-[var(--border-strong)] bg-[var(--bg-secondary)] text-[var(--text-primary)]'
-                    : 'border border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    ? 'border-2 border-[#111111] bg-[#A3E635] text-[#111111] shadow-[2px_2px_0px_#111111]'
+                    : 'border-2 border-transparent text-[var(--nb-muted)] hover:border-[var(--nb-border)] hover:bg-[var(--nb-subtle)] hover:text-[var(--nb-ink)]'
                 }`}
               >
                 {tab.label}
@@ -76,13 +73,12 @@ export default function PlacementNavbar({
           })}
         </nav>
 
-        {/* Right: Academic Year Mode Switcher + Arena Counter + Theme Toggle */}
-        <div className="hidden items-center gap-2.5 md:flex">
-          {/* 2nd Year vs 3rd/4th Year Mode Switcher */}
+        {/* Right: 2nd-Year vs 3rd/4th-Year Mode Stamp + DSA Counter + Theme Toggle */}
+        <div className="hidden items-center gap-2 md:flex">
           <div
             role="group"
-            aria-label="Academic Year Mode"
-            className="inline-flex items-center rounded-[4px] border border-[var(--border-strong)] bg-[var(--bg-secondary)] p-0.5 font-mono text-[11px]"
+            aria-label="Academic Year Switcher"
+            className="inline-flex border-2 border-[var(--nb-border)] bg-[var(--nb-subtle)] p-0.5 font-mono text-[11px] font-bold"
           >
             <button
               type="button"
@@ -90,14 +86,13 @@ export default function PlacementNavbar({
                 onChangeYear('2nd');
                 onSelectTab('arena');
               }}
-              className={`cursor-pointer rounded-[3px] px-2.5 py-1 transition-colors ${
+              className={`cursor-pointer px-2.5 py-1 transition-colors ${
                 studentYear === '2nd'
-                  ? 'bg-[#10B981] font-bold text-[#0A0A0A]'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  ? 'border border-[#111111] bg-[#7DD3FC] text-[#111111]'
+                  : 'text-[var(--nb-muted)] hover:text-[var(--nb-ink)]'
               }`}
-              title="2nd Year Mode: Build DSA Easy -> Hard by company"
             >
-              2nd Yr • Prep
+              2ND YR: DSA
             </button>
             <button
               type="button"
@@ -105,107 +100,89 @@ export default function PlacementNavbar({
                 onChangeYear('3rd');
                 if (activeTab === 'arena') onSelectTab('ats');
               }}
-              className={`cursor-pointer rounded-[3px] px-2.5 py-1 transition-colors ${
+              className={`cursor-pointer px-2.5 py-1 transition-colors ${
                 studentYear === '3rd'
-                  ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)]'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  ? 'border border-[#111111] bg-[#FDE047] text-[#111111]'
+                  : 'text-[var(--nb-muted)] hover:text-[var(--nb-ink)]'
               }`}
-              title="3rd/4th Year Mode: ATS Resume Fixer, Company Fit & Historical Vault"
             >
-              3rd/4th Yr • Heat
+              3RD/4TH YR: HEAT
             </button>
           </div>
 
           <button
             type="button"
             onClick={() => onSelectTab('arena')}
-            className="hidden cursor-pointer items-center gap-1.5 rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-2.5 py-1 font-mono text-[11px] text-[var(--text-secondary)] tabular-nums transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] xl:flex"
-            title="Problems solved in Coding Arena"
+            title="Coding Arena Solved Progress"
+            className="nb-btn hidden cursor-pointer items-center gap-1.5 bg-[var(--nb-card)] px-2.5 py-1 font-mono text-[11px] font-bold text-[var(--nb-ink)] tabular-nums xl:inline-flex"
           >
-            <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
+            <span className="h-2 w-2 border border-[#111111] bg-[#A3E635]" />
             <span>
-              DSA {solvedCount}/{totalProblems}
+              OA {solvedCount}/{totalProblems}
             </span>
           </button>
-
-          {onSwitchToCloudLanding && (
-            <button
-              type="button"
-              onClick={onSwitchToCloudLanding}
-              title="Switch to AI Cloud Infrastructure View"
-              className="hidden cursor-pointer items-center gap-1 rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-2 py-1 font-mono text-[11px] text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] 2xl:inline-flex"
-            >
-              <Layers className="h-3 w-3" />
-              <span>Cloud</span>
-            </button>
-          )}
 
           <button
             type="button"
             onClick={onToggleTheme}
-            aria-label="Toggle color theme"
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+            aria-label="Toggle paper/dark theme"
+            title={theme === 'dark' ? 'Switch to Warm Paper Light' : 'Switch to Night Brutalist Dark'}
+            className="nb-btn flex h-8 w-8 cursor-pointer items-center justify-center bg-[var(--nb-card)] text-[var(--nb-ink)]"
           >
             {theme === 'dark' ? (
-              <Sun className="h-3.5 w-3.5" />
+              <Sun className="h-4 w-4 text-[#FDE047]" />
             ) : (
-              <Moon className="h-3.5 w-3.5" />
+              <Moon className="h-4 w-4" />
             )}
           </button>
         </div>
 
-        {/* Mobile Menu Controls */}
+        {/* Mobile Controls */}
         <div className="flex items-center gap-2 md:hidden">
           <button
             type="button"
             onClick={onToggleTheme}
             aria-label="Toggle theme"
-            className="flex h-8 w-8 items-center justify-center rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--text-secondary)]"
+            className="nb-btn flex h-8 w-8 items-center justify-center bg-[var(--nb-card)] text-[var(--nb-ink)]"
           >
-            {theme === 'dark' ? (
-              <Sun className="h-3.5 w-3.5" />
-            ) : (
-              <Moon className="h-3.5 w-3.5" />
-            )}
+            {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
           <button
             type="button"
             onClick={() => setMobileOpen((p) => !p)}
-            aria-label="Open menu"
-            className="flex h-8 w-8 items-center justify-center rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--text-primary)]"
+            aria-label="Toggle menu"
+            className="nb-btn flex h-8 w-8 items-center justify-center bg-[#A3E635] text-[#111111]"
           >
             {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
         </div>
       </div>
 
-      {/* Tablet Sub-bar for Module Tabs when between md and lg */}
-      <div className="hidden border-t border-[var(--border-subtle)] px-4 py-1.5 md:flex lg:hidden">
-        <div className="flex items-center gap-1.5 overflow-x-auto">
-          {TABS.map((tab) => {
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => onSelectTab(tab.id)}
-                className={`cursor-pointer rounded-[4px] px-2.5 py-1 font-mono text-[12px] whitespace-nowrap ${
-                  active
-                    ? 'border border-[var(--border-strong)] bg-[var(--bg-secondary)] text-[var(--text-primary)]'
-                    : 'text-[var(--text-secondary)]'
-                }`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
+      {/* Tablet Module Strip */}
+      <div className="mx-auto mt-2 hidden max-w-7xl gap-2 overflow-x-auto md:flex lg:hidden">
+        {TABS.map((tab) => {
+          const active = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => onSelectTab(tab.id)}
+              className={`cursor-pointer border-2 border-[var(--nb-border)] px-3 py-1 font-mono text-[11.5px] font-bold whitespace-nowrap ${
+                active
+                  ? 'bg-[#A3E635] text-[#111111] shadow-[2px_2px_0px_var(--nb-shadow)]'
+                  : 'bg-[var(--nb-card)] text-[var(--nb-ink)]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
       </div>
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-primary)] p-4 md:hidden">
-          <div className="mb-3 grid grid-cols-2 gap-1.5 rounded-[4px] border border-[var(--border-strong)] bg-[var(--bg-secondary)] p-1 font-mono text-xs">
+        <div className="nb-card mx-auto mt-2 max-w-7xl p-4 md:hidden">
+          <div className="mb-3 grid grid-cols-2 gap-2 font-mono text-xs font-bold">
             <button
               type="button"
               onClick={() => {
@@ -213,13 +190,13 @@ export default function PlacementNavbar({
                 onSelectTab('arena');
                 setMobileOpen(false);
               }}
-              className={`rounded-[3px] py-1.5 ${
+              className={`border-2 border-[#111111] py-2 ${
                 studentYear === '2nd'
-                  ? 'bg-[#10B981] font-bold text-[#0A0A0A]'
-                  : 'text-[var(--text-secondary)]'
+                  ? 'bg-[#7DD3FC] text-[#111111]'
+                  : 'bg-[var(--nb-subtle)] text-[var(--nb-ink)]'
               }`}
             >
-              2nd Yr • Prep
+              2ND YR: DSA
             </button>
             <button
               type="button"
@@ -228,17 +205,17 @@ export default function PlacementNavbar({
                 onSelectTab('ats');
                 setMobileOpen(false);
               }}
-              className={`rounded-[3px] py-1.5 ${
+              className={`border-2 border-[#111111] py-2 ${
                 studentYear === '3rd'
-                  ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)]'
-                  : 'text-[var(--text-secondary)]'
+                  ? 'bg-[#FDE047] text-[#111111]'
+                  : 'bg-[var(--nb-subtle)] text-[var(--nb-ink)]'
               }`}
             >
-              3rd/4th Yr • Heat
+              3RD/4TH YR: HEAT
             </button>
           </div>
 
-          <nav className="flex flex-col space-y-1.5 font-mono">
+          <nav className="flex flex-col gap-2 font-mono text-xs font-bold">
             {TABS.map((tab) => (
               <button
                 key={tab.id}
@@ -247,10 +224,10 @@ export default function PlacementNavbar({
                   onSelectTab(tab.id);
                   setMobileOpen(false);
                 }}
-                className={`rounded-[4px] px-3 py-2 text-left text-[13px] ${
+                className={`border-2 border-[var(--nb-border)] px-3 py-2.5 text-left ${
                   activeTab === tab.id
-                    ? 'border border-[var(--border-strong)] bg-[var(--bg-secondary)] text-[var(--text-primary)]'
-                    : 'text-[var(--text-secondary)]'
+                    ? 'bg-[#A3E635] text-[#111111]'
+                    : 'bg-[var(--nb-card)] text-[var(--nb-ink)]'
                 }`}
               >
                 {tab.label}

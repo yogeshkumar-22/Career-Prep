@@ -1,174 +1,135 @@
 import React from 'react';
 import { Sun, Moon } from 'lucide-react';
-import { PLATFORM_BRAND } from '../../data/placementData';
 
 export default function PlacementFooter({
   theme,
   onToggleTheme,
   onSelectTab,
-  onSwitchToCloudLanding,
 }) {
   return (
-    <footer className="bg-[var(--bg-primary)] font-mono text-[var(--text-secondary)]">
-      <div className="mx-auto max-w-7xl border-x border-[var(--border-subtle)]">
-        <div className="grid grid-cols-1 divide-y divide-[var(--border-subtle)] border-b border-[var(--border-subtle)] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
-          <div className="p-6 sm:p-8">
-            <div className="flex items-center gap-2 font-mono text-[15px] text-[var(--text-primary)]">
-              <span className="flex h-5 w-5 items-center justify-center rounded-[3px] border border-[var(--border-strong)] bg-[var(--bg-secondary)] text-[11px] text-[var(--accent)]">
-                &gt;_
+    <footer className="mx-auto max-w-7xl px-3 pt-4 pb-10 sm:px-6 font-mono">
+      <div className="nb-card overflow-hidden">
+        <div className="grid grid-cols-1 divide-y-2 divide-[var(--nb-border)] border-b-2 border-[var(--nb-border)] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x-2">
+          <div className="p-6">
+            <div className="inline-flex items-center gap-2 font-mono text-[15px] font-bold">
+              <span className="border-2 border-[#111111] bg-[#A3E635] px-1.5 py-0.5 text-[12px] text-[#111111]">
+                CP
               </span>
-              <span>{PLATFORM_BRAND}</span>
+              <span>[CAREER_PREP.OS]</span>
             </div>
-            <p className="mt-3 font-sans text-[13.5px] leading-relaxed text-[var(--text-secondary)]">
-              University engineering placement readiness platform: ATS resume
-              auto-corrector, strength-based company fit engine, multi-year campus
+            <p className="mt-3 font-sans text-[13.5px] leading-relaxed text-[var(--nb-muted)]">
+              University engineering placement startup platform: side-by-side ATS
+              resume fixer, honest strength/weakness company fit, 2012–2025 campus
               archive, and company-wise coding arena.
             </p>
           </div>
 
-          <div className="p-6 sm:p-8">
-            <h2 className="font-mono text-[13px] font-normal text-[var(--text-muted)]">
-              3rd &amp; 4th Year Heat
-            </h2>
-            <ul className="mt-4 space-y-3 font-mono text-[13px] leading-[1.2]">
+          <div className="p-6">
+            <div className="nb-sticker bg-[#FDE047]">3RD &amp; 4TH YEAR</div>
+            <ul className="mt-4 space-y-2.5 text-[12.5px] font-bold">
               <li>
                 <button
                   type="button"
                   onClick={() => onSelectTab('ats')}
-                  className="cursor-pointer transition-colors hover:text-[var(--text-primary)]"
+                  className="cursor-pointer hover:underline"
                 >
-                  ATS Resume Checker &amp; Fixer
+                  ATS Resume Auto-Fixer →
                 </button>
               </li>
               <li>
                 <button
                   type="button"
                   onClick={() => onSelectTab('ats')}
-                  className="cursor-pointer transition-colors hover:text-[var(--text-primary)]"
+                  className="cursor-pointer hover:underline"
                 >
-                  SWOT &amp; Company Fit Matcher
+                  SWOT &amp; Company Fit →
                 </button>
               </li>
               <li>
                 <button
                   type="button"
                   onClick={() => onSelectTab('vault')}
-                  className="cursor-pointer transition-colors hover:text-[var(--text-primary)]"
+                  className="cursor-pointer hover:underline"
                 >
-                  Tomorrow&apos;s Interview Vault
+                  Tomorrow&apos;s Interview Vault →
                 </button>
               </li>
             </ul>
           </div>
 
-          <div className="p-6 sm:p-8">
-            <h2 className="font-mono text-[13px] font-normal text-[var(--text-muted)]">
-              2nd Year Foundation
-            </h2>
-            <ul className="mt-4 space-y-3 font-mono text-[13px] leading-[1.2]">
+          <div className="p-6">
+            <div className="nb-sticker bg-[#7DD3FC]">2ND YEAR PREP</div>
+            <ul className="mt-4 space-y-2.5 text-[12.5px] font-bold">
               <li>
                 <button
                   type="button"
                   onClick={() => onSelectTab('arena')}
-                  className="cursor-pointer transition-colors hover:text-[var(--text-primary)]"
+                  className="cursor-pointer hover:underline"
                 >
-                  Company-Wise Coding Arena
+                  Company-Wise Coding Arena →
                 </button>
               </li>
               <li>
                 <button
                   type="button"
                   onClick={() => onSelectTab('arena')}
-                  className="cursor-pointer transition-colors hover:text-[var(--text-primary)]"
+                  className="cursor-pointer hover:underline"
                 >
-                  Easy -&gt; Medium -&gt; Hard Ladder
+                  Easy → Medium → Hard Ladder →
                 </button>
               </li>
               <li>
                 <button
                   type="button"
                   onClick={() => onSelectTab('vault')}
-                  className="cursor-pointer transition-colors hover:text-[var(--text-primary)]"
+                  className="cursor-pointer hover:underline"
                 >
-                  Past OA Question Archive
+                  Past OA Question Bank →
                 </button>
               </li>
             </ul>
           </div>
 
-          <div className="p-6 sm:p-8">
-            <h2 className="font-mono text-[13px] font-normal text-[var(--text-muted)]">
-              Ecosystem
-            </h2>
-            <ul className="mt-4 space-y-3 font-mono text-[13px] leading-[1.2]">
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onSelectTab('overview')}
-                  className="cursor-pointer transition-colors hover:text-[var(--text-primary)]"
-                >
-                  Placement Command Center
-                </button>
-              </li>
-              {onSwitchToCloudLanding && (
-                <li>
-                  <button
-                    type="button"
-                    onClick={onSwitchToCloudLanding}
-                    className="cursor-pointer transition-colors hover:text-[var(--text-primary)]"
-                  >
-                    AI Cloud Infrastructure Site
-                  </button>
-                </li>
-              )}
-              <li className="text-[12px] text-[var(--text-muted)]">
-                Campus Records: 2012–2025
-              </li>
-            </ul>
+          <div className="p-6">
+            <div className="nb-sticker bg-[#A3E635]">SYSTEM STATUS</div>
+            <div className="mt-4 space-y-2 text-[12px] font-bold text-[var(--nb-muted)]">
+              <div>● ATS Parser v2.5: ONLINE</div>
+              <div>● Browser JS Sandbox: ONLINE</div>
+              <div>● Campus Ledger: 2012–2025</div>
+            </div>
           </div>
         </div>
 
-        <div className="flex flex-col items-start justify-between gap-4 px-6 py-5 sm:flex-row sm:items-center sm:px-8">
-          <div className="font-mono text-[12px] text-[var(--text-muted)]">
-            &copy; {new Date().getFullYear()} {PLATFORM_BRAND} // University Placement OS
+        <div className="flex flex-col items-start justify-between gap-4 bg-[var(--nb-subtle)] px-6 py-4 sm:flex-row sm:items-center">
+          <div className="text-[12px] font-bold text-[var(--nb-muted)]">
+            &copy; {new Date().getFullYear()} CAREER_PREP.OS // BUILT FOR UNIVERSITY ENGINEERS
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="inline-flex items-center gap-2 rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-2.5 py-1 font-mono text-[11px] text-[var(--text-primary)]">
-              <span className="h-2 w-2 rounded-full bg-[#10B981]" />
-              <span>ATS ENGINE + JS SANDBOX: ONLINE</span>
-            </div>
-
-            <div
-              role="group"
-              aria-label="Color Theme Toggle"
-              className="inline-flex items-center rounded-[4px] border border-[var(--border-strong)] bg-[var(--bg-secondary)] p-0.5 font-mono text-[11.5px]"
+          <div className="inline-flex border-2 border-[var(--nb-border)] bg-[var(--nb-card)] p-0.5 text-[11.5px] font-bold">
+            <button
+              type="button"
+              onClick={() => theme !== 'light' && onToggleTheme()}
+              className={`inline-flex cursor-pointer items-center gap-1.5 px-3 py-1 ${
+                theme === 'light'
+                  ? 'border border-[#111111] bg-[#FDE047] text-[#111111]'
+                  : 'text-[var(--nb-muted)]'
+              }`}
             >
-              <button
-                type="button"
-                onClick={() => theme !== 'dark' && onToggleTheme()}
-                className={`inline-flex cursor-pointer items-center gap-1 rounded-[3px] px-2.5 py-1 transition-colors ${
-                  theme === 'dark'
-                    ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
-                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                <Moon className="h-3 w-3" />
-                <span>Dark</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => theme !== 'light' && onToggleTheme()}
-                className={`inline-flex cursor-pointer items-center gap-1 rounded-[3px] px-2.5 py-1 transition-colors ${
-                  theme === 'light'
-                    ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
-                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                <Sun className="h-3 w-3" />
-                <span>Light</span>
-              </button>
-            </div>
+              <Sun className="h-3.5 w-3.5" />
+              <span>PAPER</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => theme !== 'dark' && onToggleTheme()}
+              className={`inline-flex cursor-pointer items-center gap-1.5 px-3 py-1 ${
+                theme === 'dark'
+                  ? 'border border-[#111111] bg-[#A3E635] text-[#111111]'
+                  : 'text-[var(--nb-muted)]'
+              }`}
+            >
+              <Moon className="h-3.5 w-3.5" />
+              <span>NIGHT</span>
+            </button>
           </div>
         </div>
       </div>
