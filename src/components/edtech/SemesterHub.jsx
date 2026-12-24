@@ -124,52 +124,82 @@ export default function SemesterHub({
             <h2 className="mt-2 text-[15px] font-bold text-[var(--ed-text)]">
               {activeSem.title}
             </h2>
+            <div className="mt-1 font-mono text-[11px] text-[var(--ed-text-muted)]">
+              {activeSem.subjects.length} Subjects • Open Access
+            </div>
           </div>
 
-          <div className="space-y-4">
-            {activeSem.subjects.map((sub) => (
-              <div key={sub.id} className="border-t border-[var(--ed-border)] pt-3">
-                <div className="flex items-center justify-between font-mono text-[11px] font-bold text-[var(--ed-text-muted)]">
-                  <span>{sub.code}</span>
-                  <span>{sub.credits} CR</span>
-                </div>
-                <div className="mt-0.5 text-[13.5px] font-bold text-[var(--ed-text)]">
-                  {sub.name}
-                </div>
+          <div className="space-y-3">
+            {activeSem.subjects.map((sub, sIdx) => {
+              const isSubActive = sub.id === activeSubject.id;
+              const doneInSub = sub.chapters.filter((ch) =>
+                completedChapterIds.includes(ch.id)
+              ).length;
+              return (
+                <div
+                  key={sub.id}
+                  className={`rounded-[6px] border p-2.5 transition-colors ${
+                    isSubActive
+                      ? 'border-[var(--ed-green-border)] bg-[var(--ed-bg)]'
+                      : 'border-[var(--ed-border)] bg-[var(--ed-surface)]'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedSubjectId(sub.id);
+                      setSelectedChapterId(sub.chapters[0]?.id || null);
+                      setQuizAnswers({});
+                    }}
+                    className="w-full cursor-pointer text-left"
+                  >
+                    <div className="flex items-center justify-between font-mono text-[10.5px] font-bold text-[var(--ed-text-muted)]">
+                      <span>
+                        0{sIdx + 1}. {sub.code}
+                      </span>
+                      <span>
+                        {doneInSub}/{sub.chapters.length} Done • {sub.credits} CR
+                      </span>
+                    </div>
+                    <div className="mt-0.5 text-[13px] font-bold text-[var(--ed-text)]">
+                      {sub.name}
+                    </div>
+                  </button>
 
-                <ul className="mt-2 space-y-1">
-                  {sub.chapters.map((ch) => {
-                    const active = ch.id === activeChapter.id;
-                    const done = completedChapterIds.includes(ch.id);
-                    return (
-                      <li key={ch.id}>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSelectedSubjectId(sub.id);
-                            setSelectedChapterId(ch.id);
-                            setQuizAnswers({});
-                            setMobileTreeOpen(false);
-                          }}
-                          className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-[6px] px-2.5 py-2 text-left text-[13px] transition-colors ${
-                            active
-                              ? 'bg-[var(--ed-green-soft)] font-semibold text-[var(--ed-green)]'
-                              : 'text-[var(--ed-text-secondary)] hover:bg-[var(--ed-hover)]'
-                          }`}
-                        >
-                          <span className="truncate">
-                            {ch.number}. {ch.title}
-                          </span>
-                          {done && (
-                            <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[var(--ed-green)]" />
-                          )}
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            ))}
+                  <ul className="mt-2 space-y-1">
+                    {sub.chapters.map((ch) => {
+                      const active = ch.id === activeChapter.id;
+                      const done = completedChapterIds.includes(ch.id);
+                      return (
+                        <li key={ch.id}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedSubjectId(sub.id);
+                              setSelectedChapterId(ch.id);
+                              setQuizAnswers({});
+                              setMobileTreeOpen(false);
+                            }}
+                            className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-[5px] px-2 py-1.5 text-left text-[12.5px] transition-colors ${
+                              active
+                                ? 'bg-[var(--ed-green-soft)] font-semibold text-[var(--ed-green)]'
+                                : 'text-[var(--ed-text-secondary)] hover:bg-[var(--ed-hover)]'
+                            }`}
+                          >
+                            <span className="truncate">
+                              {ch.number}. {ch.title}
+                            </span>
+                            {done && (
+                              <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[var(--ed-green)]" />
+                            )}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              );
+            })}
           </div>
         </aside>
 
