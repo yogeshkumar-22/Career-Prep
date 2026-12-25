@@ -1,5 +1,5 @@
 import { SQL_INTERVIEW_QUESTIONS } from './sqlInterviewData';
-import { DRIVE_INTERVIEW_QUESTIONS } from './driveResourcesData';
+import { DRIVE_ALL_QUESTIONS } from './driveQuestionsAll';
 
 export const TECH_DOCS_DATA = [
   {
@@ -877,5 +877,5 @@ export const INTERVIEW_QUESTIONS_BANK = [
     followUp: 'How did you add automated checks so it wouldn’t regress?',
   },
   ...SQL_INTERVIEW_QUESTIONS,
-  ...DRIVE_INTERVIEW_QUESTIONS,
+  ...DRIVE_ALL_QUESTIONS,
 ];

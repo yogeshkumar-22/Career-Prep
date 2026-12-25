@@ -36,6 +36,7 @@ export default function InterviewHub({
   const [topicFilter, setTopicFilter] = useState(initialTopic || 'All');
   const [resourceCat, setResourceCat] = useState('All');
   const [searchQ, setSearchQ] = useState('');
+  const [visibleLimit, setVisibleLimit] = useState(40);
   const [expandedId, setExpandedId] = useState(INTERVIEW_QUESTIONS_BANK[0].id);
 
   useEffect(() => {
@@ -247,25 +248,34 @@ export default function InterviewHub({
 
           {/* Topic Filter Pills */}
           <div className="mt-5 flex flex-wrap gap-2">
-            {TOPICS.map((t) => (
-              <button
-                key={t}
-                type="button"
-                onClick={() => setTopicFilter(t)}
-                className={`cursor-pointer rounded-full px-3.5 py-1.5 font-mono text-[11.5px] font-bold transition-colors ${
-                  topicFilter === t
-                    ? 'bg-[var(--ed-green)] text-white'
-                    : 'border border-[var(--ed-border)] bg-[var(--ed-surface)] text-[var(--ed-text-secondary)] hover:border-[var(--ed-green)]'
-                }`}
-              >
-                {t}
-              </button>
-            ))}
+            {TOPICS.map((t) => {
+              const count =
+                t === 'All'
+                  ? INTERVIEW_QUESTIONS_BANK.length
+                  : INTERVIEW_QUESTIONS_BANK.filter((q) => q.topic === t).length;
+              return (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => {
+                    setTopicFilter(t);
+                    setVisibleLimit(40);
+                  }}
+                  className={`cursor-pointer rounded-full px-3.5 py-1.5 font-mono text-[11.5px] font-bold transition-colors ${
+                    topicFilter === t
+                      ? 'bg-[var(--ed-green)] text-white'
+                      : 'border border-[var(--ed-border)] bg-[var(--ed-surface)] text-[var(--ed-text-secondary)] hover:border-[var(--ed-green)]'
+                  }`}
+                >
+                  {t} ({count})
+                </button>
+              );
+            })}
           </div>
 
           {/* Accordion Q&A List */}
           <div className="mt-6 space-y-3">
-            {filteredQuestions.map((q) => {
+            {filteredQuestions.slice(0, visibleLimit).map((q) => {
               const isOpen = expandedId === q.id;
               const bKey = `iq:${q.id}`;
               const isSaved = bookmarkedIds.includes(bKey);
@@ -339,7 +349,7 @@ export default function InterviewHub({
                       <div className="ed-eyebrow text-[var(--ed-green)]">
                         MODEL INTERVIEW ANSWER
                       </div>
-                      <p className="mt-2 text-[14.5px] leading-relaxed text-[var(--ed-text)]">
+                      <p className="mt-2 whitespace-pre-line text-[14.5px] leading-relaxed text-[var(--ed-text)]">
                         {q.shortAnswer}
                       </p>
                       <div className="mt-4 rounded-[6px] border border-[var(--ed-border)] bg-[var(--ed-surface)] p-3 text-[13px] text-[var(--ed-text-secondary)]">
@@ -353,6 +363,18 @@ export default function InterviewHub({
                 </div>
               );
             })}
+
+            {filteredQuestions.length > visibleLimit && (
+              <div className="pt-3 text-center">
+                <button
+                  type="button"
+                  onClick={() => setVisibleLimit((prev) => prev + 50)}
+                  className="cursor-pointer rounded-[6px] border border-[var(--ed-green)] bg-[var(--ed-green-soft)] px-5 py-2.5 font-mono text-[12px] font-bold text-[var(--ed-green)] hover:bg-[var(--ed-green)] hover:text-white"
+                >
+                  Load 50 More Questions ({filteredQuestions.length - visibleLimit} remaining)
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}
