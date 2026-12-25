@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { apiFetch } from '../../api/client';
 import CodeBlock from '../common/CodeBlock';
+import SemesterHub from '../edtech/SemesterHub';
 
 const STATUS_BADGE = {
   VERIFIED_OFFICIAL: { label: 'Verified Official', cls: 'bg-[var(--ed-green-soft)] text-[var(--ed-green)] border-[var(--ed-green-border)]' },
@@ -43,6 +44,13 @@ export default function AcademicMaterialsView({
   const [quizAnswers, setQuizAnswers] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [useStaticFallback, setUseStaticFallback] = useState(false);
+  const [localCompletedChapters, setLocalCompletedChapters] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('campusstack-chapters') || '[]'); } catch { return []; }
+  });
+  const [localBookmarks, setLocalBookmarks] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('campusstack-bookmarks') || '[]'); } catch { return []; }
+  });
 
   // Load dynamic catalog & user's saved semester profile
   useEffect(() => {
@@ -74,7 +82,10 @@ export default function AcademicMaterialsView({
         setRegulationId(targetReg);
         setSelectedSem(targetSem);
       } catch (err) {
-        if (!cancelled) setError(err.message);
+        if (!cancelled) {
+          setUseStaticFallback(true);
+          setError(null);
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -188,6 +199,35 @@ export default function AcademicMaterialsView({
   const programs = catalog?.programs || [];
   const regsForProgram = (catalog?.regulations || []).filter((r) => r.program_id === programId);
   const currentReg = regsForProgram.find((r) => r.id === regulationId);
+
+  if (useStaticFallback) {
+    return (
+      <SemesterHub
+        initialSemId={initialSemNumber ? `sem-${initialSemNumber}` : 'sem-1'}
+        completedChapterIds={localCompletedChapters}
+        onToggleCompleteChapter={(chId) => {
+          setLocalCompletedChapters((prev) => {
+            const next = prev.includes(chId) ? prev.filter((x) => x !== chId) : [...prev, chId];
+            try { localStorage.setItem('campusstack-chapters', JSON.stringify(next)); } catch { /* ignore */ }
+            return next;
+          });
+        }}
+        bookmarkedIds={localBookmarks.map((b) => b.id)}
+        onToggleBookmark={(bm) => {
+          setLocalBookmarks((prev) => {
+            const exists = prev.some((x) => x.id === bm.id);
+            const next = exists ? prev.filter((x) => x.id !== bm.id) : [...prev, bm];
+            try { localStorage.setItem('campusstack-bookmarks', JSON.stringify(next)); } catch { /* ignore */ }
+            return next;
+          });
+        }}
+        onOpenDoc={onOpenDoc}
+        onOpenProblem={onOpenProblem}
+        onOpenInterviewTopic={onOpenInterviewTopic}
+        onToast={onToast}
+      />
+    );
+  }
 
   // Subject Detail View
   if (activeSubjectDetail) {

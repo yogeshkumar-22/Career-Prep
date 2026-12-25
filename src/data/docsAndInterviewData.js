@@ -876,6 +876,187 @@ export const INTERVIEW_QUESTIONS_BANK = [
       'Pick a real bug (e.g., WebSocket duplicate room joins, JWT race condition, or N+1 SQL query). Explain: 1) How you observed the symptom, 2) How you isolated the root cause using logs/DevTools/EXPLAIN, 3) The exact fix you shipped, and 4) The measurable improvement after.',
     followUp: 'How did you add automated checks so it wouldn’t regress?',
   },
+  // Agent 3 Expansion: System Design (8), Web Dev (8), HR / STAR (2)
+  {
+    id: 'iq-sys-2',
+    topic: 'System Design',
+    difficulty: 'Medium',
+    companies: ['Amazon', 'Atlassian', 'Microsoft'],
+    question: 'Explain Cache-Aside vs Write-Through vs Write-Back caching and LRU eviction.',
+    shortAnswer:
+      'Cache-Aside: app checks Redis first, queries DB on miss, and populates cache with a TTL (best for read-heavy workloads). Write-Through: writes go to cache and DB synchronously (consistent, higher write latency). Write-Back: writes go to cache first and flush async (fast writes, risk of data loss). LRU evicts the least recently accessed key when memory is full.',
+    followUp: 'How do you prevent a Cache Stampede when a hot key expires?',
+  },
+  {
+    id: 'iq-sys-3',
+    topic: 'System Design',
+    difficulty: 'Hard',
+    companies: ['Amazon', 'Atlassian', 'Razorpay'],
+    question: 'How does Consistent Hashing work and why is it better than `hash(key) % N`?',
+    shortAnswer:
+      'Modulo hashing remaps almost all keys whenever server count N changes. Consistent Hashing maps both servers and keys onto a 0..2^32 ring; each key goes to the next clockwise server. Adding or removing a node only moves ~1/N keys. Virtual nodes (vnodes) ensure uniform load distribution across heterogeneous servers.',
+    followUp: 'How do you handle a hot celebrity key even with Consistent Hashing?',
+  },
+  {
+    id: 'iq-sys-4',
+    topic: 'System Design',
+    difficulty: 'Medium',
+    companies: ['Amazon', 'Microsoft', 'JP Morgan'],
+    question: 'Explain the CAP Theorem and PACELC with real database examples.',
+    shortAnswer:
+      'CAP states that during a Network Partition (P), a distributed store must choose Consistency (CP — every read gets the latest write, e.g. ZooKeeper/etcd/HBase) or Availability (AP — every non-failing node responds, e.g. Cassandra/DynamoDB). PACELC adds: Else (when no partition), choose Latency vs Consistency.',
+    followUp: 'Why is single-node PostgreSQL neither AP nor CP in the distributed CAP sense?',
+  },
+  {
+    id: 'iq-sys-5',
+    topic: 'System Design',
+    difficulty: 'Medium',
+    companies: ['Atlassian', 'Razorpay', 'Amazon'],
+    question: 'Design a URL Shortener (like bit.ly) handling 100M URLs/month.',
+    shortAnswer:
+      'Use a 7-character Base62 key (`62^7 ≈ 3.5T` combinations) generated via a distributed ID generator (Snowflake/ZooKeeper counter ranges) or MD5+collision check. Store `(short_code, long_url, expires_at)` in a sharded DB/KV store, cache hot redirects in Redis, and serve `301` (browser-cached) or `302` (analytics-tracked) redirects.',
+    followUp: 'When would you choose `302 Found` over `301 Moved Permanently`?',
+  },
+  {
+    id: 'iq-sys-6',
+    topic: 'System Design',
+    difficulty: 'Hard',
+    companies: ['Amazon', 'Razorpay', 'Atlassian'],
+    question: 'When should you use a Message Queue (Kafka / RabbitMQ) vs synchronous REST?',
+    shortAnswer:
+      'Use synchronous REST/gRPC when the caller needs an immediate result (auth, checkout validation). Use a Message Queue to decouple slow/bursty work (PDF parsing, emails, webhooks, analytics), absorb traffic spikes via backpressure, and retry failed consumers with Dead-Letter Queues (DLQ).',
+    followUp: 'How do you guarantee at-least-once delivery without duplicate side effects?',
+  },
+  {
+    id: 'iq-sys-7',
+    topic: 'System Design',
+    difficulty: 'Medium',
+    companies: ['Microsoft', 'Amazon', 'JP Morgan'],
+    question: 'Compare Vertical Scaling vs Horizontal Scaling and L4 vs L7 Load Balancers.',
+    shortAnswer:
+      'Vertical scaling (bigger CPU/RAM) is simple but hits hardware limits and single-point-of-failure. Horizontal scaling adds stateless replicas behind a Load Balancer. L4 LBs route by IP/TCP port (ultra-fast packet forwarding); L7 LBs inspect HTTP headers, URLs, and cookies for smart routing and TLS termination.',
+    followUp: 'Why must application servers be stateless to scale horizontally?',
+  },
+  {
+    id: 'iq-sys-8',
+    topic: 'System Design',
+    difficulty: 'Hard',
+    companies: ['Amazon', 'Atlassian'],
+    question: 'What is Database Sharding vs Read Replicas, and what are the trade-offs?',
+    shortAnswer:
+      'Read Replicas copy writes asynchronously from Primary to followers to scale read-heavy workloads (risk: replication lag). Sharding horizontally partitions rows across independent DB nodes by a shard key (`user_id` or `tenant_id`) to scale writes and storage—trade-off: cross-shard JOINs and distributed transactions become complex.',
+    followUp: 'How do you handle a celebrity user causing a hot shard?',
+  },
+  {
+    id: 'iq-sys-9',
+    topic: 'System Design',
+    difficulty: 'Medium',
+    companies: ['Atlassian', 'Amazon', 'Razorpay'],
+    question: 'How does a CDN (Content Delivery Network) speed up global web apps?',
+    shortAnswer:
+      'A CDN caches static assets (JS/CSS/images/video) and edge-cacheable API responses at geographically distributed PoPs close to users, cutting RTT latency and offloading origin servers. Cache invalidation uses versioned content hashes (`app.8f2a1c.js`) plus `Cache-Control` headers.',
+    followUp: 'What is the difference between Pull-based and Push-based CDN caching?',
+  },
+  {
+    id: 'iq-web-2',
+    topic: 'Web Dev',
+    difficulty: 'Core',
+    companies: ['Amazon', 'JP Morgan', 'TCS Prime'],
+    question: 'Explain the JavaScript Event Loop, Call Stack, Microtasks, and Macrotasks.',
+    shortAnswer:
+      'JS runs synchronously on a single Call Stack. Async callbacks go to queues: Microtasks (`Promise.then`, `queueMicrotask`, `MutationObserver`) run to completion immediately after the current stack clears, BEFORE the next Macrotask (`setTimeout`, `setInterval`, I/O) executes.',
+    followUp: 'What happens if a recursive `Promise.then()` keeps scheduling new microtasks?',
+  },
+  {
+    id: 'iq-web-3',
+    topic: 'Web Dev',
+    difficulty: 'Core',
+    companies: ['Atlassian', 'Razorpay', 'Infosys SP'],
+    question: 'How does React’s Virtual DOM reconciliation work, and why do `key` props matter?',
+    shortAnswer:
+      'React builds a lightweight JS tree (Virtual DOM) on state/prop changes, diffs it against the previous tree in O(n) using heuristics (element type + `key`), and batches minimal DOM mutations. Stable unique `key`s let React match list items across reorders; using array index as `key` breaks component state on insertions/deletions.',
+    followUp: 'When should you use `useMemo` or `useCallback` vs skipping premature memoization?',
+  },
+  {
+    id: 'iq-web-4',
+    topic: 'Web Dev',
+    difficulty: 'Medium',
+    companies: ['Razorpay', 'Atlassian', 'JP Morgan'],
+    question: 'Compare REST vs GraphQL vs gRPC for modern backend APIs.',
+    shortAnswer:
+      'REST uses standard HTTP verbs and resource URLs (great caching, universal tooling, can over/under-fetch). GraphQL lets clients query exact fields from a single endpoint (great for complex UIs, harder HTTP caching & N+1 risk). gRPC uses HTTP/2 + Protobuf binary serialization (ultra-fast, strongly typed, ideal for internal microservices).',
+    followUp: 'How do you solve the N+1 query problem in GraphQL?',
+  },
+  {
+    id: 'iq-web-5',
+    topic: 'Web Dev',
+    difficulty: 'Medium',
+    companies: ['Amazon', 'Razorpay', 'Atlassian'],
+    question: 'Compare WebSockets, Server-Sent Events (SSE), and Long Polling.',
+    shortAnswer:
+      'Long Polling repeatedly opens HTTP requests held until data arrives (simple fallback, header overhead). SSE streams unidirectional server->client updates over standard HTTP (auto-reconnects, great for notifications/AI streaming). WebSockets upgrade to a full-duplex persistent TCP connection (best for chat, multiplayer, collaborative editing).',
+    followUp: 'How do you scale WebSockets across multiple backend server instances?',
+  },
+  {
+    id: 'iq-web-6',
+    topic: 'Web Dev',
+    difficulty: 'Core',
+    companies: ['JP Morgan', 'TCS Prime', 'Infosys SP'],
+    question: 'Compare `localStorage`, `sessionStorage`, and `HttpOnly` Cookies for auth.',
+    shortAnswer:
+      '`localStorage` persists across browser restarts (~5MB, readable by any JS -> vulnerable to XSS). `sessionStorage` is scoped to a single tab session. `HttpOnly; Secure; SameSite=Lax` cookies cannot be read by `document.cookie` JS (protecting tokens from XSS) and are sent automatically with same-site requests.',
+    followUp: 'Why does `SameSite=Lax` still allow top-level GET navigations?',
+  },
+  {
+    id: 'iq-web-7',
+    topic: 'Web Dev',
+    difficulty: 'Core',
+    companies: ['Amazon', 'Razorpay', 'TCS Prime'],
+    question: 'Which HTTP methods are Idempotent, and what do 401 vs 403 vs 429 status codes mean?',
+    shortAnswer:
+      '`GET`, `PUT`, and `DELETE` are idempotent (repeating the request produces the same server state); `POST` is not idempotent by default. `401 Unauthorized` = missing/invalid authentication; `403 Forbidden` = authenticated but lacking permission; `429 Too Many Requests` = rate limit exceeded.',
+    followUp: 'How do you make a `POST /payments` endpoint idempotent in practice?',
+  },
+  {
+    id: 'iq-web-8',
+    topic: 'Web Dev',
+    difficulty: 'Medium',
+    companies: ['Razorpay', 'JP Morgan', 'Atlassian'],
+    question: 'Why do Node.js/Postgres backends use Connection Pooling instead of opening a connection per request?',
+    shortAnswer:
+      'Each new TCP + TLS + Postgres auth handshake takes tens of milliseconds and consumes ~5–10MB RAM on the DB server. A Connection Pool (e.g., `pg.Pool` or PgBouncer) reuses a bounded set of warm connections, preventing connection exhaustion under traffic spikes.',
+    followUp: 'What happens if an app opens connections without releasing them on errors?',
+  },
+  {
+    id: 'iq-web-9',
+    topic: 'Web Dev',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'Amazon'],
+    question: 'Compare Debouncing vs Throttling in frontend performance.',
+    shortAnswer:
+      'Debouncing delays execution until N ms have passed *after* the last event (ideal for search-as-you-type API calls). Throttling guarantees execution at most once every N ms during continuous events (ideal for scroll, resize, or analytics tracking).',
+    followUp: 'How do you cancel stale in-flight fetch requests during search typing (`AbortController`)?',
+  },
+  {
+    id: 'iq-hr-3',
+    topic: 'HR / Behavioral',
+    difficulty: 'Core',
+    companies: ['Atlassian', 'Amazon', 'JP Morgan'],
+    question: 'Tell me about a time you had to deliver a project under a tight deadline.',
+    shortAnswer:
+      'Use STAR: 1) Situation (hackathon or semester sprint with 48h left), 2) Task (ship core MVP without breaking auth/DB), 3) Action (cut non-essential polish, split API & UI tasks cleanly, wrote smoke tests for critical paths), 4) Result (shipped on time with zero crashes and added deferred features post-demo).',
+    followUp: 'How did you decide which features to cut vs keep?',
+  },
+  {
+    id: 'iq-hr-4',
+    topic: 'HR / Behavioral',
+    difficulty: 'Core',
+    companies: ['Amazon', 'Microsoft', 'Atlassian', 'TCS Prime'],
+    question: 'What smart questions should you ask the interviewer at the end of a round?',
+    shortAnswer:
+      'Ask role-specific questions that show engineering curiosity: 1) "What does a typical sprint or on-call rotation look like for a new grad on your team?" 2) "What is the biggest technical bottleneck the team is solving over the next 6 months?" 3) "How do you measure success in the first 90 days?"',
+    followUp: 'Why should you avoid asking questions easily answered on the company’s homepage?',
+  },
   ...SQL_INTERVIEW_QUESTIONS,
   ...DRIVE_ALL_QUESTIONS,
 ];

@@ -19,7 +19,146 @@ import {
   HelpCircle,
 } from 'lucide-react';
 import { apiFetch } from '../../api/client';
+import { TECH_DOCS_DATA } from '../../data/docsAndInterviewData';
+import { PYTHON_TUTORIAL_SECTIONS } from '../../data/pythonTutorialData';
+import { SYSTEMS_LANGUAGE_TUTORIALS } from '../../data/langTutorialsSystems';
+import { WEB_DATA_LANGUAGE_TUTORIALS } from '../../data/langTutorialsWebData';
 import CodeBlock from '../common/CodeBlock';
+
+const ALL_LANGUAGE_SECTIONS = {
+  'lang-python': PYTHON_TUTORIAL_SECTIONS,
+  ...SYSTEMS_LANGUAGE_TUTORIALS,
+  ...WEB_DATA_LANGUAGE_TUTORIALS,
+};
+
+const ALL_TUTORIAL_CHAPTERS = Object.entries(ALL_LANGUAGE_SECTIONS).flatMap(([docId, sections]) =>
+  sections.flatMap((sec) =>
+    sec.chapters.map((ch) => ({ ...ch, docId, sectionTitle: sec.title }))
+  )
+);
+
+function buildLocalCategories() {
+  return TECH_DOCS_DATA.map((d) => ({
+    slug: d.id,
+    category: d.name,
+    topic_count: ALL_LANGUAGE_SECTIONS[d.id]
+      ? ALL_LANGUAGE_SECTIONS[d.id].reduce((sum, s) => sum + s.chapters.length, 0)
+      : 3,
+    completedCount: 0,
+  }));
+}
+
+function buildLocalTechTree(slug) {
+  const doc = TECH_DOCS_DATA.find((d) => d.id === slug) || TECH_DOCS_DATA[0];
+  const sections = ALL_LANGUAGE_SECTIONS[doc.id];
+  if (sections) {
+    const total = sections.reduce((sum, s) => sum + s.chapters.length, 0);
+    return {
+      technology: { id: doc.id, name: doc.name, badge: `${sections.length}-SECTION TUTORIAL` },
+      totalTopics: total,
+      learningPaths: [
+        {
+          id: `${doc.id}-path`,
+          title: `${doc.name} (Section by Section)`,
+          modules: [
+            {
+              id: `${doc.id}-mod`,
+              chapters: sections.map((sec) => ({
+                id: sec.id,
+                title: sec.title,
+                topics: sec.chapters.map((ch) => ({
+                  id: ch.slug,
+                  slug: ch.slug,
+                  title: ch.title,
+                  isCompleted: false,
+                })),
+              })),
+            },
+          ],
+        },
+      ],
+    };
+  }
+  const levels = ['Beginner', 'Intermediate', 'Expert'];
+  return {
+    technology: { id: doc.id, name: doc.name, badge: doc.badge },
+    totalTopics: levels.length,
+    learningPaths: [
+      {
+        id: `${doc.id}-path`,
+        title: `${doc.name} Mastery Track`,
+        modules: [
+          {
+            id: `${doc.id}-mod`,
+            chapters: [
+              {
+                id: `${doc.id}-ch`,
+                title: doc.category,
+                topics: levels.map((lvl) => ({
+                  id: `${doc.id}--${lvl}`,
+                  slug: `${doc.id}--${lvl}`,
+                  title: `${lvl}: ${doc.levels[lvl]?.title || lvl}`,
+                  isCompleted: false,
+                })),
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  };
+}
+
+function buildLocalTopicData(topicSlug) {
+  const ch = ALL_TUTORIAL_CHAPTERS.find((c) => c.slug === topicSlug);
+  if (ch) {
+    const doc = TECH_DOCS_DATA.find((d) => d.id === ch.docId);
+    const codeLang = ch.docId.replace('lang-', '').replace('tech-', '');
+    return {
+      topic: {
+        id: ch.slug,
+        slug: ch.slug,
+        technologySlug: ch.docId,
+        technologyName: doc?.name || ch.docId,
+        pathTitle: `${doc?.name || ''} Tutorial`,
+        chapterTitle: ch.sectionTitle,
+        title: ch.title,
+        level: ch.level,
+        explanationMd: ch.explanationMd,
+        subtopics: ch.subtopics || [],
+        syntaxBlock: ch.syntaxBlock,
+        codeExample: ch.codeExample,
+        expectedOutput: ch.expectedOutput,
+        codeLanguage: codeLang,
+        stepByStep: ch.stepByStep || [],
+        practicalExample: ch.practicalExample,
+        isCompleted: false,
+      },
+    };
+  }
+  const [docId, lvl = 'Beginner'] = String(topicSlug || '').split('--');
+  const doc = TECH_DOCS_DATA.find((d) => d.id === docId) || TECH_DOCS_DATA[0];
+  const content = doc.levels[lvl] || doc.levels.Beginner;
+  return {
+    topic: {
+      id: topicSlug,
+      slug: topicSlug,
+      technologySlug: doc.id,
+      technologyName: doc.name,
+      pathTitle: `${doc.name} Track`,
+      chapterTitle: doc.category,
+      title: content.title,
+      level: lvl,
+      explanationMd: content.overview,
+      subtopics: content.points || [],
+      codeExample: content.code,
+      expectedOutput: content.output,
+      codeLanguage: doc.id.replace('lang-', '').replace('tech-', ''),
+      practicalExample: content.pitfall,
+      isCompleted: false,
+    },
+  };
+}
 
 export default function TechDocsV2View({
   user,
@@ -45,10 +184,21 @@ export default function TechDocsV2View({
   const [error, setError] = useState(null);
 
   const loadCategories = useCallback(async () => {
-    const res = await apiFetch('/tech-docs/categories');
-    setCategories(res.categories || []);
-    setLastVisited(res.lastVisited || null);
-    if (res.totals) setTotals(res.totals);
+    try {
+      const res = await apiFetch('/tech-docs/categories');
+      setCategories(res.categories || buildLocalCategories());
+      setLastVisited(res.lastVisited || null);
+      if (res.totals) setTotals(res.totals);
+    } catch {
+      const localCats = buildLocalCategories();
+      setCategories(localCats);
+      setLastVisited(null);
+      setTotals({
+        technologies: localCats.length,
+        publishedTopics: localCats.reduce((sum, c) => sum + c.topic_count, 0),
+        verifiedResources: 0,
+      });
+    }
   }, []);
 
   const openTopic = useCallback(async (slug) => {
@@ -60,7 +210,11 @@ export default function TechDocsV2View({
       const data = await apiFetch(`/tech-docs/topics/${encodeURIComponent(slug)}`);
       setTopicData(data);
     } catch (err) {
-      setError(err.message);
+      if (err.code === 'STATIC_MODE' || !err.status || err.status >= 500) {
+        setTopicData(buildLocalTopicData(slug));
+      } else {
+        setError(err.message);
+      }
     }
   }, []);
 
@@ -77,7 +231,14 @@ export default function TechDocsV2View({
       if (pick) await openTopic(pick);
       else setTopicData(null);
     } catch (err) {
-      setError(err.message);
+      if (err.code === 'STATIC_MODE' || !err.status || err.status >= 500) {
+        const localTree = buildLocalTechTree(slug);
+        setTechTree(localTree);
+        const firstSlug = desiredTopicSlug || localTree.learningPaths[0].modules[0].chapters[0].topics[0].slug;
+        setTopicData(buildLocalTopicData(firstSlug));
+      } else {
+        setError(err.message);
+      }
     }
   }, [openTopic, difficultyFilter]);
 
@@ -164,7 +325,33 @@ export default function TechDocsV2View({
   };
 
   if (loading) {
-    return <div className="mx-auto max-w-6xl px-6 py-16 text-center font-mono text-sm text-[var(--ed-text-muted)]">Loading Tech Docs knowledge base...</div>;
+    return (
+      <div className="mx-auto max-w-[1400px] px-4 py-8 sm:px-6 space-y-5" aria-busy="true">
+        <div className="ed-card p-5 space-y-3">
+          <div className="ed-skeleton h-3.5 w-48" />
+          <div className="ed-skeleton h-7 w-80 max-w-full" />
+          <div className="flex gap-2">
+            <div className="ed-skeleton h-7 w-24 rounded-full" />
+            <div className="ed-skeleton h-7 w-24 rounded-full" />
+            <div className="ed-skeleton h-7 w-24 rounded-full" />
+          </div>
+        </div>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div className="ed-card p-4 space-y-2.5 lg:col-span-3">
+            <div className="ed-skeleton h-4 w-28" />
+            <div className="ed-skeleton h-8 w-full" />
+            <div className="ed-skeleton h-8 w-full" />
+            <div className="ed-skeleton h-8 w-full" />
+          </div>
+          <div className="ed-card p-6 space-y-4 lg:col-span-9">
+            <div className="ed-skeleton h-7 w-64 max-w-full" />
+            <div className="ed-skeleton h-4 w-full" />
+            <div className="ed-skeleton h-4 w-5/6" />
+            <div className="ed-skeleton h-36 w-full" />
+          </div>
+        </div>
+      </div>
+    );
   }
 
   const topic = topicData?.topic;

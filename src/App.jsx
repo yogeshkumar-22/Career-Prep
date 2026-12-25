@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback, Suspense } from 'react';
-import { Check, GraduationCap, BookOpen, Code2, MessageSquareText, Briefcase, FileCheck2, ArrowRight, Search } from 'lucide-react';
+import { Check, GraduationCap, BookOpen, Code2, MessageSquareText, Briefcase, FileCheck2, ArrowRight, Search, Eye, EyeOff } from 'lucide-react';
 
 import { apiFetch, setAuthToken } from './api/client';
 import EdTechNavbar from './components/edtech/EdTechNavbar';
@@ -43,69 +43,152 @@ function LoadingModule() {
 
 function DashboardHome({ user, onNavigate, onOpenSearch, onOpenAuth }) {
   const [readiness, setReadiness] = useState(null);
+  const [revealPreview, setRevealPreview] = useState(false);
+
   useEffect(() => {
     if (!user) { setReadiness(null); return; }
     apiFetch('/me/profile').then((d) => setReadiness(d)).catch(() => {});
   }, [user]);
 
   const cards = [
-    { id: 'academic', title: 'Academic Materials', icon: GraduationCap, desc: 'ITER B.Tech CSE semester-wise subjects, syllabus hierarchy, notes, PDFs, viva & quizzes.' },
-    { id: 'docs', title: 'Tech Docs (19 Categories)', icon: BookOpen, desc: 'Learn from scratch — including a complete 16-topic Python Fundamentals path with highlighted code.' },
-    { id: 'coding', title: 'Coding Practice Arena', icon: Code2, desc: '20 DSA & SQL challenges with live Web Worker JS execution and real in-memory SQLite SQL judging.' },
-    { id: 'interview', title: 'Interview Preparation', icon: MessageSquareText, desc: '12 categories, cleaned Q&A bank, random drills, one-by-one mock interviews & 14 Drive PDFs.' },
-    { id: 'placement', title: 'Placement Studio', icon: Briefcase, desc: 'Company directory, placement records, moderated experiences, and 10-point prep checklists.' },
-    { id: 'ats', title: 'ATS Checker & Enhancer', icon: FileCheck2, desc: 'PDF/DOCX upload, honest 10-dimension report, non-fabricating enhancer & explainable company match.' },
+    { id: 'academic', title: 'Academic Materials', icon: GraduationCap, desc: 'Semester-wise subjects, syllabus hierarchy, notes, PDFs, viva & quizzes.' },
+    { id: 'docs', title: 'Tech Docs (19 Categories)', icon: BookOpen, desc: 'Beginner-to-advanced guides with highlighted code and common pitfalls.' },
+    { id: 'coding', title: 'Coding Practice Arena', icon: Code2, desc: '20 DSA & SQL challenges with live Web Worker JS execution and SQL judging.' },
+    { id: 'interview', title: 'Interview Preparation', icon: MessageSquareText, desc: '800+ Q&As across SQL, OS, DBMS, Java, Python, CN, DSA & HR mock drills.' },
+    { id: 'placement', title: 'Placement Studio', icon: Briefcase, desc: 'Company directory, placement records, experiences, and prep checklists.' },
+    { id: 'ats', title: 'ATS Checker & Enhancer', icon: FileCheck2, desc: 'PDF/DOCX upload, 10-dimension report, bullet enhancer & company match.' },
   ];
 
   return (
-    <div className="pb-12">
+    <div className="pb-14">
       <section className="border-b border-[var(--ed-border)] bg-[var(--ed-surface)]">
-        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 text-center space-y-5">
-          <span className="inline-flex rounded-full border border-[var(--ed-green-border)] bg-[var(--ed-green-soft)] px-3.5 py-1 font-mono text-[11px] font-bold text-[var(--ed-green)]">
-            ITER, SOA UNIVERSITY • B.TECH CSE LEARNING &amp; PLACEMENT ECOSYSTEM
-          </span>
-          <h1 className="text-3xl font-bold tracking-tight text-[var(--ed-text)] sm:text-5xl">
-            Study Smarter. Code Daily. <span className="text-[var(--ed-green)]">Prepare With Clarity.</span>
-          </h1>
-          <p className="mx-auto max-w-2xl text-[15.5px] text-[var(--ed-text-secondary)]">
-            One unified platform connecting semester-wise academic materials, beginner-to-advanced tech docs, interview prep, coding practice, placement studio, and honest resume analysis.
-          </p>
-          <div className="mx-auto max-w-xl">
-            <button
-              type="button"
-              onClick={onOpenSearch}
-              className="flex w-full cursor-pointer items-center justify-between rounded-[8px] border border-[var(--ed-border-strong)] bg-[var(--ed-bg)] px-4 py-3 text-left text-[14px] text-[var(--ed-text-muted)] hover:border-[var(--ed-green)]"
-            >
-              <span className="flex items-center gap-2.5"><Search className="h-4 w-4 text-[var(--ed-green)]" />Search all 11 branches, Python, OS, DBMS, companies...</span>
-              <span className="rounded bg-[var(--ed-green)] px-2.5 py-0.5 font-mono text-[11px] font-bold text-white">Ctrl K</span>
-            </button>
-          </div>
-          {!user && (
-            <div>
-              <button type="button" onClick={onOpenAuth} className="cursor-pointer rounded-[6px] bg-[var(--ed-green)] px-5 py-2.5 font-mono text-[12.5px] font-bold text-white hover:bg-[var(--ed-green-hover)]">
-                Create Student Profile / Sign In
-              </button>
+        <div className="mx-auto max-w-[1400px] px-4 py-12 sm:px-6 lg:py-16">
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <h1 className="text-3xl font-bold tracking-[-0.03em] text-[var(--ed-text)] sm:text-5xl">
+                Study smarter. Code daily.{' '}
+                <span className="text-[var(--ed-green)]">Crack placements.</span>
+              </h1>
+              <p className="mt-4 max-w-[54ch] text-[15.5px] leading-relaxed text-[var(--ed-text-secondary)]">
+                One unified platform for semester notes, tech docs, 800+ interview Q&amp;As, live DSA &amp; SQL practice, and honest ATS resume feedback.
+              </p>
+
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => onNavigate({ portal: 'interview' })}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-[8px] bg-[var(--ed-green)] px-5 py-2.5 text-[14px] font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--ed-green-hover)]"
+                >
+                  <span>Start Preparing</span>
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate({ portal: 'docs' })}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-[8px] border border-[var(--ed-border)] bg-[var(--ed-bg)] px-4 py-2.5 text-[14px] font-medium text-[var(--ed-text)] transition-colors duration-150 ease-out hover:border-[var(--ed-border-strong)] hover:bg-[var(--ed-hover)]"
+                >
+                  <BookOpen className="h-4 w-4 text-[var(--ed-text-muted)]" />
+                  <span>Browse Tech Docs</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={onOpenSearch}
+                  aria-label="Open global search"
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-[8px] border border-[var(--ed-border)] bg-[var(--ed-surface)] px-3.5 py-2.5 font-mono text-[12px] text-[var(--ed-text-muted)] transition-colors duration-150 ease-out hover:border-[var(--ed-green)] hover:text-[var(--ed-text)]"
+                >
+                  <Search className="h-3.5 w-3.5" />
+                  <span>Ctrl K</span>
+                </button>
+                {!user && (
+                  <button
+                    type="button"
+                    onClick={onOpenAuth}
+                    className="cursor-pointer font-mono text-[12px] font-semibold text-[var(--ed-green)] hover:underline"
+                  >
+                    Sign In →
+                  </button>
+                )}
+              </div>
             </div>
-          )}
+
+            <div className="lg:col-span-5">
+              <div className="ed-card overflow-hidden">
+                <div className="flex items-center justify-between border-b border-[var(--ed-border)] bg-[var(--ed-bg)] px-4 py-2.5">
+                  <div className="flex items-center gap-2 font-mono text-[11px] font-semibold text-[var(--ed-text-muted)]">
+                    <span className="h-2 w-2 rounded-full bg-[var(--ed-green)]" />
+                    <span>LIVE INTERVIEW SNIPPET • SQL #37</span>
+                  </div>
+                  <span className="rounded-[6px] border border-[var(--ed-green-border)] bg-[var(--ed-green-soft)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--ed-green)]">
+                    AMAZON • MICROSOFT
+                  </span>
+                </div>
+                <div className="p-5 space-y-4">
+                  <div className="text-[14.5px] font-semibold leading-snug text-[var(--ed-text)]">
+                    What does <code className="rounded bg-[var(--ed-subtle)] px-1.5 py-0.5 text-[12.5px]">NOT IN (SELECT winner_id FROM races)</code> return if <code className="rounded bg-[var(--ed-subtle)] px-1.5 py-0.5 text-[12.5px]">winner_id</code> has a NULL?
+                  </div>
+                  {revealPreview ? (
+                    <div className="rounded-[8px] border border-[var(--ed-green-border)] bg-[var(--ed-green-soft)] p-3.5 text-[13px] leading-relaxed text-[var(--ed-text)]">
+                      <strong>Empty set (0 rows).</strong> SQL three-valued logic evaluates <code className="font-mono text-[12px]">id != NULL</code> as <code className="font-mono text-[12px]">UNKNOWN</code>. Fix with <code className="font-mono text-[12px]">WHERE winner_id IS NOT NULL</code> or <code className="font-mono text-[12px]">NOT EXISTS</code>.
+                    </div>
+                  ) : (
+                    <div className="rounded-[8px] border border-dashed border-[var(--ed-border)] bg-[var(--ed-bg)] p-3.5 font-mono text-[12px] text-[var(--ed-text-muted)]">
+                      Click reveal to test your intuition before checking the answer.
+                    </div>
+                  )}
+                  <div className="flex items-center justify-between pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setRevealPreview((p) => !p)}
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-[8px] border border-[var(--ed-border)] bg-[var(--ed-bg)] px-3 py-1.5 font-mono text-[11.5px] font-semibold text-[var(--ed-text)] transition-colors duration-150 ease-out hover:border-[var(--ed-green)]"
+                    >
+                      {revealPreview ? <><EyeOff className="h-3.5 w-3.5" /><span>Hide Answer</span></> : <><Eye className="h-3.5 w-3.5 text-[var(--ed-green)]" /><span>Reveal Answer</span></>}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate({ portal: 'interview' })}
+                      className="inline-flex cursor-pointer items-center gap-1 font-mono text-[11.5px] font-semibold text-[var(--ed-green)] hover:underline"
+                    >
+                      <span>Open Interview Bank</span>
+                      <ArrowRight className="h-3 w-3" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      <div className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 space-y-8">
+      <div className="mx-auto max-w-[1400px] px-4 pt-8 sm:px-6 space-y-8">
         {readiness && (
-          <section className="ed-card flex flex-wrap items-center justify-between gap-4 p-5">
-            <div>
-              <div className="ed-eyebrow text-[var(--ed-green)]">WELCOME BACK, {user.fullName.toUpperCase()}</div>
-              <div className="mt-1 text-sm text-[var(--ed-text-secondary)]">
-                {readiness.academicProfile
-                  ? `${readiness.academicProfile.programName} • Semester ${readiness.academicProfile.semesterNumber}`
-                  : 'Complete your academic profile to auto-load your semester subjects.'}
+          <section className="ed-card p-5 sm:p-6">
+            <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
+              <div>
+                <div className="ed-eyebrow text-[var(--ed-green)]">RESUME WHERE YOU LEFT OFF • {user.fullName.toUpperCase()}</div>
+                <div className="mt-1 text-sm text-[var(--ed-text-secondary)]">
+                  {readiness.academicProfile
+                    ? `${readiness.academicProfile.programName} • Semester ${readiness.academicProfile.semesterNumber}`
+                    : 'Complete your academic profile to auto-load your semester subjects.'}
+                </div>
               </div>
-            </div>
-            <div className="flex flex-wrap gap-6 font-mono text-[12px]">
-              <div><div className="text-[var(--ed-text-muted)]">ACADEMIC</div><div className="font-bold">{readiness.readiness.academic.pct}%</div></div>
-              <div><div className="text-[var(--ed-text-muted)]">DSA</div><div className="font-bold">{readiness.readiness.dsa.solved}/{readiness.readiness.dsa.total}</div></div>
-              <div><div className="text-[var(--ed-text-muted)]">DOCS</div><div className="font-bold">{readiness.readiness.techDocs.completed}/{readiness.readiness.techDocs.total}</div></div>
-              <div><div className="text-[var(--ed-text-muted)]">RESUME</div><div className="font-bold">{readiness.readiness.resume.latestScore ?? '—'}</div></div>
+              <div className="grid flex-1 grid-cols-2 gap-3 sm:grid-cols-4 lg:max-w-2xl">
+                <div className="rounded-[8px] border border-[var(--ed-border)] bg-[var(--ed-bg)] p-3">
+                  <div className="flex items-center justify-between font-mono text-[10.5px] text-[var(--ed-text-muted)]"><span>ACADEMIC</span><span className="font-bold text-[var(--ed-text)]">{readiness.readiness.academic.pct}%</span></div>
+                  <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--ed-border)]"><div className="h-full rounded-full bg-[var(--ed-green)]" style={{ width: `${readiness.readiness.academic.pct}%` }} /></div>
+                </div>
+                <div className="rounded-[8px] border border-[var(--ed-border)] bg-[var(--ed-bg)] p-3">
+                  <div className="flex items-center justify-between font-mono text-[10.5px] text-[var(--ed-text-muted)]"><span>DSA</span><span className="font-bold text-[var(--ed-text)]">{readiness.readiness.dsa.solved}/{readiness.readiness.dsa.total}</span></div>
+                  <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--ed-border)]"><div className="h-full rounded-full bg-[var(--ed-green)]" style={{ width: `${readiness.readiness.dsa.total ? Math.round((readiness.readiness.dsa.solved / readiness.readiness.dsa.total) * 100) : 0}%` }} /></div>
+                </div>
+                <div className="rounded-[8px] border border-[var(--ed-border)] bg-[var(--ed-bg)] p-3">
+                  <div className="flex items-center justify-between font-mono text-[10.5px] text-[var(--ed-text-muted)]"><span>DOCS</span><span className="font-bold text-[var(--ed-text)]">{readiness.readiness.techDocs.completed}/{readiness.readiness.techDocs.total}</span></div>
+                  <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--ed-border)]"><div className="h-full rounded-full bg-[var(--ed-green)]" style={{ width: `${readiness.readiness.techDocs.total ? Math.round((readiness.readiness.techDocs.completed / readiness.readiness.techDocs.total) * 100) : 0}%` }} /></div>
+                </div>
+                <div className="rounded-[8px] border border-[var(--ed-border)] bg-[var(--ed-bg)] p-3">
+                  <div className="flex items-center justify-between font-mono text-[10.5px] text-[var(--ed-text-muted)]"><span>RESUME</span><span className="font-bold text-[var(--ed-text)]">{readiness.readiness.resume.latestScore ?? '—'}</span></div>
+                  <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--ed-border)]"><div className="h-full rounded-full bg-[var(--ed-green)]" style={{ width: `${readiness.readiness.resume.latestScore || 0}%` }} /></div>
+                </div>
+              </div>
             </div>
           </section>
         )}
@@ -118,17 +201,18 @@ function DashboardHome({ user, onNavigate, onOpenSearch, onOpenAuth }) {
                 key={c.id}
                 type="button"
                 onClick={() => onNavigate(c.id === 'ats' ? { portal: 'placement', placementTab: 'ats' } : { portal: c.id })}
-                className="ed-card-hover flex cursor-pointer flex-col justify-between p-6 text-left"
+                className="ed-card-hover group flex cursor-pointer flex-col justify-between p-6 text-left"
               >
                 <div>
-                  <div className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[var(--ed-green-soft)] text-[var(--ed-green)]">
-                    <Icon className="h-5 w-5" />
+                  <div className="flex h-9 w-9 items-center justify-center rounded-[8px] border border-[var(--ed-green-border)] bg-[var(--ed-green-soft)] text-[var(--ed-green)]">
+                    <Icon className="h-4.5 w-4.5" />
                   </div>
-                  <h2 className="mt-4 text-[17px] font-bold text-[var(--ed-text)]">{c.title}</h2>
-                  <p className="mt-1.5 text-[13.5px] text-[var(--ed-text-secondary)]">{c.desc}</p>
+                  <h2 className="mt-4 text-[16.5px] font-bold text-[var(--ed-text)]">{c.title}</h2>
+                  <p className="mt-1.5 text-[13.5px] leading-relaxed text-[var(--ed-text-secondary)]">{c.desc}</p>
                 </div>
-                <div className="mt-4 inline-flex items-center gap-1 font-mono text-[12px] font-bold text-[var(--ed-green)]">
-                  <span>Open Module</span><ArrowRight className="h-3.5 w-3.5" />
+                <div className="mt-4 inline-flex items-center gap-1 font-mono text-[12px] font-semibold text-[var(--ed-green)]">
+                  <span>Open Module</span>
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 ease-out group-hover:translate-x-0.5" />
                 </div>
               </button>
             );

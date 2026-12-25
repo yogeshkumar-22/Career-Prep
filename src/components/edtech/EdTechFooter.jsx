@@ -1,26 +1,43 @@
 import React from 'react';
-import { Sun, Moon } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 export default function EdTechFooter({
-  theme,
-  onToggleTheme,
   onSelectPortal,
 }) {
   return (
-    <footer className="border-t border-[var(--ed-border)] bg-[var(--ed-surface)]">
-      <div className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6">
-        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
+    <footer className="mt-10 px-3 pb-8 sm:px-6">
+      <div className="mx-auto max-w-[1400px] rounded-2xl border border-[var(--ed-border)] bg-[var(--ed-surface)]/85 p-6 backdrop-blur-xl sm:p-8">
+        {/* Top Split CTA Bar */}
+        <div className="flex flex-col justify-between gap-4 border-b border-[var(--ed-border)] pb-6 sm:flex-row sm:items-center">
           <div>
-            <div className="flex items-center gap-2 text-[16px] font-bold text-[var(--ed-text)]">
-              <span className="flex h-6 w-6 items-center justify-center rounded-[5px] bg-[var(--ed-green)] font-mono text-[12px] text-white">
+            <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[var(--ed-text)] sm:text-[18px]">
+              Prepare with clarity. Ship with confidence.
+            </h2>
+            <p className="mt-1 text-[13.5px] text-[var(--ed-text-secondary)]">
+              825+ interview Q&amp;As, 20 coding challenges, and 8 language tutorials.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => onSelectPortal('interview')}
+            className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--ed-green)] px-5 py-2.5 text-[13px] font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--ed-green-hover)]"
+          >
+            <span>Start Preparing</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
+
+        {/* 3-Column Directory */}
+        <div className="grid grid-cols-1 gap-8 pt-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div>
+            <div className="flex items-center gap-2.5 text-[15.5px] font-bold tracking-tight text-[var(--ed-text)]">
+              <span className="flex h-7 items-center justify-center rounded-full bg-[var(--ed-green)] px-2.5 font-mono text-[11.5px] font-bold text-white">
                 &lt;/&gt;
               </span>
               <span>CampusStack</span>
             </div>
-            <p className="mt-3 text-[13.5px] leading-relaxed text-[var(--ed-text-secondary)]">
-              Open-access 4-year university engineering EdTech platform: Semesters
-              1–8 chapters, Beginner-to-Expert tech docs, interview Q&amp;As, coding
-              arena, and ATS placement tools.
+            <p className="mt-3 max-w-[38ch] text-[13px] leading-relaxed text-[var(--ed-text-muted)]">
+              Engineering curriculum, Beginner-to-Expert tech docs, coding arena, and honest ATS resume tools.
             </p>
           </div>
 
@@ -31,7 +48,7 @@ export default function EdTechFooter({
                 <button
                   type="button"
                   onClick={() => onSelectPortal('semesters')}
-                  className="cursor-pointer hover:text-[var(--ed-green)]"
+                  className="cursor-pointer transition-colors duration-150 ease-out hover:text-[var(--ed-green)]"
                 >
                   1st Year Foundations (C, Math, DLD)
                 </button>
@@ -40,7 +57,7 @@ export default function EdTechFooter({
                 <button
                   type="button"
                   onClick={() => onSelectPortal('semesters')}
-                  className="cursor-pointer hover:text-[var(--ed-green)]"
+                  className="cursor-pointer transition-colors duration-150 ease-out hover:text-[var(--ed-green)]"
                 >
                   2nd Year Core (DSA, OOP, OS)
                 </button>
@@ -49,7 +66,7 @@ export default function EdTechFooter({
                 <button
                   type="button"
                   onClick={() => onSelectPortal('semesters')}
-                  className="cursor-pointer hover:text-[var(--ed-green)]"
+                  className="cursor-pointer transition-colors duration-150 ease-out hover:text-[var(--ed-green)]"
                 >
                   3rd &amp; 4th Year (DBMS, CN, ML, Cloud)
                 </button>
@@ -58,75 +75,46 @@ export default function EdTechFooter({
           </div>
 
           <div>
-            <div className="ed-eyebrow text-[var(--ed-text-muted)]">TECH DOCS &amp; PREP</div>
+            <div className="ed-eyebrow text-[var(--ed-text-muted)]">TECH DOCS &amp; PLACEMENT</div>
             <ul className="mt-3 space-y-2 text-[13.5px] text-[var(--ed-text-secondary)]">
               <li>
                 <button
                   type="button"
                   onClick={() => onSelectPortal('docs')}
-                  className="cursor-pointer hover:text-[var(--ed-green)]"
+                  className="cursor-pointer transition-colors duration-150 ease-out hover:text-[var(--ed-green)]"
                 >
-                  Programming Languages (C, C++, Java, Python)
+                  8-Language Tutorials (Python, Java, C++, SQL)
                 </button>
               </li>
               <li>
                 <button
                   type="button"
                   onClick={() => onSelectPortal('interview')}
-                  className="cursor-pointer hover:text-[var(--ed-green)]"
+                  className="cursor-pointer transition-colors duration-150 ease-out hover:text-[var(--ed-green)]"
                 >
-                  Company Coding Arena &amp; Interview Bank
+                  Coding Arena &amp; 825+ Interview Q&amp;As
                 </button>
               </li>
               <li>
                 <button
                   type="button"
                   onClick={() => onSelectPortal('placement')}
-                  className="cursor-pointer hover:text-[var(--ed-green)]"
+                  className="cursor-pointer transition-colors duration-150 ease-out hover:text-[var(--ed-green)]"
                 >
-                  ATS Resume Fixer &amp; 2012–2025 Vault
+                  Placement Studio &amp; ATS Resume Fixer
                 </button>
               </li>
             </ul>
           </div>
-
-          <div>
-            <div className="ed-eyebrow text-[var(--ed-text-muted)]">ACCESS &amp; THEME</div>
-            <p className="mt-3 text-[13px] text-[var(--ed-text-secondary)]">
-              100% open access for all university students. Progress saved automatically.
-            </p>
-            <div className="mt-4 inline-flex rounded-[6px] border border-[var(--ed-border)] bg-[var(--ed-bg)] p-0.5 font-mono text-[11.5px] font-bold">
-              <button
-                type="button"
-                onClick={() => theme !== 'light' && onToggleTheme()}
-                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[5px] px-3 py-1 ${
-                  theme === 'light'
-                    ? 'bg-[var(--ed-green)] text-white'
-                    : 'text-[var(--ed-text-secondary)]'
-                }`}
-              >
-                <Sun className="h-3.5 w-3.5" />
-                <span>Light</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => theme !== 'dark' && onToggleTheme()}
-                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[5px] px-3 py-1 ${
-                  theme === 'dark'
-                    ? 'bg-[var(--ed-green)] text-white'
-                    : 'text-[var(--ed-text-secondary)]'
-                }`}
-              >
-                <Moon className="h-3.5 w-3.5" />
-                <span>Dark</span>
-              </button>
-            </div>
-          </div>
         </div>
 
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--ed-border)] pt-6 font-mono text-[11.5px] text-[var(--ed-text-muted)]">
-          <span>&copy; {new Date().getFullYear()} CampusStack // Open-Access Engineering EdTech</span>
-          <span className="text-[var(--ed-green)]">● All Modules Active</span>
+        {/* Bottom Copyright & Status Pill */}
+        <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--ed-border)] pt-5 font-mono text-[11.5px] text-[var(--ed-text-muted)]">
+          <span>&copy; {new Date().getFullYear()} CampusStack</span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--ed-green-border)] bg-[var(--ed-green-soft)] px-3 py-1 text-[11px] font-semibold text-[var(--ed-green)]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--ed-green)]" />
+            <span>All Modules Active</span>
+          </span>
         </div>
       </div>
     </footer>
