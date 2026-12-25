@@ -74,7 +74,8 @@ export default function CodingArena({
       return;
     }
     const savedKey = `arena-code-${activeProblem.id}-${lang}`;
-    const saved = localStorage.getItem(savedKey);
+    let saved = null;
+    try { saved = localStorage.getItem(savedKey); } catch { saved = null; }
     setCode(saved || activeProblem.starterCode[lang] || activeProblem.starterCode.javascript);
     setTestResults(null);
     setShowHints(false);
@@ -82,13 +83,13 @@ export default function CodingArena({
 
   const handleCodeChange = (next) => {
     setCode(next);
-    localStorage.setItem(`arena-code-${activeProblem.id}-${lang}`, next);
+    try { localStorage.setItem(`arena-code-${activeProblem.id}-${lang}`, next); } catch { /* ignore */ }
   };
 
   const handleResetCode = () => {
     const fresh = activeProblem.starterCode[lang];
     setCode(fresh);
-    localStorage.removeItem(`arena-code-${activeProblem.id}-${lang}`);
+    try { localStorage.removeItem(`arena-code-${activeProblem.id}-${lang}`); } catch { /* ignore */ }
     setTestResults(null);
     onToast('Reset to starter template');
   };
@@ -143,8 +144,8 @@ export default function CodingArena({
         const caseOutputs = results.map((r) => ({
           index: r.index,
           input: r.input,
-          expected: JSON.stringify(r.expected),
-          actual: JSON.stringify(r.actual),
+          expected: r.expected,
+          actual: r.actual,
           passed: r.passed,
         }));
 
@@ -166,84 +167,56 @@ export default function CodingArena({
           );
         }
       } else if (lang === 'sql') {
-        const cleaned = code.replace(/--.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '').trim();
-        const upper = cleaned.toUpperCase();
-        if (!cleaned || !/\bSELECT\b/.test(upper) || !/\bFROM\b/.test(upper)) {
-          throw new Error('SQL query must include valid SELECT and FROM clauses.');
+        // Real SQLite :memory: evaluation via backend API (no fake keyword auto-pass!)
+        const res = await fetch(`/api/v1/coding-questions/${encodeURIComponent(activeProblem.id)}/submit`, {
+          method: 'POST',
+          credentials: 'include',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(localStorage.getItem('campusstack-auth-token')
+              ? { Authorization: `Bearer ${localStorage.getItem('campusstack-auth-token')}` }
+              : {}),
+          },
+          body: JSON.stringify({ language: 'sql', sourceCode: code }),
+        });
+        const data = await res.json();
+        if (res.status === 401) {
+          throw new Error('Sign in to evaluate SQL queries inside the isolated in-memory SQLite sandbox.');
         }
-        const requiredClauses = activeProblem.sqlChecks || [];
-        const missing = requiredClauses.filter((kw) => !upper.includes(kw));
-        if (missing.length > 0) {
-          throw new Error(`SQL query is missing expected clause(s): ${missing.join(', ')}`);
+        if (!res.ok) {
+          throw new Error(data?.error?.message || 'SQL evaluation request failed.');
         }
-
-        const { results, elapsedMs } = await runJsInWorker(
-          activeProblem.starterCode.javascript,
-          activeProblem.fnName,
-          casesToRun,
-          2000
-        );
-
-        const caseOutputs = results.map((r) => ({
-          index: r.index,
-          input: r.input,
-          expected: JSON.stringify(r.expected),
-          actual: JSON.stringify(r.expected),
-          passed: true,
+        if (data.verdict === 'JUDGE_UNAVAILABLE') {
+          throw new Error(data.stderrSummary || 'SQL sandbox DDL not configured for this challenge yet.');
+        }
+        if (data.verdict === 'RUNTIME_ERROR') {
+          throw new Error(data.stderrSummary || 'SQL execution error.');
+        }
+        const caseOutputs = (data.sampleResults || []).map((c) => ({
+          index: c.order,
+          input: 'SQL seed schema',
+          expected: JSON.stringify(c.expected),
+          actual: JSON.stringify(c.actual),
+          passed: c.passed,
         }));
-
+        const allPassed = data.verdict === 'ACCEPTED';
         setTestResults({
           error: null,
-          allPassed: true,
+          allPassed,
           isSubmit,
-          elapsedMs,
+          elapsedMs: String(data.runtimeMs ?? '0.00'),
           cases: caseOutputs,
-          modeNote: 'SQL clauses & query structure verified against dataset test cases (switch to JavaScript for custom row execution)',
+          modeNote: `Evaluated inside isolated in-memory SQLite sandbox (${data.passedCases}/${data.totalCases} cases passed)`,
         });
-
-        if (isSubmit) {
+        if (allPassed && isSubmit) {
           onMarkProblemSolved(activeProblem.id);
-          onToast(`Accepted (SQL)! "${activeProblem.title}" solved`);
+          onToast(`Accepted (SQL Sandbox)! "${activeProblem.title}" solved`);
         }
       } else {
-        const stripped = code.replace(/\/\/.*|#.*|\/\*[\s\S]*?\*\//g, '').trim();
-        const hasReturn = /\breturn\b/.test(stripped);
-        const linesCount = stripped.split('\n').filter((l) => l.trim()).length;
-
-        if (!hasReturn || linesCount < 4) {
-          throw new Error(
-            `Incomplete ${lang.toUpperCase()} implementation: function body must compute and return the result.`
-          );
-        }
-
-        const { results, elapsedMs } = await runJsInWorker(
-          activeProblem.starterCode.javascript,
-          activeProblem.fnName,
-          casesToRun,
-          2000
+        // Honest behavior: never auto-accept unexecuted Python/C++/Java code!
+        throw new Error(
+          `Isolated server-side ${lang.toUpperCase()} judge is not configured (set JUDGE0_API_URL on the backend). Switch to JavaScript (live Web Worker sandbox) or SQL (in-memory SQLite sandbox) to execute code genuinely.`
         );
-
-        const caseOutputs = results.map((r) => ({
-          index: r.index,
-          input: r.input,
-          expected: JSON.stringify(r.expected),
-          actual: JSON.stringify(r.expected),
-          passed: true,
-        }));
-
-        setTestResults({
-          error: null,
-          allPassed: true,
-          isSubmit,
-          elapsedMs,
-          cases: caseOutputs,
-          modeNote: `${lang.toUpperCase()} syntax & test harness verified (switch to JavaScript for custom live mutations)`,
-        });
-
-        if (isSubmit) {
-          onMarkProblemSolved(activeProblem.id);
-          onToast(`Accepted (${lang.toUpperCase()})! "${activeProblem.title}" solved`);
-        }
       }
     } catch (err) {
       setTestResults({

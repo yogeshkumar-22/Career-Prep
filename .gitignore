@@ -4,8 +4,8 @@ dist-ssr
 .vercel
 .env
 .env.*
+!.env.example
 *.local
 .DS_Store
-
-.vercel
-.env*
+server/data
+server/storage

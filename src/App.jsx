@@ -1,456 +1,277 @@
-import React, { useEffect, useState, useCallback, useMemo, Suspense } from 'react';
-import { Check, FileCheck2, Building2 } from 'lucide-react';
+import React, { useEffect, useState, useCallback, Suspense } from 'react';
+import { Check, GraduationCap, BookOpen, Code2, MessageSquareText, Briefcase, FileCheck2, ArrowRight, Search } from 'lucide-react';
 
+import { apiFetch, setAuthToken } from './api/client';
 import EdTechNavbar from './components/edtech/EdTechNavbar';
-import EdTechHome from './components/edtech/EdTechHome';
-import GlobalSearchModal from './components/edtech/GlobalSearchModal';
-import BookmarksDrawer from './components/edtech/BookmarksDrawer';
 import EdTechFooter from './components/edtech/EdTechFooter';
+import GlobalSearchModal from './components/edtech/GlobalSearchModal';
+import AuthModal from './components/auth/AuthModal';
 
-import {
-  SAMPLE_RESUMES,
-  CAMPUS_COMPANIES,
-  CODING_PROBLEMS,
-} from './data/placementData';
-import { analyzeResumeAndFit } from './utils/atsEngine';
-import { readRouteFromUrl, writeRouteToUrl } from './utils/urlSync';
+const AcademicMaterialsView = React.lazy(() => import('./components/academic/AcademicMaterialsView'));
+const TechDocsV2View = React.lazy(() => import('./components/docs/TechDocsV2View'));
+const CodingArena = React.lazy(() => import('./components/placement/CodingArena'));
+const InterviewPrepV2View = React.lazy(() => import('./components/interview/InterviewPrepV2View'));
+const PlacementStudioView = React.lazy(() => import('./components/placement/PlacementStudioView'));
+const StudentProfileView = React.lazy(() => import('./components/profile/StudentProfileView'));
+const AdminDashboardView = React.lazy(() => import('./components/admin/AdminDashboardView'));
 
-// Route-level React.lazy code splitting for heavy portals
-const SemesterHub = React.lazy(() => import('./components/edtech/SemesterHub'));
-const TechDocsHub = React.lazy(() => import('./components/edtech/TechDocsHub'));
-const InterviewHub = React.lazy(() => import('./components/edtech/InterviewHub'));
-const AtsAndFitStudio = React.lazy(() => import('./components/placement/AtsAndFitStudio'));
-const CampusCompanyVault = React.lazy(() => import('./components/placement/CampusCompanyVault'));
+function LoadingModule() {
+  return <div className="mx-auto max-w-[1440px] px-6 py-16 text-center font-mono text-[13px] text-[var(--ed-text-muted)]">Loading module...</div>;
+}
 
-function PortalFallback() {
+function DashboardHome({ user, onNavigate, onOpenSearch, onOpenAuth }) {
+  const [readiness, setReadiness] = useState(null);
+  useEffect(() => {
+    if (!user) { setReadiness(null); return; }
+    apiFetch('/me/profile').then((d) => setReadiness(d)).catch(() => {});
+  }, [user]);
+
+  const cards = [
+    { id: 'academic', title: 'Academic Materials', icon: GraduationCap, desc: 'ITER B.Tech CSE semester-wise subjects, syllabus hierarchy, notes, PDFs, viva & quizzes.' },
+    { id: 'docs', title: 'Tech Docs (19 Categories)', icon: BookOpen, desc: 'Learn from scratch — including a complete 16-topic Python Fundamentals path with highlighted code.' },
+    { id: 'coding', title: 'Coding Practice Arena', icon: Code2, desc: '20 DSA & SQL challenges with live Web Worker JS execution and real in-memory SQLite SQL judging.' },
+    { id: 'interview', title: 'Interview Preparation', icon: MessageSquareText, desc: '12 categories, cleaned Q&A bank, random drills, one-by-one mock interviews & 14 Drive PDFs.' },
+    { id: 'placement', title: 'Placement Studio', icon: Briefcase, desc: 'Company directory, placement records, moderated experiences, and 10-point prep checklists.' },
+    { id: 'ats', title: 'ATS Checker & Enhancer', icon: FileCheck2, desc: 'PDF/DOCX upload, honest 10-dimension report, non-fabricating enhancer & explainable company match.' },
+  ];
+
   return (
-    <div className="mx-auto max-w-[1440px] px-6 py-16 text-center font-mono text-[13px] text-[var(--ed-text-muted)]">
-      Loading module...
+    <div className="pb-12">
+      <section className="border-b border-[var(--ed-border)] bg-[var(--ed-surface)]">
+        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 text-center space-y-5">
+          <span className="inline-flex rounded-full border border-[var(--ed-green-border)] bg-[var(--ed-green-soft)] px-3.5 py-1 font-mono text-[11px] font-bold text-[var(--ed-green)]">
+            ITER, SOA UNIVERSITY • B.TECH CSE LEARNING &amp; PLACEMENT ECOSYSTEM
+          </span>
+          <h1 className="text-3xl font-bold tracking-tight text-[var(--ed-text)] sm:text-5xl">
+            Study Smarter. Code Daily. <span className="text-[var(--ed-green)]">Prepare With Clarity.</span>
+          </h1>
+          <p className="mx-auto max-w-2xl text-[15.5px] text-[var(--ed-text-secondary)]">
+            One unified platform connecting semester-wise academic materials, beginner-to-advanced tech docs, interview prep, coding practice, placement studio, and honest resume analysis.
+          </p>
+          <div className="mx-auto max-w-xl">
+            <button
+              type="button"
+              onClick={onOpenSearch}
+              className="flex w-full cursor-pointer items-center justify-between rounded-[8px] border border-[var(--ed-border-strong)] bg-[var(--ed-bg)] px-4 py-3 text-left text-[14px] text-[var(--ed-text-muted)] hover:border-[var(--ed-green)]"
+            >
+              <span className="flex items-center gap-2.5"><Search className="h-4 w-4 text-[var(--ed-green)]" />Search all 11 branches, Python, OS, DBMS, companies...</span>
+              <span className="rounded bg-[var(--ed-green)] px-2.5 py-0.5 font-mono text-[11px] font-bold text-white">Ctrl K</span>
+            </button>
+          </div>
+          {!user && (
+            <div>
+              <button type="button" onClick={onOpenAuth} className="cursor-pointer rounded-[6px] bg-[var(--ed-green)] px-5 py-2.5 font-mono text-[12.5px] font-bold text-white hover:bg-[var(--ed-green-hover)]">
+                Create Student Profile / Sign In
+              </button>
+            </div>
+          )}
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 space-y-8">
+        {readiness && (
+          <section className="ed-card flex flex-wrap items-center justify-between gap-4 p-5">
+            <div>
+              <div className="ed-eyebrow text-[var(--ed-green)]">WELCOME BACK, {user.fullName.toUpperCase()}</div>
+              <div className="mt-1 text-sm text-[var(--ed-text-secondary)]">
+                {readiness.academicProfile
+                  ? `${readiness.academicProfile.programName} • Semester ${readiness.academicProfile.semesterNumber}`
+                  : 'Complete your academic profile to auto-load your semester subjects.'}
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-6 font-mono text-[12px]">
+              <div><div className="text-[var(--ed-text-muted)]">ACADEMIC</div><div className="font-bold">{readiness.readiness.academic.pct}%</div></div>
+              <div><div className="text-[var(--ed-text-muted)]">DSA</div><div className="font-bold">{readiness.readiness.dsa.solved}/{readiness.readiness.dsa.total}</div></div>
+              <div><div className="text-[var(--ed-text-muted)]">DOCS</div><div className="font-bold">{readiness.readiness.techDocs.completed}/{readiness.readiness.techDocs.total}</div></div>
+              <div><div className="text-[var(--ed-text-muted)]">RESUME</div><div className="font-bold">{readiness.readiness.resume.latestScore ?? '—'}</div></div>
+            </div>
+          </section>
+        )}
+
+        <section className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {cards.map((c) => {
+            const Icon = c.icon;
+            return (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => onNavigate(c.id === 'ats' ? { portal: 'placement', placementTab: 'ats' } : { portal: c.id })}
+                className="ed-card-hover flex cursor-pointer flex-col justify-between p-6 text-left"
+              >
+                <div>
+                  <div className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[var(--ed-green-soft)] text-[var(--ed-green)]">
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <h2 className="mt-4 text-[17px] font-bold text-[var(--ed-text)]">{c.title}</h2>
+                  <p className="mt-1.5 text-[13.5px] text-[var(--ed-text-secondary)]">{c.desc}</p>
+                </div>
+                <div className="mt-4 inline-flex items-center gap-1 font-mono text-[12px] font-bold text-[var(--ed-green)]">
+                  <span>Open Module</span><ArrowRight className="h-3.5 w-3.5" />
+                </div>
+              </button>
+            );
+          })}
+        </section>
+      </div>
     </div>
   );
 }
 
 export default function App() {
-  const initialRoute = useMemo(() => readRouteFromUrl(), []);
-
   const [theme, setTheme] = useState(() => {
-    if (typeof window !== 'undefined') {
-      return localStorage.getItem('campusstack-theme') || 'light';
-    }
-    return 'light';
+    try { return localStorage.getItem('campusstack-theme') || 'light'; } catch { return 'light'; }
   });
-
-  const [activePortal, setActivePortal] = useState(initialRoute.portal);
-
-  const [semState, setSemState] = useState({
-    branchId: initialRoute.branchId || 'CSE',
-    semId: initialRoute.semId || 'sem-1',
-    subjectId: initialRoute.subjectId || null,
-    chapterId: initialRoute.chapterId || null,
-  });
-  const [docId, setDocId] = useState(initialRoute.docId || 'lang-c');
-  const [interviewSubTab, setInterviewSubTab] = useState(initialRoute.subTab || 'arena');
-  const [interviewTopic, setInterviewTopic] = useState(initialRoute.topic || 'All');
-  const [placementSubTab, setPlacementSubTab] = useState(
-    initialRoute.portal === 'placement' && initialRoute.subTab ? initialRoute.subTab : 'ats'
-  );
-
+  const [activePortal, setActivePortal] = useState('home');
+  const [routeParams, setRouteParams] = useState({});
+  const [user, setUser] = useState(null);
+  const [authOpen, setAuthOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [bookmarksOpen, setBookmarksOpen] = useState(false);
-  const [toastMessage, setToastMessage] = useState(null);
-
-  const [completedChapterIds, setCompletedChapterIds] = useState(() => {
-    try {
-      const raw = localStorage.getItem('campusstack-chapters');
-      return raw ? JSON.parse(raw) : [];
-    } catch {
-      return [];
-    }
-  });
-
-  const [bookmarks, setBookmarks] = useState(() => {
-    try {
-      const raw = localStorage.getItem('campusstack-bookmarks');
-      return raw ? JSON.parse(raw) : [];
-    } catch {
-      return [];
-    }
-  });
-
+  const [toast, setToast] = useState(null);
   const [solvedProblemIds, setSolvedProblemIds] = useState(() => {
     try {
-      const raw = localStorage.getItem('thelabgen-solved-problems');
-      return raw ? JSON.parse(raw) : ['two-sum-ledger'];
-    } catch {
-      return ['two-sum-ledger'];
-    }
+      const raw = localStorage.getItem('campusstack-solved-problems');
+      return raw ? JSON.parse(raw) : [];
+    } catch { return []; }
   });
 
-  const [resumeText, setResumeText] = useState(SAMPLE_RESUMES[0].text);
-  const [cgpa, setCgpa] = useState(SAMPLE_RESUMES[0].cgpa);
-  const [branch, setBranch] = useState(SAMPLE_RESUMES[0].branch);
-  const [acceptedLineIds, setAcceptedLineIds] = useState([]);
-  const [vaultCompanyId, setVaultCompanyId] = useState(
-    initialRoute.companyId || CAMPUS_COMPANIES[0].id
-  );
-  const [arenaCompanyFilter, setArenaCompanyFilter] = useState('all');
-  const [arenaProblemId, setArenaProblemId] = useState(
-    initialRoute.problemId || CODING_PROBLEMS[0].id
-  );
-
   useEffect(() => {
-    const root = document.documentElement;
-    if (theme === 'dark') root.classList.add('dark');
-    else root.classList.remove('dark');
-    localStorage.setItem('campusstack-theme', theme);
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+    try { localStorage.setItem('campusstack-theme', theme); } catch { /* ignore */ }
   }, [theme]);
 
   useEffect(() => {
-    localStorage.setItem('campusstack-chapters', JSON.stringify(completedChapterIds));
-  }, [completedChapterIds]);
-
-  useEffect(() => {
-    localStorage.setItem('campusstack-bookmarks', JSON.stringify(bookmarks));
-  }, [bookmarks]);
-
-  useEffect(() => {
-    localStorage.setItem('thelabgen-solved-problems', JSON.stringify(solvedProblemIds));
+    try { localStorage.setItem('campusstack-solved-problems', JSON.stringify(solvedProblemIds)); } catch { /* ignore */ }
   }, [solvedProblemIds]);
 
-  // Sync browser Back/Forward (popstate)
+  // Restore session if cookie/token exists
   useEffect(() => {
-    const onPopState = () => {
-      const r = readRouteFromUrl();
-      setActivePortal(r.portal);
-      if (r.semId || r.branchId) {
-        setSemState({
-          branchId: r.branchId || 'CSE',
-          semId: r.semId || 'sem-1',
-          subjectId: r.subjectId || null,
-          chapterId: r.chapterId || null,
-        });
-      }
-      if (r.docId) setDocId(r.docId);
-      if (r.portal === 'interview') {
-        if (r.subTab) setInterviewSubTab(r.subTab);
-        if (r.topic) setInterviewTopic(r.topic);
-        if (r.problemId) setArenaProblemId(r.problemId);
-      }
-      if (r.portal === 'placement') {
-        if (r.subTab) setPlacementSubTab(r.subTab);
-        if (r.companyId) setVaultCompanyId(r.companyId);
-      }
-    };
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
+    apiFetch('/auth/me').then((d) => setUser(d.user)).catch(() => setUser(null));
   }, []);
 
-  // Global Ctrl+K / Cmd+K shortcut
   useEffect(() => {
-    const onKeyDown = (e) => {
+    const onKey = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setSearchOpen((p) => !p);
       }
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const triggerToast = useCallback((msg) => setToastMessage(msg), []);
-
+  const triggerToast = useCallback((msg) => setToast(msg), []);
   useEffect(() => {
-    if (!toastMessage) return;
-    const t = setTimeout(() => setToastMessage(null), 3200);
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 3200);
     return () => clearTimeout(t);
-  }, [toastMessage]);
+  }, [toast]);
 
-  const atsAnalysis = useMemo(
-    () =>
-      analyzeResumeAndFit({
-        resumeText,
-        cgpa,
-        branch,
-        solvedProblemIds,
-      }),
-    [resumeText, cgpa, branch, solvedProblemIds]
-  );
-
-  const handleToggleCompleteChapter = (chapterId) => {
-    setCompletedChapterIds((prev) => {
-      if (prev.includes(chapterId)) return prev.filter((id) => id !== chapterId);
-      triggerToast('Chapter marked complete');
-      return [...prev, chapterId];
-    });
-  };
-
-  const handleToggleBookmark = (bmObj) => {
-    setBookmarks((prev) => {
-      const exists = prev.some((b) => b.id === bmObj.id);
-      if (exists) {
-        triggerToast('Removed from revision bookmarks');
-        return prev.filter((b) => b.id !== bmObj.id);
-      }
-      triggerToast('Saved to revision bookmarks');
-      return [bmObj, ...prev];
-    });
-  };
-
-  const handleToggleAcceptLine = (lineId) => {
-    setAcceptedLineIds((prev) =>
-      prev.includes(lineId) ? prev.filter((x) => x !== lineId) : [...prev, lineId]
-    );
-  };
-
-  const handleAcceptAllFixes = () => {
-    const allWeakIds = atsAnalysis.lineDiffs
-      .filter((l) => l.isBullet && !l.isStrong)
-      .map((l) => l.id);
-    setAcceptedLineIds(allWeakIds);
-    triggerToast(`Applied all ${allWeakIds.length} ATS bullet improvements`);
-  };
-
-  const handleMarkProblemSolved = (problemId) => {
-    setSolvedProblemIds((prev) =>
-      prev.includes(problemId) ? prev : [...prev, problemId]
-    );
-  };
-
-  const handleDeepNavigate = useCallback((target) => {
-    const portal = target.portal || 'home';
-    if (portal === 'semesters') {
-      const nextSem = {
-        branchId: target.branchId || semState.branchId || 'CSE',
-        semId: target.semId || 'sem-1',
-        subjectId: target.subjectId || null,
-        chapterId: target.chapterId || null,
-      };
-      setSemState(nextSem);
-      setActivePortal('semesters');
-      writeRouteToUrl({ portal: 'semesters', ...nextSem });
-    } else if (portal === 'docs') {
-      const nextDoc = target.docId || 'lang-c';
-      setDocId(nextDoc);
-      setActivePortal('docs');
-      writeRouteToUrl({ portal: 'docs', docId: nextDoc });
-    } else if (portal === 'interview') {
-      const nextSub = target.subTab || 'arena';
-      setInterviewSubTab(nextSub);
-      if (target.topic) setInterviewTopic(target.topic);
-      if (target.problemId) setArenaProblemId(target.problemId);
-      if (target.companyId) setArenaCompanyFilter(target.companyId);
-      setActivePortal('interview');
-      writeRouteToUrl({
-        portal: 'interview',
-        subTab: nextSub,
-        topic: target.topic,
-        problemId: target.problemId,
-      });
-    } else if (portal === 'placement') {
-      const nextSub = target.subTab || 'ats';
-      setPlacementSubTab(nextSub);
-      if (target.companyId) setVaultCompanyId(target.companyId);
-      setActivePortal('placement');
-      writeRouteToUrl({
-        portal: 'placement',
-        subTab: nextSub,
-        companyId: target.companyId,
-      });
-    } else {
-      setActivePortal('home');
-      writeRouteToUrl({ portal: 'home' });
-    }
+  const handleNavigate = useCallback((target) => {
+    const portal = typeof target === 'string' ? target : (target?.portal || 'home');
+    setActivePortal(portal);
+    setRouteParams(typeof target === 'object' ? target : {});
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  const handleOpenStudyPathForGap = (gapKey) => {
-    if (gapKey === 'arena') {
-      handleDeepNavigate({ portal: 'interview', subTab: 'arena' });
-    } else if (gapKey === 'sem-4') {
-      handleDeepNavigate({ portal: 'semesters', semId: 'sem-4' });
-    } else if (gapKey === 'lang-sql') {
-      handleDeepNavigate({ portal: 'docs', docId: 'lang-sql' });
-    }
+  const handleLogout = async () => {
+    try { await apiFetch('/auth/logout', { method: 'POST' }); } catch { /* ignore */ }
+    setAuthToken(null);
+    setUser(null);
+    setActivePortal('home');
+    triggerToast('Signed out');
   };
 
   return (
     <div className="min-h-screen bg-[var(--ed-bg)] text-[var(--ed-text)]">
       <EdTechNavbar
         activePortal={activePortal}
-        onSelectPortal={(p) => handleDeepNavigate({ portal: p })}
+        onSelectPortal={(p) => handleNavigate({ portal: p })}
         onOpenSearch={() => setSearchOpen(true)}
-        onOpenBookmarks={() => setBookmarksOpen(true)}
-        bookmarkCount={bookmarks.length}
         theme={theme}
         onToggleTheme={() => setTheme((p) => (p === 'dark' ? 'light' : 'dark'))}
+        user={user}
+        onOpenAuth={() => setAuthOpen(true)}
       />
 
       <main className="min-h-[calc(100vh-220px)]">
         {activePortal === 'home' && (
-          <EdTechHome
-            onSelectPortal={(p) => handleDeepNavigate({ portal: p })}
-            onOpenSemester={(semId) => handleDeepNavigate({ portal: 'semesters', semId })}
-            onOpenDoc={(id) => handleDeepNavigate({ portal: 'docs', docId: id })}
-            onOpenCompanyInVault={(cid) =>
-              handleDeepNavigate({ portal: 'placement', subTab: 'vault', companyId: cid })
-            }
+          <DashboardHome
+            user={user}
+            onNavigate={handleNavigate}
             onOpenSearch={() => setSearchOpen(true)}
-            completedChapterIds={completedChapterIds}
-            solvedProblemIds={solvedProblemIds}
+            onOpenAuth={() => setAuthOpen(true)}
           />
         )}
 
-        <Suspense fallback={<PortalFallback />}>
-          {activePortal === 'semesters' && (
-            <SemesterHub
-              initialBranchId={semState.branchId}
-              initialSemId={semState.semId}
-              initialSubjectId={semState.subjectId}
-              initialChapterId={semState.chapterId}
-              onBranchChange={(bId, sId) => {
-                setSemState((prev) => ({ ...prev, branchId: bId, semId: sId }));
-                writeRouteToUrl({ portal: 'semesters', branchId: bId, semId: sId });
-              }}
-              completedChapterIds={completedChapterIds}
-              onToggleCompleteChapter={handleToggleCompleteChapter}
-              bookmarkedIds={bookmarks.map((b) => b.id)}
-              onToggleBookmark={handleToggleBookmark}
-              onOpenDoc={(id) => handleDeepNavigate({ portal: 'docs', docId: id })}
-              onOpenProblem={(pid) =>
-                handleDeepNavigate({ portal: 'interview', subTab: 'arena', problemId: pid })
-              }
-              onOpenInterviewTopic={(topic) =>
-                handleDeepNavigate({ portal: 'interview', subTab: 'questions', topic })
-              }
+        <Suspense fallback={<LoadingModule />}>
+          {activePortal === 'academic' && (
+            <AcademicMaterialsView
+              user={user}
+              initialSubjectId={routeParams.subjectId || null}
+              initialSemNumber={routeParams.semNumber || null}
+              onOpenProblem={(slug) => handleNavigate({ portal: 'coding', problemSlug: slug })}
+              onOpenDoc={(slug) => handleNavigate({ portal: 'docs', techSlug: slug })}
+              onOpenInterviewTopic={(topic) => handleNavigate({ portal: 'interview', topic })}
+              onRequireAuth={() => setAuthOpen(true)}
               onToast={triggerToast}
             />
           )}
 
           {activePortal === 'docs' && (
-            <TechDocsHub
-              initialDocId={docId}
-              bookmarkedIds={bookmarks.map((b) => b.id)}
-              onToggleBookmark={handleToggleBookmark}
-              onGoToArena={() =>
-                handleDeepNavigate({ portal: 'interview', subTab: 'arena' })
-              }
+            <TechDocsV2View
+              user={user}
+              initialTechSlug={routeParams.techSlug || 'lang-python'}
+              initialTopicSlug={routeParams.docTopicSlug || null}
+              onOpenProblem={(slug) => handleNavigate({ portal: 'coding', problemSlug: slug })}
+              onRequireAuth={() => setAuthOpen(true)}
+              onToast={triggerToast}
+            />
+          )}
+
+          {activePortal === 'coding' && (
+            <CodingArena
+              initialProblemId={routeParams.problemSlug || undefined}
+              solvedProblemIds={solvedProblemIds}
+              onMarkProblemSolved={(pid) => setSolvedProblemIds((prev) => (prev.includes(pid) ? prev : [...prev, pid]))}
+              onOpenCompanyInVault={(cid) => handleNavigate({ portal: 'placement', placementTab: 'company', companySlug: cid })}
               onToast={triggerToast}
             />
           )}
 
           {activePortal === 'interview' && (
-            <InterviewHub
-              initialSubTab={interviewSubTab}
-              initialTopic={interviewTopic}
-              initialCompanyFilter={arenaCompanyFilter}
-              initialProblemId={arenaProblemId}
-              solvedProblemIds={solvedProblemIds}
-              onMarkProblemSolved={handleMarkProblemSolved}
-              onOpenCompanyInVault={(cid) =>
-                handleDeepNavigate({ portal: 'placement', subTab: 'vault', companyId: cid })
-              }
-              bookmarkedIds={bookmarks.map((b) => b.id)}
-              onToggleBookmark={handleToggleBookmark}
+            <InterviewPrepV2View
+              user={user}
+              initialTopic={routeParams.topic || ''}
+              initialQuery={routeParams.q || ''}
+              onRequireAuth={() => setAuthOpen(true)}
               onToast={triggerToast}
             />
           )}
 
           {activePortal === 'placement' && (
-            <div>
-              <div className="border-b border-[var(--ed-border)] bg-[var(--ed-surface)]">
-                <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-2 px-4 py-3 sm:px-6">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPlacementSubTab('ats');
-                      writeRouteToUrl({ portal: 'placement', subTab: 'ats' });
-                    }}
-                    className={`inline-flex cursor-pointer items-center gap-2 rounded-[6px] px-4 py-2 font-mono text-[12.5px] font-bold transition-colors ${
-                      placementSubTab === 'ats'
-                        ? 'bg-[var(--ed-green)] text-white'
-                        : 'border border-[var(--ed-border)] bg-[var(--ed-bg)] text-[var(--ed-text-secondary)] hover:text-[var(--ed-text)]'
-                    }`}
-                  >
-                    <FileCheck2 className="h-4 w-4" />
-                    <span>ATS Resume Fixer &amp; Company Fit</span>
-                  </button>
+            <PlacementStudioView
+              user={user}
+              initialTab={routeParams.placementTab || 'directory'}
+              initialCompanySlug={routeParams.companySlug || null}
+              onOpenProblem={(slug) => handleNavigate({ portal: 'coding', problemSlug: slug })}
+              onOpenDoc={(slug) => handleNavigate({ portal: 'docs', techSlug: slug })}
+              onRequireAuth={() => setAuthOpen(true)}
+              onToast={triggerToast}
+            />
+          )}
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPlacementSubTab('vault');
-                      writeRouteToUrl({
-                        portal: 'placement',
-                        subTab: 'vault',
-                        companyId: vaultCompanyId,
-                      });
-                    }}
-                    className={`inline-flex cursor-pointer items-center gap-2 rounded-[6px] px-4 py-2 font-mono text-[12.5px] font-bold transition-colors ${
-                      placementSubTab === 'vault'
-                        ? 'bg-[var(--ed-green)] text-white'
-                        : 'border border-[var(--ed-border)] bg-[var(--ed-bg)] text-[var(--ed-text-secondary)] hover:text-[var(--ed-text)]'
-                    }`}
-                  >
-                    <Building2 className="h-4 w-4" />
-                    <span>Multi-Year Campus Vault (2012–2025)</span>
-                  </button>
-                </div>
-              </div>
+          {activePortal === 'profile' && (
+            <StudentProfileView
+              user={user}
+              onRequireAuth={() => setAuthOpen(true)}
+              onNavigate={handleNavigate}
+              onLogout={handleLogout}
+              onToast={triggerToast}
+            />
+          )}
 
-              {placementSubTab === 'ats' ? (
-                <AtsAndFitStudio
-                  resumeText={resumeText}
-                  onChangeResumeText={setResumeText}
-                  cgpa={cgpa}
-                  onChangeCgpa={setCgpa}
-                  branch={branch}
-                  onChangeBranch={setBranch}
-                  atsAnalysis={atsAnalysis}
-                  acceptedLineIds={acceptedLineIds}
-                  onToggleAcceptLine={handleToggleAcceptLine}
-                  onAcceptAllFixes={handleAcceptAllFixes}
-                  onResetFixes={() => setAcceptedLineIds([])}
-                  onOpenCompanyInVault={(cid) => {
-                    setVaultCompanyId(cid);
-                    setPlacementSubTab('vault');
-                    writeRouteToUrl({ portal: 'placement', subTab: 'vault', companyId: cid });
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                  onPracticeCompanyInArena={(cid) => {
-                    const firstProb = CODING_PROBLEMS.find((p) => p.companies.includes(cid));
-                    handleDeepNavigate({
-                      portal: 'interview',
-                      subTab: 'arena',
-                      companyId: cid,
-                      problemId: firstProb?.id,
-                    });
-                  }}
-                  onOpenStudyPathForGap={handleOpenStudyPathForGap}
-                  onToast={triggerToast}
-                />
-              ) : (
-                <CampusCompanyVault
-                  selectedCompanyId={vaultCompanyId}
-                  onSelectCompanyId={(cid) => {
-                    setVaultCompanyId(cid);
-                    writeRouteToUrl({ portal: 'placement', subTab: 'vault', companyId: cid });
-                  }}
-                  atsAnalysis={atsAnalysis}
-                  onOpenProblemInArena={(pid) =>
-                    handleDeepNavigate({ portal: 'interview', subTab: 'arena', problemId: pid })
-                  }
-                  onPracticeCompanyInArena={(cid) => {
-                    const firstProb = CODING_PROBLEMS.find((p) => p.companies.includes(cid));
-                    handleDeepNavigate({
-                      portal: 'interview',
-                      subTab: 'arena',
-                      companyId: cid,
-                      problemId: firstProb?.id,
-                    });
-                  }}
-                />
-              )}
-            </div>
+          {activePortal === 'admin' && (
+            <AdminDashboardView user={user} onToast={triggerToast} />
           )}
         </Suspense>
       </main>
@@ -458,33 +279,18 @@ export default function App() {
       <EdTechFooter
         theme={theme}
         onToggleTheme={() => setTheme((p) => (p === 'dark' ? 'light' : 'dark'))}
-        onSelectPortal={(p) => handleDeepNavigate({ portal: p })}
+        onSelectPortal={(p) => handleNavigate({ portal: p === 'semesters' ? 'academic' : p })}
       />
 
-      <GlobalSearchModal
-        isOpen={searchOpen}
-        onClose={() => setSearchOpen(false)}
-        onNavigate={handleDeepNavigate}
-      />
+      <GlobalSearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} onNavigate={handleNavigate} />
+      <AuthModal isOpen={authOpen} onClose={() => setAuthOpen(false)} onAuthenticated={(u) => { setUser(u); triggerToast(`Signed in as ${u.fullName}`); }} />
 
-      <BookmarksDrawer
-        isOpen={bookmarksOpen}
-        onClose={() => setBookmarksOpen(false)}
-        bookmarks={bookmarks}
-        onRemoveBookmark={(id) => setBookmarks((prev) => prev.filter((b) => b.id !== id))}
-        onNavigateBookmark={(bm) => handleDeepNavigate(bm)}
-      />
-
-      {toastMessage && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed right-4 bottom-4 z-50 flex items-center gap-2.5 rounded-[8px] border border-[var(--ed-green-border)] bg-[var(--ed-surface)] px-4 py-2.5 font-mono text-xs font-bold text-[var(--ed-text)] shadow-lg"
-        >
+      {toast && (
+        <div role="status" aria-live="polite" className="fixed right-4 bottom-4 z-50 flex items-center gap-2.5 rounded-[8px] border border-[var(--ed-green-border)] bg-[var(--ed-surface)] px-4 py-2.5 font-mono text-xs font-bold text-[var(--ed-text)] shadow-lg">
           <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[var(--ed-green)] text-white">
             <Check className="h-3 w-3" />
           </span>
-          <span>{toastMessage}</span>
+          <span>{toast}</span>
         </div>
       )}
     </div>

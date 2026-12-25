@@ -1,18 +1,15 @@
 import React from 'react';
 import {
   ArrowRight,
-  GraduationCap,
-  BookOpen,
   Code2,
   FileCheck2,
   Building2,
   Search,
-  CheckCircle2,
   Sparkles,
 } from 'lucide-react';
 import { SEMESTERS_DATA } from '../../data/curriculumData';
 import { TECH_DOCS_DATA } from '../../data/docsAndInterviewData';
-import { CAMPUS_COMPANIES } from '../../data/placementData';
+import { CAMPUS_COMPANIES, CODING_PROBLEMS } from '../../data/placementData';
 
 export default function EdTechHome({
   onSelectPortal,
@@ -114,7 +111,7 @@ export default function EdTechHome({
               <div>
                 <div className="text-[var(--ed-text-muted)]">ARENA SOLVED</div>
                 <div className="font-bold text-[var(--ed-text)]">
-                  {solvedProblemIds.length} / 12 OAs
+                  {solvedProblemIds.length} / {CODING_PROBLEMS.length} OAs
                 </div>
               </div>
             </div>

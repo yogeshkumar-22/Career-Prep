@@ -1,13 +1,17 @@
 {
-  "name": "thelabgen-ai-cloud",
+  "name": "campusstack-iter-prep",
   "private": true,
-  "version": "2.0.0",
+  "version": "3.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "server": "node server/index.js",
+    "start": "node server/index.js",
+    "seed": "node --input-type=module -e \"import { openDatabase } from './server/db.js'; import { runMigrations } from './server/migrations/runner.js'; import { seedDatabase } from './server/seed.js'; const db = openDatabase(); console.log('migrations:', runMigrations(db)); console.log('seed:', await seedDatabase(db)); db.close();\"",
+    "test": "vitest run tests/platform.test.js",
+    "test:backend": "node --test tests/backend.test.js"
   },
   "dependencies": {
     "lucide-react": "^0.475.0",
