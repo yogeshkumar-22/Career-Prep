@@ -255,6 +255,8 @@ export default function SemesterHub({
         <article className="bg-[var(--ed-surface)] p-6 sm:p-8 lg:col-span-6 lg:border-r lg:border-[var(--ed-border)]">
           {/* Breadcrumb */}
           <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11.5px] text-[var(--ed-text-muted)]">
+            <span>{selectedBranchId}</span>
+            <ChevronRight className="h-3.5 w-3.5" />
             <span>Sem {activeSem.semNumber}</span>
             <ChevronRight className="h-3.5 w-3.5" />
             <span>{activeSubject.name}</span>

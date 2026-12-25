@@ -78,10 +78,11 @@ export default function EdTechNavbar({
           <button
             type="button"
             onClick={onOpenSearch}
-            className="inline-flex h-8 cursor-pointer items-center gap-2 rounded-full border border-[var(--ed-border)] bg-[var(--ed-bg)]/90 px-3 text-[12.5px] text-[var(--ed-text-muted)] transition-colors hover:border-[var(--ed-green)] hover:text-[var(--ed-text)]"
+            aria-label="Open global search"
+            className="inline-flex h-8 cursor-pointer items-center gap-2 rounded-full border border-[var(--ed-border)] bg-[var(--ed-bg)] px-3 text-[12.5px] text-[var(--ed-text-muted)] transition-colors duration-150 ease-out hover:border-[var(--ed-border-strong)] hover:text-[var(--ed-text)]"
           >
             <Search className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Search subjects, C++, OS...</span>
+            <span className="hidden sm:inline">Search subjects, SQL, OS...</span>
             <kbd className="hidden rounded-full border border-[var(--ed-border)] bg-[var(--ed-surface)] px-2 py-0.5 font-mono text-[10px] md:inline-block">
               Ctrl K
             </kbd>
@@ -90,8 +91,9 @@ export default function EdTechNavbar({
           <button
             type="button"
             onClick={onOpenBookmarks}
+            aria-label={`Saved revision bookmarks (${bookmarkCount})`}
             title="Saved Revision Bookmarks"
-            className="relative flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--ed-border)] bg-[var(--ed-bg)]/90 px-3 text-[12px] font-medium text-[var(--ed-text-secondary)] transition-colors hover:border-[var(--ed-green)] hover:text-[var(--ed-text)]"
+            className="relative flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--ed-border)] bg-[var(--ed-bg)] px-3 text-[12px] font-medium text-[var(--ed-text-secondary)] transition-colors duration-150 ease-out hover:border-[var(--ed-border-strong)] hover:text-[var(--ed-text)]"
           >
             <Bookmark className="h-3.5 w-3.5 text-[var(--ed-green)]" />
             <span className="hidden md:inline font-mono text-[11px] tabular-nums">
@@ -103,7 +105,7 @@ export default function EdTechNavbar({
             type="button"
             onClick={onToggleTheme}
             aria-label="Toggle Light/Dark theme"
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[var(--ed-border)] bg-[var(--ed-bg)]/90 text-[var(--ed-text-secondary)] transition-colors hover:border-[var(--ed-green)] hover:text-[var(--ed-text)]"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[var(--ed-border)] bg-[var(--ed-bg)] text-[var(--ed-text-secondary)] transition-colors duration-150 ease-out hover:border-[var(--ed-border-strong)] hover:text-[var(--ed-text)]"
           >
             {theme === 'dark' ? (
               <Sun className="h-4 w-4 text-amber-400" />

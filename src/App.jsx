@@ -24,8 +24,26 @@ const CampusCompanyVault = React.lazy(() => import('./components/placement/Campu
 
 function PortalFallback() {
   return (
-    <div className="mx-auto max-w-[1440px] px-6 py-16 text-center font-mono text-[13px] text-[var(--ed-text-muted)]">
-      Loading module...
+    <div className="mx-auto max-w-[1400px] px-4 py-8 sm:px-6 space-y-6" aria-busy="true" aria-label="Loading module">
+      <div className="ed-card p-6 space-y-3">
+        <div className="ed-skeleton h-3.5 w-36" />
+        <div className="ed-skeleton h-7 w-72 max-w-full" />
+        <div className="ed-skeleton h-4 w-96 max-w-full" />
+      </div>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <div className="ed-card p-4 space-y-2.5 lg:col-span-3">
+          <div className="ed-skeleton h-4 w-28" />
+          <div className="ed-skeleton h-9 w-full" />
+          <div className="ed-skeleton h-9 w-full" />
+          <div className="ed-skeleton h-9 w-full" />
+        </div>
+        <div className="ed-card p-6 space-y-4 lg:col-span-9">
+          <div className="ed-skeleton h-6 w-64 max-w-full" />
+          <div className="ed-skeleton h-4 w-full" />
+          <div className="ed-skeleton h-4 w-5/6" />
+          <div className="ed-skeleton h-40 w-full" />
+        </div>
+      </div>
     </div>
   );
 }

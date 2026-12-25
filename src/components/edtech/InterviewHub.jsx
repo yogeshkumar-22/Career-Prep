@@ -9,6 +9,9 @@ import {
   FolderOpen,
   ExternalLink,
   FileText,
+  Maximize2,
+  Minimize2,
+  RotateCcw,
 } from 'lucide-react';
 import { INTERVIEW_QUESTIONS_BANK } from '../../data/docsAndInterviewData';
 import {
@@ -37,6 +40,7 @@ export default function InterviewHub({
   const [resourceCat, setResourceCat] = useState('All');
   const [searchQ, setSearchQ] = useState('');
   const [visibleLimit, setVisibleLimit] = useState(40);
+  const [focusMode, setFocusMode] = useState(false);
   const [expandedId, setExpandedId] = useState(INTERVIEW_QUESTIONS_BANK[0].id);
 
   useEffect(() => {
@@ -105,9 +109,21 @@ export default function InterviewHub({
             </button>
           </div>
 
-          <span className="font-mono text-[11.5px] text-[var(--ed-text-muted)]">
-            All Easy, Medium &amp; Hard problems unlocked for every student
-          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setFocusMode((p) => !p)}
+              aria-label={focusMode ? 'Exit focused practice mode' : 'Enter focused practice mode'}
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[8px] border px-3 py-1.5 font-mono text-[11.5px] font-semibold transition-colors duration-150 ease-out ${
+                focusMode
+                  ? 'border-[var(--ed-green)] bg-[var(--ed-green-soft)] text-[var(--ed-green)]'
+                  : 'border-[var(--ed-border)] bg-[var(--ed-bg)] text-[var(--ed-text-secondary)] hover:text-[var(--ed-text)]'
+              }`}
+            >
+              {focusMode ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+              <span>{focusMode ? 'Exit Focus' : 'Focus Mode'}</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -221,30 +237,52 @@ export default function InterviewHub({
         </div>
       ) : (
         <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
-              <div className="ed-eyebrow text-[var(--ed-green)]">
-                // INTERVIEW PREPARATION BANK
+          {!focusMode && (
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <div>
+                <div className="ed-eyebrow text-[var(--ed-green)]">
+                  INTERVIEW PREPARATION BANK
+                </div>
+                <h1 className="mt-1.5 text-2xl font-bold text-[var(--ed-text)] sm:text-3xl">
+                  Core CS, System Design &amp; HR Interview Questions
+                </h1>
+                <p className="mt-1.5 max-w-[65ch] text-[14.5px] text-[var(--ed-text-secondary)]">
+                  Concise model answers and follow-ups curated from real campus drives and PDF handbooks.
+                </p>
               </div>
-              <h1 className="mt-1.5 text-2xl font-bold text-[var(--ed-text)] sm:text-3xl">
-                Core CS, System Design &amp; HR Interview Questions
-              </h1>
-              <p className="mt-1.5 text-[14.5px] text-[var(--ed-text-secondary)]">
-                Concise 30-second model answers + deep-dive follow-ups asked by campus recruiters.
-              </p>
-            </div>
 
-            <div className="relative w-full sm:w-64">
-              <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[var(--ed-text-muted)]" />
-              <input
-                type="text"
-                value={searchQ}
-                onChange={(e) => setSearchQ(e.target.value)}
-                placeholder="Filter topic or company..."
-                className="h-9 w-full rounded-[6px] border border-[var(--ed-border)] bg-[var(--ed-surface)] pr-3 pl-9 text-[13px] text-[var(--ed-text)] outline-none focus:border-[var(--ed-green)]"
-              />
+              <div className="flex w-full items-center gap-2 sm:w-auto">
+                <div className="relative flex-1 sm:w-64">
+                  <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[var(--ed-text-muted)]" />
+                  <input
+                    id="interview-search"
+                    name="interview-search"
+                    type="text"
+                    aria-label="Filter interview questions by keyword or company"
+                    value={searchQ}
+                    onChange={(e) => setSearchQ(e.target.value)}
+                    placeholder="Filter topic or company..."
+                    className="h-9 w-full rounded-[8px] border border-[var(--ed-border)] bg-[var(--ed-surface)] pr-3 pl-9 text-[13px] text-[var(--ed-text)] outline-none transition-colors duration-150 ease-out focus:border-[var(--ed-green)]"
+                  />
+                </div>
+                {(topicFilter !== 'All' || searchQ.trim()) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTopicFilter('All');
+                      setSearchQ('');
+                      setVisibleLimit(40);
+                    }}
+                    aria-label="Clear all filters"
+                    className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1 rounded-[8px] border border-[var(--ed-border)] bg-[var(--ed-surface)] px-2.5 font-mono text-[11px] font-semibold text-[var(--ed-text-secondary)] hover:border-[var(--ed-border-strong)] hover:text-[var(--ed-text)]"
+                  >
+                    <RotateCcw className="h-3 w-3" />
+                    <span>Clear</span>
+                  </button>
+                )}
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Topic Filter Pills */}
           <div className="mt-5 flex flex-wrap gap-2">
@@ -275,6 +313,28 @@ export default function InterviewHub({
 
           {/* Accordion Q&A List */}
           <div className="mt-6 space-y-3">
+            {filteredQuestions.length === 0 ? (
+              <div className="ed-card p-10 text-center">
+                <div className="text-[15px] font-semibold text-[var(--ed-text)]">
+                  No interview questions match &ldquo;{searchQ || topicFilter}&rdquo;
+                </div>
+                <p className="mt-1 text-[13px] text-[var(--ed-text-muted)]">
+                  Try clearing your search query or switching back to all topics.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTopicFilter('All');
+                    setSearchQ('');
+                    setVisibleLimit(40);
+                  }}
+                  className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-[8px] bg-[var(--ed-green)] px-4 py-2 font-mono text-[12px] font-semibold text-white transition-colors duration-150 ease-out hover:bg-[var(--ed-green-hover)]"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  <span>Reset Filters</span>
+                </button>
+              </div>
+            ) : null}
             {filteredQuestions.slice(0, visibleLimit).map((q) => {
               const isOpen = expandedId === q.id;
               const bKey = `iq:${q.id}`;
@@ -333,6 +393,7 @@ export default function InterviewHub({
                       <button
                         type="button"
                         onClick={() => setExpandedId(isOpen ? null : q.id)}
+                        aria-label={isOpen ? 'Collapse answer' : 'Expand answer'}
                         className="cursor-pointer rounded p-1.5 text-[var(--ed-text-muted)] hover:bg-[var(--ed-hover)]"
                       >
                         {isOpen ? (
@@ -349,7 +410,7 @@ export default function InterviewHub({
                       <div className="ed-eyebrow text-[var(--ed-green)]">
                         MODEL INTERVIEW ANSWER
                       </div>
-                      <p className="mt-2 whitespace-pre-line text-[14.5px] leading-relaxed text-[var(--ed-text)]">
+                      <p className="ed-prose mt-2 whitespace-pre-line text-[14.5px] text-[var(--ed-text)]">
                         {q.shortAnswer}
                       </p>
                       <div className="mt-4 rounded-[6px] border border-[var(--ed-border)] bg-[var(--ed-surface)] p-3 text-[13px] text-[var(--ed-text-secondary)]">
