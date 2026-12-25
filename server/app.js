@@ -15,6 +15,7 @@ import { registerResumeRoutes } from './routes/resumeRoutes.js';
 import { registerProfileRoutes } from './routes/profileRoutes.js';
 import { registerSearchRoutes } from './routes/searchRoutes.js';
 import { registerAdminRoutes } from './routes/adminRoutes.js';
+import { registerAdminTechDocsRoutes } from './routes/adminTechDocsRoutes.js';
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -56,6 +57,7 @@ export function createAppServer(db) {
   registerProfileRoutes({ route, db });
   registerSearchRoutes({ route, db });
   registerAdminRoutes({ route, db });
+  registerAdminTechDocsRoutes({ route, db });
 
   return http.createServer(async (req, res) => {
     const origin = req.headers.origin || '';

@@ -253,6 +253,33 @@ export function registerAcademicRoutes({ route, db }) {
     const allTopics = enrichedUnits.flatMap((u) => u.chapters.flatMap((c) => c.topics));
     const completedCount = allTopics.filter((t) => t.isCompleted).length;
 
+    const canonicalTechDocs = db.prepare(`
+      SELECT dt.id, dt.slug, dt.title, dt.level, dt.estimated_minutes,
+             t.slug AS technology_slug, t.name AS technology_name,
+             tsm.mapping_type, tsm.confidence
+      FROM topic_subject_mappings tsm
+      JOIN documentation_topics dt ON dt.id = tsm.doc_topic_id
+      JOIN documentation_chapters dc ON dc.id = dt.chapter_id
+      JOIN learning_modules lm ON lm.id = dc.learning_module_id
+      JOIN learning_paths lp ON lp.id = lm.learning_path_id
+      JOIN technologies t ON t.id = lp.technology_id
+      WHERE tsm.subject_id = ? AND dt.workflow_status = 'PUBLISHED'
+      ORDER BY tsm.mapping_type = 'PRIMARY' DESC, tsm.confidence DESC, dt.title
+      LIMIT 16
+    `).all(subjectId);
+
+    const externalResources = db.prepare(`
+      SELECT DISTINCT er.id, er.title, er.canonical_url, er.resource_type, er.http_status,
+             cs.name AS source_name, cl.spdx_code AS license_spdx
+      FROM topic_subject_mappings tsm
+      JOIN topic_resources tr ON tr.doc_topic_id = tsm.doc_topic_id
+      JOIN educational_resources er ON er.id = tr.resource_id
+      JOIN content_sources cs ON cs.id = er.source_id
+      JOIN content_licenses cl ON cl.id = er.license_id
+      WHERE tsm.subject_id = ? AND er.workflow_status IN ('APPROVED','PUBLISHED')
+      ORDER BY er.title LIMIT 10
+    `).all(subjectId);
+
     sendJson(res, 200, {
       subject: {
         ...subject,
@@ -265,6 +292,8 @@ export function registerAcademicRoutes({ route, db }) {
       units: enrichedUnits,
       materials: subjectMaterials,
       relatedProblems,
+      canonicalTechDocs,
+      externalResources,
       progress: {
         topicsCompleted: completedCount,
         topicsTotal: allTopics.length,

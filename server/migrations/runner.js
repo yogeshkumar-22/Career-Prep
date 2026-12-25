@@ -1,7 +1,8 @@
 import { runInTransaction } from '../db.js';
 import { migration001 } from './001_initial_schema.js';
+import { migration002 } from './002_tech_docs_knowledge_base.js';
 
-const MIGRATIONS = [migration001];
+const MIGRATIONS = [migration001, migration002];
 
 export function runMigrations(db) {
   db.exec(`

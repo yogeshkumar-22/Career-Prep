@@ -37,7 +37,7 @@ export function registerSearchRoutes({ route, db }) {
       });
     }
 
-    // Tech Docs topics
+    // Tech Docs topics (published only for global search)
     const docs = q
       ? db.prepare(`
           SELECT dt.slug, dt.title, dt.level, t.slug AS tech_slug, t.name AS tech_name
@@ -46,9 +46,12 @@ export function registerSearchRoutes({ route, db }) {
           JOIN learning_modules lm ON lm.id = dc.learning_module_id
           JOIN learning_paths lp ON lp.id = lm.learning_path_id
           JOIN technologies t ON t.id = lp.technology_id
-          WHERE lower(dt.title) LIKE ? OR lower(t.name) LIKE ? OR lower(dt.explanation_md) LIKE ?
-          LIMIT 5
-        `).all(like, like, like)
+          WHERE dt.workflow_status = 'PUBLISHED' AND (
+            lower(dt.title) LIKE ? OR lower(t.name) LIKE ? OR
+            lower(dt.subtopics_json) LIKE ? OR lower(dt.explanation_md) LIKE ?
+          )
+          LIMIT 6
+        `).all(like, like, like, like)
       : db.prepare(`
           SELECT dt.slug, dt.title, dt.level, t.slug AS tech_slug, t.name AS tech_name
           FROM documentation_topics dt
@@ -56,7 +59,7 @@ export function registerSearchRoutes({ route, db }) {
           JOIN learning_modules lm ON lm.id = dc.learning_module_id
           JOIN learning_paths lp ON lp.id = lm.learning_path_id
           JOIN technologies t ON t.id = lp.technology_id
-          WHERE t.slug = 'lang-python' LIMIT 3
+          WHERE dt.workflow_status = 'PUBLISHED' AND t.slug = 'lang-python' LIMIT 3
         `).all();
     for (const d of docs) {
       results.push({

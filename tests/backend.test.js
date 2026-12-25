@@ -170,10 +170,12 @@ describe('CampusStack Full-Stack API Integration Tests', () => {
     assert.ok(legacySubs.json.subjects.some((s) => s.code === 'CSE3131'));
   });
 
-  test('4. Tech Docs serves 19 categories, full 16-topic Python path, and persists progress', async () => {
+  test('4. Tech Docs serves 21 categories (incl. original 19), full 16-topic Python path, and persists progress', async () => {
     const cats = await req('GET', '/api/v1/tech-docs/categories', { token: studentToken });
     assert.equal(cats.status, 200);
-    assert.equal(cats.json.categories.length, 19);
+    assert.equal(cats.json.categories.length, 21);
+    assert.ok(cats.json.totals.publishedTopics >= 95);
+    assert.ok(cats.json.totals.verifiedResources >= 50);
 
     const pyTree = await req('GET', '/api/v1/tech-docs/technologies/lang-python', { token: studentToken });
     assert.equal(pyTree.status, 200);
@@ -372,5 +374,116 @@ describe('CampusStack Full-Stack API Integration Tests', () => {
     const ov = await req('GET', '/api/v1/admin/overview', { token: adminToken });
     assert.equal(ov.status, 200);
     assert.ok(ov.json.recentAuditLogs.length >= 3);
+  });
+
+  test('9. Tech Docs KB v2: 17 sections, canonical reuse in Academic Materials, search, and hidden drafts', async () => {
+    // Rich canonical topic returns structured content, examples, exercises, prereqs, mapped subjects & external refs
+    const arrTopic = await req('GET', '/api/v1/tech-docs/topics/dsa-arrays', { token: studentToken });
+    assert.equal(arrTopic.status, 200);
+    assert.ok(arrTopic.json.topic.structuredContent?.introduction);
+    assert.ok(arrTopic.json.topic.structuredContent?.definition);
+    assert.ok(arrTopic.json.topic.examples.length >= 2);
+    assert.ok(arrTopic.json.topic.exercises.length >= 1);
+    assert.ok(arrTopic.json.topic.prerequisites.length >= 1);
+    assert.ok(arrTopic.json.topic.mappedSubjects.length >= 1);
+    assert.ok(arrTopic.json.topic.externalResources.length >= 1);
+
+    // Search filters by query & difficulty
+    const srch = await req('GET', '/api/v1/tech-docs/search?q=binary&difficulty=Beginner');
+    assert.equal(srch.status, 200);
+    assert.ok(srch.json.items.some((i) => i.slug === 'dsa-searching'));
+
+    // Academic subject returns linked canonical Tech Docs (zero duplication!)
+    const subDetail = await req('GET', `/api/v1/academic/subjects/${encodeURIComponent(firstSem2SubjectId)}`, { token: studentToken });
+    assert.equal(subDetail.status, 200);
+    assert.ok(Array.isArray(subDetail.json.canonicalTechDocs));
+    assert.ok(subDetail.json.canonicalTechDocs.length >= 1);
+
+    // Unapproved IN_REVIEW draft topic is hidden from students (404) but visible to admin
+    const draftStudent = await req('GET', '/api/v1/tech-docs/topics/be-graphql-vs-rest-draft', { token: studentToken });
+    assert.equal(draftStudent.status, 404);
+    const draftAdmin = await req('GET', '/api/v1/tech-docs/topics/be-graphql-vs-rest-draft', { token: adminToken });
+    assert.equal(draftAdmin.status, 200);
+    assert.equal(draftAdmin.json.topic.workflowStatus, 'IN_REVIEW');
+  });
+
+  test('10. Admin Tech Docs CMS: RBAC, Draft->Review->Approve->Publish, versioning, discovery & quality report', async () => {
+    // Student blocked from Admin CMS
+    const deny = await req('GET', '/api/v1/admin/tech-docs/topics', { token: studentToken });
+    assert.equal(deny.status, 403);
+
+    // Create topic in DRAFT
+    const created = await req('POST', '/api/v1/admin/tech-docs/topics', {
+      token: adminToken,
+      body: {
+        title: 'Test Cache Invalidation Note',
+        chapterId: 'dchap-be-rest',
+        level: 'Intermediate',
+        explanation: 'Original explanation about cache invalidation strategies and TTL safety.',
+        codeLanguage: 'javascript',
+        codeExample: 'console.log("cache-ok");',
+        expectedOutput: 'cache-ok',
+        workflowStatus: 'DRAFT',
+      },
+    });
+    assert.equal(created.status, 201);
+    const slug = created.json.slug;
+
+    // Invalid jump DRAFT -> PUBLISHED rejected!
+    const badJump = await req('POST', `/api/v1/admin/tech-docs/topics/${slug}/transition`, {
+      token: adminToken,
+      body: { toStatus: 'PUBLISHED' },
+    });
+    assert.equal(badJump.status, 400);
+
+    // Update topic -> bumps version & snapshots v1
+    const upd = await req('PATCH', `/api/v1/admin/tech-docs/topics/${slug}`, {
+      token: adminToken,
+      body: { title: 'Test Cache Invalidation Guide', changeSummary: 'Clarified title' },
+    });
+    assert.equal(upd.status, 200);
+    assert.equal(upd.json.versionNumber, 2);
+    const vers = await req('GET', `/api/v1/admin/tech-docs/topics/${slug}/versions`, { token: adminToken });
+    assert.equal(vers.status, 200);
+    assert.equal(vers.json.versions.length, 1);
+
+    // Valid transition chain: DRAFT -> IN_REVIEW -> APPROVED -> PUBLISHED
+    assert.equal((await req('POST', `/api/v1/admin/tech-docs/topics/${slug}/transition`, { token: adminToken, body: { toStatus: 'IN_REVIEW' } })).status, 200);
+    assert.equal((await req('POST', `/api/v1/admin/tech-docs/topics/${slug}/transition`, { token: adminToken, body: { toStatus: 'APPROVED' } })).status, 200);
+    assert.equal((await req('POST', `/api/v1/admin/tech-docs/topics/${slug}/transition`, { token: adminToken, body: { toStatus: 'PUBLISHED' } })).status, 200);
+
+    // Now visible to students!
+    assert.equal((await req('GET', `/api/v1/tech-docs/topics/${slug}`, { token: studentToken })).status, 200);
+
+    // Register external metadata link -> starts IN_REVIEW -> approve & publish
+    const addRes = await req('POST', '/api/v1/admin/tech-docs/resources', {
+      token: adminToken,
+      body: {
+        title: 'Example Official Reference Test',
+        canonicalUrl: 'https://docs.python.org/3/library/index.html',
+        sourceId: 'src-python-docs',
+        category: 'Python',
+        metadataDescription: 'Official Python Standard Library index metadata link.',
+      },
+    });
+    assert.equal(addRes.status, 201);
+    assert.equal(addRes.json.workflowStatus, 'IN_REVIEW');
+    assert.equal((await req('PATCH', `/api/v1/admin/tech-docs/resources/${addRes.json.id}/review`, { token: adminToken, body: { workflowStatus: 'PUBLISHED' } })).status, 200);
+
+    // Dynamic query generation + live validation report
+    const disc = await req('POST', '/api/v1/admin/tech-docs/discover', {
+      token: adminToken,
+      body: { mode: 'QUERY_GENERATION', programId: 'btech-cse', limit: 25 },
+    });
+    assert.equal(disc.status, 200);
+    assert.ok(disc.json.summary.totalQueriesGenerated >= 10);
+
+    const valRep = await req('GET', '/api/v1/admin/tech-docs/validation-report', { token: adminToken });
+    assert.equal(valRep.status, 200);
+    assert.equal(valRep.json.summary.missingLicenseTopicCount, 0);
+    assert.equal(valRep.json.summary.licensingIssueCount, 0);
+    assert.equal(valRep.json.summary.prerequisiteCycleCount, 0);
+    assert.equal(valRep.json.summary.brokenInternalProblemLinks, 0);
+    assert.equal(valRep.json.summary.orphanedTopicCount, 0);
   });
 });
