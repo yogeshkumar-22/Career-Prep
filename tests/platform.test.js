@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { SEMESTERS_DATA } from '../src/data/curriculumData';
+import { SEMESTERS_DATA, SOA_BRANCHES, getSemestersForBranch } from '../src/data/curriculumData';
 import { TECH_DOCS_DATA, INTERVIEW_QUESTIONS_BANK } from '../src/data/docsAndInterviewData';
 import { CAMPUS_COMPANIES, CODING_PROBLEMS, SAMPLE_RESUMES } from '../src/data/placementData';
 import { analyzeResumeAndFit, rewriteBulletLine } from '../src/utils/atsEngine';
@@ -25,6 +25,26 @@ describe('CampusStack Curriculum & Content Integrity', () => {
       });
     });
     expect(totalSubjects).toBe(48);
+  });
+
+  it('provides 8 semesters x 6 subjects (48 subjects) for all 11 SOA B.Tech 2026 branches', () => {
+    expect(SOA_BRANCHES).toHaveLength(11);
+    SOA_BRANCHES.forEach((b) => {
+      const sems = getSemestersForBranch(b.id);
+      expect(sems).toHaveLength(8);
+      sems.forEach((sem) => {
+        expect(sem.subjects).toHaveLength(6);
+        sem.subjects.forEach((sub) => {
+          expect(sub.chapters.length).toBeGreaterThanOrEqual(1);
+          sub.chapters.forEach((ch) => {
+            ch.quiz.forEach((q) => {
+              expect(q.answerIndex).toBeGreaterThanOrEqual(0);
+              expect(q.answerIndex).toBeLessThan(q.options.length);
+            });
+          });
+        });
+      });
+    });
   });
 
   it('every Tech Doc has Beginner, Intermediate, and Expert levels', () => {

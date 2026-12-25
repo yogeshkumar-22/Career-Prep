@@ -13,6 +13,7 @@ export function readRouteFromUrl() {
   const portal = params.get('portal');
   return {
     portal: VALID_PORTALS.has(portal) ? portal : 'home',
+    branchId: params.get('branch') || undefined,
     semId: params.get('sem') || undefined,
     subjectId: params.get('sub') || undefined,
     chapterId: params.get('ch') || undefined,
@@ -31,6 +32,7 @@ export function writeRouteToUrl(state, replace = false) {
     params.set('portal', state.portal);
   }
   if (state.portal === 'semesters' && state.semId) {
+    if (state.branchId) params.set('branch', state.branchId);
     params.set('sem', state.semId);
     if (state.subjectId) params.set('sub', state.subjectId);
     if (state.chapterId) params.set('ch', state.chapterId);

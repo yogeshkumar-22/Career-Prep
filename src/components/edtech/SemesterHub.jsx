@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   CheckCircle2,
   Copy,
@@ -12,12 +12,14 @@ import {
   Menu,
   X,
 } from 'lucide-react';
-import { SEMESTERS_DATA } from '../../data/curriculumData';
+import { SOA_BRANCHES, getSemestersForBranch } from '../../data/curriculumData';
 
 export default function SemesterHub({
+  initialBranchId,
   initialSemId,
   initialSubjectId,
   initialChapterId,
+  onBranchChange,
   completedChapterIds,
   onToggleCompleteChapter,
   bookmarkedIds,
@@ -27,6 +29,7 @@ export default function SemesterHub({
   onOpenInterviewTopic,
   onToast,
 }) {
+  const [selectedBranchId, setSelectedBranchId] = useState(initialBranchId || 'CSE');
   const [selectedSemId, setSelectedSemId] = useState(initialSemId || 'sem-1');
   const [selectedSubjectId, setSelectedSubjectId] = useState(initialSubjectId || null);
   const [selectedChapterId, setSelectedChapterId] = useState(initialChapterId || null);
@@ -35,19 +38,35 @@ export default function SemesterHub({
   const [quizAnswers, setQuizAnswers] = useState({});
 
   useEffect(() => {
+    if (initialBranchId) setSelectedBranchId(initialBranchId);
     if (initialSemId) setSelectedSemId(initialSemId);
     if (initialSubjectId) setSelectedSubjectId(initialSubjectId);
     if (initialChapterId) setSelectedChapterId(initialChapterId);
-  }, [initialSemId, initialSubjectId, initialChapterId]);
+  }, [initialBranchId, initialSemId, initialSubjectId, initialChapterId]);
+
+  const branchSemesters = useMemo(
+    () => getSemestersForBranch(selectedBranchId),
+    [selectedBranchId]
+  );
 
   const activeSem =
-    SEMESTERS_DATA.find((s) => s.id === selectedSemId) || SEMESTERS_DATA[0];
+    branchSemesters.find((s) => s.id === selectedSemId) || branchSemesters[0];
   const activeSubject =
     activeSem.subjects.find((sub) => sub.id === selectedSubjectId) ||
     activeSem.subjects[0];
   const activeChapter =
     activeSubject.chapters.find((ch) => ch.id === selectedChapterId) ||
     activeSubject.chapters[0];
+
+  const handleSelectBranch = (bId) => {
+    setSelectedBranchId(bId);
+    const nextSems = getSemestersForBranch(bId);
+    const nextSem = nextSems.find((s) => s.id === selectedSemId) || nextSems[0];
+    setSelectedSubjectId(nextSem.subjects[0]?.id || null);
+    setSelectedChapterId(nextSem.subjects[0]?.chapters[0]?.id || null);
+    setQuizAnswers({});
+    if (onBranchChange) onBranchChange(bId, nextSem.id);
+  };
 
   const handleSelectSem = (sem) => {
     setSelectedSemId(sem.id);
@@ -73,12 +92,41 @@ export default function SemesterHub({
 
   return (
     <div>
-      {/* Top Open-Access Semester 1-8 Selector Bar */}
+      {/* B.Tech 2026 Branch Selector Bar (11 Official Branches) */}
+      <div className="border-b border-[var(--ed-border)] bg-[var(--ed-bg)]">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-2 px-4 py-2.5 sm:px-6">
+          <span className="font-mono text-[11px] font-bold uppercase text-[var(--ed-text-muted)]">
+            B.TECH BRANCH:
+          </span>
+          <div className="flex flex-1 items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+            {SOA_BRANCHES.map((b) => {
+              const isSelected = b.id === selectedBranchId;
+              return (
+                <button
+                  key={b.id}
+                  type="button"
+                  onClick={() => handleSelectBranch(b.id)}
+                  title={b.name}
+                  className={`cursor-pointer rounded-[5px] px-2.5 py-1 font-mono text-[11.5px] font-bold whitespace-nowrap transition-colors ${
+                    isSelected
+                      ? 'bg-[var(--ed-text)] text-[var(--ed-surface)]'
+                      : 'border border-[var(--ed-border)] bg-[var(--ed-surface)] text-[var(--ed-text-secondary)] hover:border-[var(--ed-green)] hover:text-[var(--ed-text)]'
+                  }`}
+                >
+                  {b.code}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Top Semester 1-8 Selector Bar */}
       <div className="border-b border-[var(--ed-border)] bg-[var(--ed-surface)]">
         <div className="mx-auto max-w-[1440px] px-4 py-3 sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
-              {SEMESTERS_DATA.map((sem) => {
+              {branchSemesters.map((sem) => {
                 const active = sem.id === activeSem.id;
                 return (
                   <button

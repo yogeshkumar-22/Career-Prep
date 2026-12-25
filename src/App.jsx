@@ -43,6 +43,7 @@ export default function App() {
   const [activePortal, setActivePortal] = useState(initialRoute.portal);
 
   const [semState, setSemState] = useState({
+    branchId: initialRoute.branchId || 'CSE',
     semId: initialRoute.semId || 'sem-1',
     subjectId: initialRoute.subjectId || null,
     chapterId: initialRoute.chapterId || null,
@@ -121,9 +122,10 @@ export default function App() {
     const onPopState = () => {
       const r = readRouteFromUrl();
       setActivePortal(r.portal);
-      if (r.semId) {
+      if (r.semId || r.branchId) {
         setSemState({
-          semId: r.semId,
+          branchId: r.branchId || 'CSE',
+          semId: r.semId || 'sem-1',
           subjectId: r.subjectId || null,
           chapterId: r.chapterId || null,
         });
@@ -218,6 +220,7 @@ export default function App() {
     const portal = target.portal || 'home';
     if (portal === 'semesters') {
       const nextSem = {
+        branchId: target.branchId || semState.branchId || 'CSE',
         semId: target.semId || 'sem-1',
         subjectId: target.subjectId || null,
         chapterId: target.chapterId || null,
@@ -300,9 +303,14 @@ export default function App() {
         <Suspense fallback={<PortalFallback />}>
           {activePortal === 'semesters' && (
             <SemesterHub
+              initialBranchId={semState.branchId}
               initialSemId={semState.semId}
               initialSubjectId={semState.subjectId}
               initialChapterId={semState.chapterId}
+              onBranchChange={(bId, sId) => {
+                setSemState((prev) => ({ ...prev, branchId: bId, semId: sId }));
+                writeRouteToUrl({ portal: 'semesters', branchId: bId, semId: sId });
+              }}
               completedChapterIds={completedChapterIds}
               onToggleCompleteChapter={handleToggleCompleteChapter}
               bookmarkedIds={bookmarks.map((b) => b.id)}
