@@ -31,26 +31,26 @@ export default function EdTechNavbar({
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-[var(--ed-border)] bg-[var(--ed-surface)]/95 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6">
+    <header className="pointer-events-none sticky top-0 z-40 w-full px-3 pt-2.5 pb-1 sm:px-6">
+      <div className="pointer-events-auto mx-auto flex h-13 max-w-[1400px] items-center justify-between gap-3 rounded-full border border-[var(--ed-border)] bg-[var(--ed-surface)]/80 px-3.5 shadow-[0_10px_30px_rgba(15,23,42,0.10)] backdrop-blur-xl transition-all sm:px-4">
         {/* Left: Brand Wordmark */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => onSelectPortal('home')}
-            className="flex cursor-pointer items-center gap-2.5 text-[16px] font-bold tracking-tight text-[var(--ed-text)]"
+            className="flex cursor-pointer items-center gap-2.5 text-[15.5px] font-bold tracking-tight text-[var(--ed-text)]"
           >
-            <span className="flex h-7 w-7 items-center justify-center rounded-[6px] bg-[var(--ed-green)] font-mono text-[13px] font-bold text-white">
+            <span className="flex h-7 items-center justify-center rounded-full bg-[var(--ed-green)] px-2.5 font-mono text-[12px] font-bold text-white shadow-xs">
               &lt;/&gt;
             </span>
             <span>CampusStack</span>
           </button>
         </div>
 
-        {/* Center: Primary 5-Portal Nav */}
+        {/* Center: Floating Pill Capsule Nav */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden items-center gap-1 lg:flex"
+          className="hidden items-center gap-1 rounded-full border border-[var(--ed-border)]/70 bg-[var(--ed-bg)]/80 p-1 lg:flex"
         >
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -60,10 +60,10 @@ export default function EdTechNavbar({
                 key={item.id}
                 type="button"
                 onClick={() => onSelectPortal(item.id)}
-                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[6px] px-3 py-1.5 text-[13.5px] font-medium transition-colors ${
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] transition-all ${
                   active
-                    ? 'bg-[var(--ed-green-soft)] font-semibold text-[var(--ed-green)]'
-                    : 'text-[var(--ed-text-secondary)] hover:bg-[var(--ed-hover)] hover:text-[var(--ed-text)]'
+                    ? 'bg-[var(--ed-green)] font-semibold text-white shadow-[0_4px_12px_rgba(22,163,74,0.35)]'
+                    : 'font-medium text-[var(--ed-text-secondary)] hover:bg-[var(--ed-surface)] hover:text-[var(--ed-text)]'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -74,15 +74,15 @@ export default function EdTechNavbar({
         </nav>
 
         {/* Right: Global Search + Bookmarks + Theme Toggle */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={onOpenSearch}
-            className="inline-flex h-8 cursor-pointer items-center gap-2 rounded-[6px] border border-[var(--ed-border)] bg-[var(--ed-bg)] px-2.5 text-[12.5px] text-[var(--ed-text-muted)] transition-colors hover:border-[var(--ed-green)] hover:text-[var(--ed-text)]"
+            className="inline-flex h-8 cursor-pointer items-center gap-2 rounded-full border border-[var(--ed-border)] bg-[var(--ed-bg)]/90 px-3 text-[12.5px] text-[var(--ed-text-muted)] transition-colors hover:border-[var(--ed-green)] hover:text-[var(--ed-text)]"
           >
             <Search className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Search subjects, C++, OS...</span>
-            <kbd className="hidden rounded border border-[var(--ed-border)] bg-[var(--ed-surface)] px-1.5 py-0.5 font-mono text-[10px] md:inline-block">
+            <kbd className="hidden rounded-full border border-[var(--ed-border)] bg-[var(--ed-surface)] px-2 py-0.5 font-mono text-[10px] md:inline-block">
               Ctrl K
             </kbd>
           </button>
@@ -91,7 +91,7 @@ export default function EdTechNavbar({
             type="button"
             onClick={onOpenBookmarks}
             title="Saved Revision Bookmarks"
-            className="relative flex h-8 cursor-pointer items-center gap-1.5 rounded-[6px] border border-[var(--ed-border)] bg-[var(--ed-bg)] px-2.5 text-[12px] font-medium text-[var(--ed-text-secondary)] transition-colors hover:border-[var(--ed-green)] hover:text-[var(--ed-text)]"
+            className="relative flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--ed-border)] bg-[var(--ed-bg)]/90 px-3 text-[12px] font-medium text-[var(--ed-text-secondary)] transition-colors hover:border-[var(--ed-green)] hover:text-[var(--ed-text)]"
           >
             <Bookmark className="h-3.5 w-3.5 text-[var(--ed-green)]" />
             <span className="hidden md:inline font-mono text-[11px] tabular-nums">
@@ -103,7 +103,7 @@ export default function EdTechNavbar({
             type="button"
             onClick={onToggleTheme}
             aria-label="Toggle Light/Dark theme"
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-[6px] border border-[var(--ed-border)] bg-[var(--ed-bg)] text-[var(--ed-text-secondary)] transition-colors hover:border-[var(--ed-green)] hover:text-[var(--ed-text)]"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[var(--ed-border)] bg-[var(--ed-bg)]/90 text-[var(--ed-text-secondary)] transition-colors hover:border-[var(--ed-green)] hover:text-[var(--ed-text)]"
           >
             {theme === 'dark' ? (
               <Sun className="h-4 w-4 text-amber-400" />
@@ -116,16 +116,16 @@ export default function EdTechNavbar({
             type="button"
             onClick={() => setMobileOpen((p) => !p)}
             aria-label="Toggle navigation menu"
-            className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-[var(--ed-border)] bg-[var(--ed-bg)] text-[var(--ed-text)] lg:hidden"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[var(--ed-border)] bg-[var(--ed-bg)]/90 text-[var(--ed-text)] lg:hidden"
           >
             {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Floating Glass Drawer */}
       {mobileOpen && (
-        <div className="border-t border-[var(--ed-border)] bg-[var(--ed-surface)] px-4 py-3 lg:hidden">
+        <div className="pointer-events-auto mx-auto mt-2 max-w-[1400px] rounded-2xl border border-[var(--ed-border)] bg-[var(--ed-surface)]/95 p-3 shadow-lg backdrop-blur-xl lg:hidden">
           <nav className="flex flex-col gap-1">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
@@ -138,10 +138,10 @@ export default function EdTechNavbar({
                     onSelectPortal(item.id);
                     setMobileOpen(false);
                   }}
-                  className={`flex items-center gap-2.5 rounded-[6px] px-3 py-2 text-left text-[13.5px] font-medium ${
+                  className={`flex items-center gap-2.5 rounded-full px-3.5 py-2 text-left text-[13.5px] font-medium ${
                     active
-                      ? 'bg-[var(--ed-green-soft)] font-semibold text-[var(--ed-green)]'
-                      : 'text-[var(--ed-text-secondary)]'
+                      ? 'bg-[var(--ed-green)] font-semibold text-white'
+                      : 'text-[var(--ed-text-secondary)] hover:bg-[var(--ed-hover)]'
                   }`}
                 >
                   <Icon className="h-4 w-4" />
