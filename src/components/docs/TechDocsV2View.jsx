@@ -11,19 +11,51 @@ import {
 } from 'lucide-react';
 import { apiFetch } from '../../api/client';
 import { TECH_DOCS_DATA } from '../../data/docsAndInterviewData';
+import { PYTHON_TUTORIAL_SECTIONS } from '../../data/pythonTutorialData';
 import CodeBlock from '../common/CodeBlock';
+
+const PYTHON_CHAPTERS = PYTHON_TUTORIAL_SECTIONS.flatMap((sec) =>
+  sec.chapters.map((ch) => ({ ...ch, sectionTitle: sec.title }))
+);
 
 function buildLocalCategories() {
   return TECH_DOCS_DATA.map((d) => ({
     slug: d.id,
     category: d.name,
-    topic_count: 3,
+    topic_count: d.id === 'lang-python' ? PYTHON_CHAPTERS.length : 3,
     completedCount: 0,
   }));
 }
 
 function buildLocalTechTree(slug) {
   const doc = TECH_DOCS_DATA.find((d) => d.id === slug) || TECH_DOCS_DATA[0];
+  if (doc.id === 'lang-python') {
+    return {
+      technology: { id: doc.id, name: doc.name, badge: 'COMPLETE 7-SECTION TUTORIAL' },
+      totalTopics: PYTHON_CHAPTERS.length,
+      learningPaths: [
+        {
+          id: 'lang-python-path',
+          title: 'Python Tutorial (Section by Section)',
+          modules: [
+            {
+              id: 'lang-python-mod',
+              chapters: PYTHON_TUTORIAL_SECTIONS.map((sec) => ({
+                id: sec.id,
+                title: sec.title,
+                topics: sec.chapters.map((ch) => ({
+                  id: ch.slug,
+                  slug: ch.slug,
+                  title: ch.title,
+                  isCompleted: false,
+                })),
+              })),
+            },
+          ],
+        },
+      ],
+    };
+  }
   const levels = ['Beginner', 'Intermediate', 'Expert'];
   return {
     technology: { id: doc.id, name: doc.name, badge: doc.badge },
@@ -55,6 +87,30 @@ function buildLocalTechTree(slug) {
 }
 
 function buildLocalTopicData(topicSlug) {
+  const pyChapter = PYTHON_CHAPTERS.find((c) => c.slug === topicSlug);
+  if (pyChapter) {
+    return {
+      topic: {
+        id: pyChapter.slug,
+        slug: pyChapter.slug,
+        technologySlug: 'lang-python',
+        technologyName: 'Python',
+        pathTitle: 'Python Tutorial',
+        chapterTitle: pyChapter.sectionTitle,
+        title: pyChapter.title,
+        level: pyChapter.level,
+        explanationMd: pyChapter.explanationMd,
+        subtopics: pyChapter.subtopics || [],
+        syntaxBlock: pyChapter.syntaxBlock,
+        codeExample: pyChapter.codeExample,
+        expectedOutput: pyChapter.expectedOutput,
+        codeLanguage: 'python',
+        stepByStep: pyChapter.stepByStep || [],
+        practicalExample: pyChapter.practicalExample,
+        isCompleted: false,
+      },
+    };
+  }
   const [docId, lvl = 'Beginner'] = String(topicSlug || '').split('--');
   const doc = TECH_DOCS_DATA.find((d) => d.id === docId) || TECH_DOCS_DATA[0];
   const content = doc.levels[lvl] || doc.levels.Beginner;
