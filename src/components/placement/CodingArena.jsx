@@ -353,6 +353,23 @@ export default function CodingArena({
             PROBLEMS ({filteredProblems.length})
           </div>
           <div className="max-h-[680px] divide-y divide-[var(--ed-border)] overflow-y-auto">
+            {filteredProblems.length === 0 && (
+              <div className="p-6 text-center">
+                <p className="text-[13px] font-medium text-[var(--ed-text-secondary)]">
+                  No problems match the current filters.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCompanyFilter('all');
+                    setDifficultyFilter('All');
+                  }}
+                  className="mt-3 cursor-pointer rounded-[8px] border border-[var(--ed-border)] bg-[var(--ed-bg)] px-3 py-1.5 font-mono text-[11px] font-semibold text-[var(--ed-green)] hover:border-[var(--ed-green)]"
+                >
+                  Reset Filters
+                </button>
+              </div>
+            )}
             {filteredProblems.map((prob) => {
               const isSelected = prob.id === activeProblem.id;
               const isSolved = solvedProblemIds.includes(prob.id);

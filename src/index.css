@@ -17,64 +17,59 @@
   font-display: swap;
 }
 
-@font-face {
-  font-family: "OpenMono";
-  src: url("/fonts/openmono-italic-latin.woff2") format("woff2");
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-}
-
 @theme {
-  --font-mono: "OpenMono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --font-mono: "JetBrains Mono", "OpenMono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 @layer base {
-  /* GeeksforGeeks-Inspired Professional EdTech Light Theme (Default) */
+  /* Minimalist Developer-First Light Mode (Vercel / Linear inspired) */
   :root {
-    --ed-bg: #F6F8FA;
+    --ed-bg: #F9FAFB;
     --ed-surface: #FFFFFF;
-    --ed-subtle: #F0F3F6;
-    --ed-hover: #EBF0F4;
-    --ed-border: #E1E4E8;
-    --ed-border-strong: #CBD5E1;
+    --ed-subtle: #F3F4F6;
+    --ed-hover: #F3F4F6;
+    --ed-border: #E5E7EB;
+    --ed-border-strong: #D1D5DB;
 
-    --ed-text: #1A1D21;
-    --ed-text-secondary: #4A5568;
-    --ed-text-muted: #718096;
+    --ed-text: #111827;
+    --ed-text-secondary: #4B5563;
+    --ed-text-muted: #6B7280;
 
-    --ed-green: #2F8D46;
-    --ed-green-hover: #257338;
-    --ed-green-soft: rgba(47, 141, 70, 0.1);
-    --ed-green-border: rgba(47, 141, 70, 0.28);
+    --ed-green: #16A34A;
+    --ed-green-hover: #15803D;
+    --ed-green-soft: rgba(22, 163, 74, 0.08);
+    --ed-green-border: rgba(22, 163, 74, 0.28);
 
-    --ed-code-bg: #0F1419;
-    --ed-code-header: #171D24;
-    --ed-code-text: #E6EDF3;
+    --ed-code-bg: #0A0A0A;
+    --ed-code-header: #141414;
+    --ed-code-text: #F3F4F6;
+
+    --ed-radius-control: 8px;
+    --ed-radius-card: 12px;
   }
 
-  /* Crisp Developer Dark Mode */
+  /* Crisp Obsidian Dark Mode */
   html.dark {
-    --ed-bg: #0D1117;
-    --ed-surface: #161B22;
-    --ed-subtle: #1C2128;
-    --ed-hover: #21262D;
-    --ed-border: #2D333B;
-    --ed-border-strong: #444C56;
+    --ed-bg: #0A0A0A;
+    --ed-surface: #111111;
+    --ed-subtle: #171717;
+    --ed-hover: #1A1A1A;
+    --ed-border: #262626;
+    --ed-border-strong: #3F3F46;
 
-    --ed-text: #F0F6FC;
-    --ed-text-secondary: #ADB5BD;
-    --ed-text-muted: #768390;
+    --ed-text: #F3F4F6;
+    --ed-text-secondary: #A1A1AA;
+    --ed-text-muted: #71717A;
 
-    --ed-green: #3FB950;
-    --ed-green-hover: #2EA043;
-    --ed-green-soft: rgba(63, 185, 80, 0.14);
-    --ed-green-border: rgba(63, 185, 80, 0.35);
+    --ed-green: #22C55E;
+    --ed-green-hover: #16A34A;
+    --ed-green-soft: rgba(34, 197, 94, 0.12);
+    --ed-green-border: rgba(34, 197, 94, 0.32);
 
-    --ed-code-bg: #090C10;
-    --ed-code-header: #12171E;
-    --ed-code-text: #E6EDF3;
+    --ed-code-bg: #050505;
+    --ed-code-header: #111111;
+    --ed-code-text: #F3F4F6;
   }
 
   html {
@@ -83,6 +78,7 @@
     background-color: var(--ed-bg);
     color: var(--ed-text);
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
   }
 
@@ -91,45 +87,60 @@
     color: var(--ed-text);
     font-family: var(--font-sans);
     font-size: 15px;
-    line-height: 1.65;
+    line-height: 1.6;
     overflow-x: hidden;
   }
 
   h1, h2, h3, h4 {
     font-family: var(--font-sans);
     font-weight: 700;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
     text-wrap: balance;
   }
 
   code, pre, .font-mono {
     font-family: var(--font-mono);
   }
+
+  /* Accessible WCAG AA keyboard focus ring across all interactive elements */
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--ed-green);
+    outline-offset: 2px;
+  }
 }
 
-/* Clean EdTech Card & Elevation Helpers */
+/* Flat Minimalist Surface & Hairline System */
 .ed-card {
   background-color: var(--ed-surface);
   border: 1px solid var(--ed-border);
-  border-radius: 8px;
+  border-radius: var(--ed-radius-card);
 }
 
 .ed-card-hover {
   background-color: var(--ed-surface);
   border: 1px solid var(--ed-border);
-  border-radius: 8px;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  border-radius: var(--ed-radius-card);
+  transition: border-color 150ms ease-out, background-color 150ms ease-out;
 }
 
 .ed-card-hover:hover {
-  border-color: var(--ed-green);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+  border-color: var(--ed-border-strong);
+  background-color: var(--ed-surface);
+}
+
+.ed-prose {
+  max-width: 68ch;
+  line-height: 1.65;
 }
 
 .ed-eyebrow {
   font-family: var(--font-mono);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -138,20 +149,31 @@
   font-family: var(--font-mono);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
+}
+
+@keyframes ed-pulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 0.9; }
+}
+
+.ed-skeleton {
+  background-color: var(--ed-subtle);
+  border-radius: var(--ed-radius-control);
+  animation: ed-pulse 1.4s ease-in-out infinite;
 }
 
 /* Scrollbar */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: var(--ed-bg);
 }
 ::-webkit-scrollbar-thumb {
   background: var(--ed-border-strong);
-  border-radius: 4px;
+  border-radius: 999px;
 }
 
 /* Print-Ready Single-Column ATS Resume Export */
@@ -160,24 +182,14 @@
 }
 
 @media print {
-  body * {
-    visibility: hidden !important;
-  }
-  .ats-print-sheet,
-  .ats-print-sheet * {
-    visibility: visible !important;
+  header, footer, nav, .no-print {
+    display: none !important;
   }
   .ats-print-sheet {
     display: block !important;
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    padding: 24px 32px;
-    background: #ffffff !important;
-    color: #111111 !important;
-    font-family: 'Inter', Arial, sans-serif;
-    font-size: 11pt;
-    line-height: 1.45;
+    padding: 0;
+    margin: 0;
+    color: #000;
+    background: #fff;
   }
 }

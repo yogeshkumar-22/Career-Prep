@@ -10,6 +10,7 @@ import {
   X,
   FileText,
   ExternalLink,
+  ChevronRight,
 } from 'lucide-react';
 import { TECH_DOCS_DATA } from '../../data/docsAndInterviewData';
 import { PLACEMENT_DRIVE_RESOURCES } from '../../data/driveResourcesData';
@@ -120,6 +121,13 @@ export default function TechDocsHub({
 
         {/* CENTER COLUMN: Beginner -> Intermediate -> Expert Tutorial & Code */}
         <article className="bg-[var(--ed-surface)] p-6 sm:p-8 lg:col-span-6 lg:border-r lg:border-[var(--ed-border)]">
+          <div className="mb-3 flex flex-wrap items-center gap-1.5 font-mono text-[11.5px] text-[var(--ed-text-muted)]">
+            <span>Tech Docs</span>
+            <ChevronRight className="h-3.5 w-3.5" />
+            <span>{activeDoc.category}</span>
+            <ChevronRight className="h-3.5 w-3.5" />
+            <span className="text-[var(--ed-green)]">{activeDoc.name}</span>
+          </div>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <span className="rounded bg-[var(--ed-green-soft)] px-2 py-0.5 font-mono text-[10.5px] font-bold text-[var(--ed-green)]">
@@ -187,7 +195,7 @@ export default function TechDocsHub({
             <h2 className="text-xl font-bold text-[var(--ed-text)]">
               {levelContent.title}
             </h2>
-            <p className="mt-2.5 text-[15.5px] leading-relaxed text-[var(--ed-text-secondary)]">
+            <p className="ed-prose mt-2.5 text-[15px] text-[var(--ed-text-secondary)]">
               {levelContent.overview}
             </p>
 

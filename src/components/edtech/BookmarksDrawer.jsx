@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { X, Bookmark, ArrowRight, Trash2 } from 'lucide-react';
 
 export default function BookmarksDrawer({
@@ -8,6 +8,15 @@ export default function BookmarksDrawer({
   onRemoveBookmark,
   onNavigateBookmark,
 }) {
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   return (
@@ -29,7 +38,8 @@ export default function BookmarksDrawer({
           <button
             type="button"
             onClick={onClose}
-            className="rounded p-1 text-[var(--ed-text-muted)] hover:bg-[var(--ed-hover)]"
+            aria-label="Close bookmarks drawer"
+            className="cursor-pointer rounded-[8px] p-1.5 text-[var(--ed-text-muted)] transition-colors duration-150 ease-out hover:bg-[var(--ed-hover)]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -70,15 +80,17 @@ export default function BookmarksDrawer({
                       onNavigateBookmark(bm);
                       onClose();
                     }}
-                    className="rounded p-1.5 text-[var(--ed-text-muted)] hover:text-[var(--ed-green)]"
+                    aria-label={`Open ${bm.title}`}
+                    className="cursor-pointer rounded-[6px] p-1.5 text-[var(--ed-text-muted)] transition-colors duration-150 ease-out hover:text-[var(--ed-green)]"
                   >
                     <ArrowRight className="h-3.5 w-3.5" />
                   </button>
                   <button
                     type="button"
                     onClick={() => onRemoveBookmark(bm.id)}
+                    aria-label={`Remove ${bm.title} bookmark`}
                     title="Remove bookmark"
-                    className="rounded p-1.5 text-[var(--ed-text-muted)] hover:text-rose-500"
+                    className="cursor-pointer rounded-[6px] p-1.5 text-[var(--ed-text-muted)] transition-colors duration-150 ease-out hover:text-rose-500"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
