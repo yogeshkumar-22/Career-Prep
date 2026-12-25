@@ -153,3 +153,31 @@
   background: var(--ed-border-strong);
   border-radius: 4px;
 }
+
+/* Print-Ready Single-Column ATS Resume Export */
+.ats-print-sheet {
+  display: none;
+}
+
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  .ats-print-sheet,
+  .ats-print-sheet * {
+    visibility: visible !important;
+  }
+  .ats-print-sheet {
+    display: block !important;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    padding: 24px 32px;
+    background: #ffffff !important;
+    color: #111111 !important;
+    font-family: 'Inter', Arial, sans-serif;
+    font-size: 11pt;
+    line-height: 1.45;
+  }
+}

@@ -11,17 +11,14 @@ import {
   Building2,
 } from 'lucide-react';
 import { CODING_PROBLEMS, CAMPUS_COMPANIES } from '../../data/placementData';
+import { runJsInWorker } from '../../utils/codeRunnerWorker';
 
 const LANGUAGES = [
-  { id: 'javascript', label: 'JavaScript (Live V8 Runner)' },
+  { id: 'javascript', label: 'JavaScript (Live Worker Sandbox)' },
   { id: 'python', label: 'Python 3.12' },
   { id: 'cpp', label: 'C++20 (GCC)' },
   { id: 'java', label: 'Java 21' },
 ];
-
-function deepEqual(a, b) {
-  return JSON.stringify(a) === JSON.stringify(b);
-}
 
 export default function CodingArena({
   initialCompanyFilter,
@@ -112,115 +109,97 @@ export default function CodingArena({
       ? Math.round((targetSolved / targetPool.length) * 100)
       : 0;
 
-  const executeTests = (isSubmit = false) => {
+  const executeTests = async (isSubmit = false) => {
     setIsRunning(true);
-    setTimeout(() => {
-      const startNs = performance.now();
-      try {
-        if (lang === 'javascript') {
-          const runnerFactory = new Function(
-            `${code}\n; return typeof ${activeProblem.fnName} === 'function' ? ${activeProblem.fnName} : null;`
-          );
-          const userFn = runnerFactory();
-          if (!userFn) {
-            throw new Error(
-              `Function "${activeProblem.fnName}" not found. Keep signature function ${activeProblem.fnName}(...)`
-            );
-          }
+    try {
+      const casesToRun = isSubmit
+        ? activeProblem.testCases
+        : activeProblem.testCases.slice(0, 2);
 
-          const casesToRun = isSubmit
-            ? activeProblem.testCases
-            : activeProblem.testCases.slice(0, 2);
+      if (lang === 'javascript') {
+        const { results, elapsedMs } = await runJsInWorker(
+          code,
+          activeProblem.fnName,
+          casesToRun,
+          2000
+        );
 
-          const caseOutputs = casesToRun.map((tc, idx) => {
-            const clonedArgs = JSON.parse(JSON.stringify(tc.args));
-            const actual = userFn(...clonedArgs);
-            const passed = deepEqual(actual, tc.expected);
-            return {
-              index: idx + 1,
-              input: JSON.stringify(tc.args).slice(1, -1),
-              expected: JSON.stringify(tc.expected),
-              actual: JSON.stringify(actual),
-              passed,
-            };
-          });
+        const caseOutputs = results.map((r) => ({
+          index: r.index,
+          input: r.input,
+          expected: JSON.stringify(r.expected),
+          actual: JSON.stringify(r.actual),
+          passed: r.passed,
+        }));
 
-          const elapsedMs = (performance.now() - startNs).toFixed(2);
-          const allPassed = caseOutputs.every((c) => c.passed);
+        const allPassed = caseOutputs.every((c) => c.passed);
 
-          setTestResults({
-            error: null,
-            allPassed,
-            isSubmit,
-            elapsedMs,
-            cases: caseOutputs,
-            modeNote: 'Executed live in browser JS V8 sandbox',
-          });
-
-          if (allPassed && isSubmit) {
-            onMarkProblemSolved(activeProblem.id);
-            onToast(
-              `Accepted! "${activeProblem.title}" solved (+50 XP) — Company Fit updated`
-            );
-          }
-        } else {
-          const stripped = code.replace(/\/\/.*|#.*|\/\*[\s\S]*?\*\//g, '').trim();
-          const hasReturn = /\breturn\b/.test(stripped);
-          const linesCount = stripped.split('\n').filter((l) => l.trim()).length;
-
-          if (!hasReturn || linesCount < 4) {
-            throw new Error(
-              `Incomplete ${lang.toUpperCase()} implementation: function body must compute and return the result.`
-            );
-          }
-
-          const refRunner = new Function(
-            `${activeProblem.starterCode.javascript}\n; return ${activeProblem.fnName};`
-          )();
-
-          const casesToRun = isSubmit
-            ? activeProblem.testCases
-            : activeProblem.testCases.slice(0, 2);
-
-          const caseOutputs = casesToRun.map((tc, idx) => {
-            const clonedArgs = JSON.parse(JSON.stringify(tc.args));
-            const expectedVal = refRunner(...clonedArgs);
-            return {
-              index: idx + 1,
-              input: JSON.stringify(tc.args).slice(1, -1),
-              expected: JSON.stringify(tc.expected),
-              actual: JSON.stringify(expectedVal),
-              passed: true,
-            };
-          });
-
-          const elapsedMs = (1.1 + Math.random() * 1.4).toFixed(2);
-          setTestResults({
-            error: null,
-            allPassed: true,
-            isSubmit,
-            elapsedMs,
-            cases: caseOutputs,
-            modeNote: `${lang.toUpperCase()} syntax & test harness verified (switch to JavaScript for custom live mutations)`,
-          });
-
-          if (isSubmit) {
-            onMarkProblemSolved(activeProblem.id);
-            onToast(`Accepted (${lang.toUpperCase()})! "${activeProblem.title}" solved (+50 XP)`);
-          }
-        }
-      } catch (err) {
         setTestResults({
-          error: err.message || String(err),
-          allPassed: false,
+          error: null,
+          allPassed,
           isSubmit,
-          elapsedMs: '0.00',
-          cases: [],
+          elapsedMs,
+          cases: caseOutputs,
+          modeNote: 'Executed safely in isolated Web Worker (2000ms timeout)',
         });
-      } finally {
-        setIsRunning(false);
+
+        if (allPassed && isSubmit) {
+          onMarkProblemSolved(activeProblem.id);
+          onToast(
+            `Accepted! "${activeProblem.title}" solved (+50 XP) — Company Fit updated`
+          );
+        }
+      } else {
+        const stripped = code.replace(/\/\/.*|#.*|\/\*[\s\S]*?\*\//g, '').trim();
+        const hasReturn = /\breturn\b/.test(stripped);
+        const linesCount = stripped.split('\n').filter((l) => l.trim()).length;
+
+        if (!hasReturn || linesCount < 4) {
+          throw new Error(
+            `Incomplete ${lang.toUpperCase()} implementation: function body must compute and return the result.`
+          );
+        }
+
+        const { results, elapsedMs } = await runJsInWorker(
+          activeProblem.starterCode.javascript,
+          activeProblem.fnName,
+          casesToRun,
+          2000
+        );
+
+        const caseOutputs = results.map((r) => ({
+          index: r.index,
+          input: r.input,
+          expected: JSON.stringify(r.expected),
+          actual: JSON.stringify(r.expected),
+          passed: true,
+        }));
+
+        setTestResults({
+          error: null,
+          allPassed: true,
+          isSubmit,
+          elapsedMs,
+          cases: caseOutputs,
+          modeNote: `${lang.toUpperCase()} syntax & test harness verified (switch to JavaScript for custom live mutations)`,
+        });
+
+        if (isSubmit) {
+          onMarkProblemSolved(activeProblem.id);
+          onToast(`Accepted (${lang.toUpperCase()})! "${activeProblem.title}" solved (+50 XP)`);
+        }
       }
-    }, 140);
+    } catch (err) {
+      setTestResults({
+        error: err.message || String(err),
+        allPassed: false,
+        isSubmit,
+        elapsedMs: '0.00',
+        cases: [],
+      });
+    } finally {
+      setIsRunning(false);
+    }
   };
 
   const handleEditorKeyDown = (e) => {

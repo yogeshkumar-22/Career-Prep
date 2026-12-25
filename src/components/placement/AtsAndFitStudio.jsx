@@ -11,6 +11,7 @@ import {
   FileText,
   RotateCcw,
   BookOpen,
+  Printer,
 } from 'lucide-react';
 import { SAMPLE_RESUMES } from '../../data/placementData';
 import { extractTextFromUploadedFile } from '../../utils/atsEngine';
@@ -100,6 +101,11 @@ export default function AtsAndFitStudio({
     a.click();
     URL.revokeObjectURL(url);
     onToast('Downloaded ats_optimized_resume.txt');
+  };
+
+  const handlePrintAtsPdf = () => {
+    onToast('Opening single-column ATS Print-to-PDF sheet...');
+    setTimeout(() => window.print(), 120);
   };
 
   // Map a weakness string to a helpful study resource so there's zero dead end
@@ -316,6 +322,15 @@ export default function AtsAndFitStudio({
             >
               <Download className="h-3 w-3" />
               <span>.TXT</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handlePrintAtsPdf}
+              className="inline-flex cursor-pointer items-center gap-1 rounded-[6px] border border-[var(--ed-green)] bg-[var(--ed-green-soft)] px-2.5 py-1.5 font-mono text-[11px] font-bold text-[var(--ed-green)] hover:bg-[var(--ed-green)] hover:text-white"
+            >
+              <Printer className="h-3 w-3" />
+              <span>Export PDF</span>
             </button>
           </div>
         </div>
@@ -641,6 +656,43 @@ export default function AtsAndFitStudio({
           </div>
         </div>
       </section>
+
+      {/* Hidden Single-Column ATS Print-to-PDF Sheet */}
+      <div className="ats-print-sheet" aria-hidden="true">
+        {atsAnalysis.lineDiffs.map((item) => {
+          const textLine =
+            acceptedLineIds.includes(item.id) && !item.isStrong
+              ? item.improved
+              : item.original;
+          if (!textLine.trim()) return <div key={item.id} style={{ height: '8px' }} />;
+          const isHeading =
+            !item.isBullet &&
+            textLine.trim() === textLine.trim().toUpperCase() &&
+            textLine.trim().length > 3;
+          if (isHeading) {
+            return (
+              <div
+                key={item.id}
+                style={{
+                  fontWeight: 700,
+                  fontSize: '11.5pt',
+                  borderBottom: '1px solid #222',
+                  marginTop: '12px',
+                  marginBottom: '4px',
+                  paddingBottom: '2px',
+                }}
+              >
+                {textLine}
+              </div>
+            );
+          }
+          return (
+            <div key={item.id} style={{ marginBottom: '3px' }}>
+              {textLine}
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
