@@ -1,15 +1,12 @@
 import React from 'react';
-import { Sun, Moon } from 'lucide-react';
 
 export default function EdTechFooter({
-  theme,
-  onToggleTheme,
   onSelectPortal,
 }) {
   return (
     <footer className="border-t border-[var(--ed-border)] bg-[var(--ed-surface)]">
       <div className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6">
-        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
           <div>
             <div className="flex items-center gap-2 text-[16px] font-bold text-[var(--ed-text)]">
               <span className="flex h-6 w-6 items-center justify-center rounded-[5px] bg-[var(--ed-green)] font-mono text-[12px] text-white">
@@ -86,39 +83,6 @@ export default function EdTechFooter({
                 </button>
               </li>
             </ul>
-          </div>
-
-          <div>
-            <div className="ed-eyebrow text-[var(--ed-text-muted)]">ACCESS &amp; THEME</div>
-            <p className="mt-3 text-[13px] text-[var(--ed-text-secondary)]">
-              100% open access for all university students. Progress saved automatically.
-            </p>
-            <div className="mt-4 inline-flex rounded-[6px] border border-[var(--ed-border)] bg-[var(--ed-bg)] p-0.5 font-mono text-[11.5px] font-bold">
-              <button
-                type="button"
-                onClick={() => theme !== 'light' && onToggleTheme()}
-                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[5px] px-3 py-1 ${
-                  theme === 'light'
-                    ? 'bg-[var(--ed-green)] text-white'
-                    : 'text-[var(--ed-text-secondary)]'
-                }`}
-              >
-                <Sun className="h-3.5 w-3.5" />
-                <span>Light</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => theme !== 'dark' && onToggleTheme()}
-                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[5px] px-3 py-1 ${
-                  theme === 'dark'
-                    ? 'bg-[var(--ed-green)] text-white'
-                    : 'text-[var(--ed-text-secondary)]'
-                }`}
-              >
-                <Moon className="h-3.5 w-3.5" />
-                <span>Dark</span>
-              </button>
-            </div>
           </div>
         </div>
 
