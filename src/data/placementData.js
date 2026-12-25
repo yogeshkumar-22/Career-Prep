@@ -1,3 +1,5 @@
+import { SQL_CODING_PROBLEMS } from './sqlCodingProblems';
+
 export const PLATFORM_BRAND = 'thelabgen';
 
 export const SAMPLE_RESUMES = [
@@ -1222,4 +1224,5 @@ export const CODING_PROBLEMS = [
       { args: ['', 'abc'], expected: 3 },
     ],
   },
+  ...SQL_CODING_PROBLEMS,
 ];

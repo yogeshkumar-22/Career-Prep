@@ -1,3 +1,6 @@
+import { SQL_INTERVIEW_QUESTIONS } from './sqlInterviewData';
+import { DRIVE_INTERVIEW_QUESTIONS } from './driveResourcesData';
+
 export const TECH_DOCS_DATA = [
   {
     id: 'lang-c',
@@ -666,6 +669,110 @@ docker stats --no-stream`,
       },
     },
   },
+  {
+    id: 'tech-os-cn',
+    category: 'Core CS & Systems',
+    name: 'OS & Computer Networks',
+    badge: 'PLACEMENT CORE CS',
+    summary: 'Kernel internals, Paging, Deadlock, Semaphores, OSI 7 Layers, TCP/UDP, DNS & Routing.',
+    levels: {
+      Beginner: {
+        title: 'Processes, Threads, OSI 7 Layers & IP/MAC',
+        overview:
+          'Operating Systems manage CPU, memory, and I/O via the kernel (Monolithic vs Microkernel), while Computer Networks move data across 7 OSI layers from Physical bits to Application HTTP/DNS.',
+        points: [
+          'Threads share Code, Heap, and Global data within a process, while keeping private Stack, Registers, and PC.',
+          'MAC (48-bit physical) identifies hardware on a LAN; IP (IPv4/IPv6 logical) routes packets across networks.',
+        ],
+        code: `OSI 7 Layers: Physical (Bits) -> Data Link (Frames/MAC) -> Network (Packets/IP)
+  -> Transport (Segments/TCP-UDP) -> Session -> Presentation -> Application (HTTP/DNS)`,
+        output: 'End-to-end packet encapsulation from App to Wire',
+        pitfall: 'APIPA (169.254.x.x) means DHCP failed—a classic Networking interview troubleshooting check.',
+      },
+      Intermediate: {
+        title: 'Paging, Virtual Memory, TCP 3-Way Handshake & DNS',
+        overview:
+          'Paging eliminates external fragmentation using fixed-size frames, while TCP guarantees reliable ordered delivery via SYN -> SYN-ACK -> ACK.',
+        points: [
+          'Belady’s Anomaly: FIFO page replacement can produce MORE page faults when given more frames; LRU does not.',
+          'Hubs broadcast (L1), Bridges/Switches forward by MAC (L2), Routers route by IP (L3), Gateways translate protocols.',
+        ],
+        code: `Client --[SYN]--> Server --[SYN-ACK]--> Client --[ACK]--> Established
+// DNS Forwarder: Local DNS Cache -> Upstream Forwarder -> Root Hints`,
+        output: 'Reliable TCP session + hierarchical DNS resolution',
+        pitfall: 'Overcommitting RAM triggers Thrashing—the OS spends more time paging than executing instructions.',
+      },
+      Expert: {
+        title: 'Deadlock Avoidance, Semaphores, RAID & Network Topologies',
+        overview:
+          'Prevent/avoid deadlock by breaking one of the 4 Coffman conditions or running Banker’s Algorithm for safe-state verification.',
+        points: [
+          'Binary Semaphore (0/1) vs Counting Semaphore (N resources); Aging prevents Starvation.',
+          'RAID 0 (striping), RAID 1 (mirroring), RAID 5 (single parity), RAID 6 (dual P+Q parity).',
+        ],
+        code: `// 4 Coffman Deadlock Conditions (ALL 4 must hold):
+1. Mutual Exclusion  2. Hold & Wait  3. No Preemption  4. Circular Wait
+// Break Circular Wait: enforce a strict global lock acquisition order!`,
+        output: 'Deadlock-free concurrent resource allocation',
+        pitfall: 'Calling sleep() in Java/C holds locks, whereas wait() releases the monitor lock.',
+      },
+    },
+  },
+  {
+    id: 'tech-datascience',
+    category: 'Data & Analytics',
+    name: 'Data Science & Analytics',
+    badge: 'DATA ROLES PREP',
+    summary: 'Statistics, Selection Bias, ETL Pipelines, NoSQL vs RDBMS, Data Quality & BI Frameworks.',
+    levels: {
+      Beginner: {
+        title: 'Descriptive Statistics, Data Quality & SQL Analytics',
+        overview:
+          'Data Analysts and Scientists rely on SQL (80%+ of day-to-day extraction), descriptive stats (mean, median, variance, correlation), and clean dashboards.',
+        points: [
+          '6 Data Quality Dimensions: Completeness, Uniqueness, Timeliness, Validity, Accuracy, Consistency.',
+          'Always verify missing values, data types, and outlier patterns before modeling.',
+        ],
+        code: `SELECT cohort_date,
+       COUNT(DISTINCT user_id) AS active_users,
+       ROUND(1.0 * SUM(revenue) / NULLIF(COUNT(DISTINCT user_id), 0), 2) AS arpu
+FROM user_events
+GROUP BY cohort_date
+ORDER BY cohort_date;`,
+        output: 'Clean cohort ARPU table guarded against zero-division',
+        pitfall: 'Integer division in SQL (`5 / 2 = 2`) silently truncates—multiply by `1.0` first.',
+      },
+      Intermediate: {
+        title: 'Selection Bias, Hypothesis Testing & BI Frameworks',
+        overview:
+          'Flawed sampling invalidates even the best ML model. Watch for Sampling, Attrition (Survivorship), Exposure, and Observer bias.',
+        points: [
+          'Kano Model: Basic (expected), Performance (satisfiers), and Excitement (delighters) product attributes.',
+          'INVEST user stories + PEST macro analysis guide BI & product analytics prioritization.',
+        ],
+        code: `// Avoiding Selection Bias in A/B & Survey Sampling:
+1. Randomize assignment across all user segments (avoid Exposure bias)
+2. Include churned/inactive users (avoid Attrition/Survivorship bias)
+3. Pre-register hypotheses & sample size before running significance tests`,
+        output: 'Statistically valid, unbiased experiment conclusions',
+        pitfall: 'Correlation does not imply causation—always check for confounding variables and selection bias.',
+      },
+      Expert: {
+        title: 'ETL Pipelines, Batch vs Real-Time & NoSQL vs RDBMS',
+        overview:
+          'Data Engineers & Architects design resilient ingestion pipelines and choose storage engines based on scale and consistency.',
+        points: [
+          'RDBMS excels at ACID transactions, complex joins, and BI; NoSQL excels at horizontal scale-out and unstructured/high-write loads.',
+          'Batch processing handles billing/daily warehouses; Real-Time streaming handles POS/fraud alerts.',
+        ],
+        code: `// Resilient Data Pipeline Pattern:
+Source Systems -> Schema/Format Validator -> Staging (Idempotent) -> Warehouse (OLAP)
+                                         \\-> Dead-Letter Queue (Bad Records)`,
+        output: 'Zero silent data corruption across multi-source ingestion',
+        pitfall: 'Upstream schema changes break brittle ETL jobs—enforce schema contracts and automated data quality checks.',
+      },
+    },
+  },
 ];
 
 export const INTERVIEW_QUESTIONS_BANK = [
@@ -769,4 +876,6 @@ export const INTERVIEW_QUESTIONS_BANK = [
       'Pick a real bug (e.g., WebSocket duplicate room joins, JWT race condition, or N+1 SQL query). Explain: 1) How you observed the symptom, 2) How you isolated the root cause using logs/DevTools/EXPLAIN, 3) The exact fix you shipped, and 4) The measurable improvement after.',
     followUp: 'How did you add automated checks so it wouldn’t regress?',
   },
+  ...SQL_INTERVIEW_QUESTIONS,
+  ...DRIVE_INTERVIEW_QUESTIONS,
 ];

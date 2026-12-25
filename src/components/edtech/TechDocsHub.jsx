@@ -8,8 +8,11 @@ import {
   BookOpen,
   Menu,
   X,
+  FileText,
+  ExternalLink,
 } from 'lucide-react';
 import { TECH_DOCS_DATA } from '../../data/docsAndInterviewData';
+import { PLACEMENT_DRIVE_RESOURCES } from '../../data/driveResourcesData';
 
 const LEVELS = ['Beginner', 'Intermediate', 'Expert'];
 
@@ -285,6 +288,30 @@ export default function TechDocsHub({
               <Code2 className="h-4 w-4" />
               <span>Open Coding Arena</span>
             </button>
+          </div>
+
+          <div className="ed-card p-4">
+            <div className="flex items-center gap-2 font-mono text-[11.5px] font-bold text-[var(--ed-green)]">
+              <FileText className="h-4 w-4" />
+              <span>DRIVE PDF RESOURCES</span>
+            </div>
+            <div className="mt-3 space-y-2">
+              {(PLACEMENT_DRIVE_RESOURCES.filter((r) => r.linkedDocId === activeDoc.id).length > 0
+                ? PLACEMENT_DRIVE_RESOURCES.filter((r) => r.linkedDocId === activeDoc.id)
+                : PLACEMENT_DRIVE_RESOURCES.slice(0, 3)
+              ).map((res) => (
+                <a
+                  key={res.id}
+                  href={res.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between gap-2 rounded-[6px] border border-[var(--ed-border)] bg-[var(--ed-bg)] px-3 py-2 text-[12px] text-[var(--ed-text)] transition-colors hover:border-[var(--ed-green)]"
+                >
+                  <span className="truncate font-medium">{res.title}</span>
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[var(--ed-green)]" />
+                </a>
+              ))}
+            </div>
           </div>
         </aside>
       </div>

@@ -42,6 +42,162 @@ export const SEMESTERS_5_TO_8 = [
             linkedDocId: 'lang-sql',
             linkedInterviewTopic: 'DBMS',
           },
+          {
+            id: 'dbms-sql-ddl-dml-constraints',
+            number: '02',
+            title: 'SQL Statements (DDL, DML, DCL), Constraints & Keys',
+            readTime: '12 min',
+            keyTakeaways: [
+              'DDL (CREATE, ALTER, DROP, TRUNCATE) defines schema; DML (SELECT, INSERT, UPDATE, DELETE) manipulates rows; DCL (GRANT, REVOKE) manages privileges.',
+              '5 Core Constraints: NOT NULL, UNIQUE, PRIMARY KEY, FOREIGN KEY (referential integrity), and CHECK (domain integrity).',
+              'DELETE logs row-by-row and supports WHERE + rollback; TRUNCATE deallocates all pages instantly; DROP removes data and schema.',
+            ],
+            notes: [
+              'Primary Key allows 0 NULLs and max 1 per table (clustered index by default); Unique Key allows NULL and multiple per table.',
+              'Always use parameterized queries / prepared statements to prevent SQL Injection attacks.',
+            ],
+            codeTitle: 'Constraints, Composite Primary Key & Safe Table Design',
+            code: `CREATE TABLE Departments (
+  dept_id INT PRIMARY KEY,
+  dept_name VARCHAR(50) NOT NULL UNIQUE
+);
+
+CREATE TABLE Employees (
+  emp_id INT PRIMARY KEY,
+  email VARCHAR(100) UNIQUE,
+  salary NUMERIC(10, 2) CHECK (salary > 0),
+  dept_id INT REFERENCES Departments(dept_id) ON DELETE CASCADE
+);`,
+            output: 'Enforces entity, domain, and referential integrity at the DB layer',
+            vivaQuestions: [
+              'What is the difference between DROP, TRUNCATE, and DELETE?',
+              'How does a Composite Primary Key work in a Many-to-Many junction table?',
+            ],
+            quiz: [
+              {
+                q: 'Which constraint enforces domain integrity by limiting values allowed in a column?',
+                options: ['FOREIGN KEY', 'CHECK', 'UNIQUE', 'DEFAULT'],
+                answerIndex: 1,
+              },
+            ],
+            linkedDocId: 'lang-sql',
+            linkedInterviewTopic: 'SQL',
+          },
+          {
+            id: 'dbms-sql-joins-set-ops',
+            number: '03',
+            title: 'SQL Joins, Self Joins, UNION & The NOT IN NULL Trap',
+            readTime: '15 min',
+            keyTakeaways: [
+              'INNER JOIN returns matched rows; LEFT/RIGHT OUTER JOIN preserves unmatched rows from one side; FULL OUTER JOIN preserves both.',
+              'Self Join pairs a table with itself (e.g., Employee e JOIN Employee m ON e.mgr_id = m.emp_id) for hierarchies.',
+              'NOT IN returns an EMPTY set if the subquery contains any NULL value—use WHERE col IS NOT NULL or NOT EXISTS instead.',
+            ],
+            notes: [
+              'UNION deduplicates combined result sets (extra sort/hash cost); UNION ALL keeps all rows and is faster.',
+              'INTERSECT returns rows common to both SELECT queries; MINUS / EXCEPT returns rows in the first not in the second.',
+            ],
+            codeTitle: 'Self Join + Safe NOT EXISTS vs NOT IN NULL Trap',
+            code: `-- Employees earning more than their manager (Self Join)
+SELECT e.name AS employee, m.name AS manager
+FROM Employee e
+INNER JOIN Employee m ON e.manager_id = m.id
+WHERE e.salary > m.salary;
+
+-- Safe exclusion when subquery column may contain NULLs
+SELECT * FROM runners r
+WHERE NOT EXISTS (
+  SELECT 1 FROM races rc WHERE rc.winner_id = r.id
+);`,
+            output: 'Avoids empty-set bug caused by NULLs in NOT IN',
+            vivaQuestions: [
+              'Why does `id NOT IN (2, 3, NULL)` always return 0 rows in SQL?',
+              'When should you use UNION ALL instead of UNION?',
+            ],
+            quiz: [
+              {
+                q: 'What does `SELECT * FROM runners WHERE id NOT IN (SELECT winner_id FROM races)` return if `winner_id` has a NULL?',
+                options: ['All runners', 'Only runners with NULL id', 'An empty set (0 rows)', 'A syntax error'],
+                answerIndex: 2,
+              },
+            ],
+            linkedDocId: 'lang-sql',
+            linkedInterviewTopic: 'SQL',
+          },
+          {
+            id: 'dbms-sql-window-analytics',
+            number: '04',
+            title: 'Aggregations, CTEs, Window Functions & Nth Highest Salary',
+            readTime: '16 min',
+            keyTakeaways: [
+              'SQL logical execution order: FROM -> JOIN -> WHERE -> GROUP BY -> HAVING -> SELECT -> ORDER BY -> LIMIT.',
+              'ROW_NUMBER() assigns unique sequential numbers; RANK() leaves gaps on ties; DENSE_RANK() has no gaps on ties.',
+              'CTEs (WITH ... AS) break complex cohort, retention, and deduplication queries into readable stages.',
+            ],
+            notes: [
+              'Deduplicate rows cleanly using `ROW_NUMBER() OVER (PARTITION BY cols ORDER BY id) > 1`.',
+              'Use `1.0 * numerator / NULLIF(denominator, 0)` to avoid integer division truncation and divide-by-zero errors.',
+            ],
+            codeTitle: 'Department Highest Salary & Deduplication via CTE + Window Functions',
+            code: `WITH DeptRanked AS (
+  SELECT d.name AS department, e.name AS employee, e.salary,
+         DENSE_RANK() OVER (PARTITION BY e.department_id ORDER BY e.salary DESC) AS rnk
+  FROM Employee e
+  INNER JOIN Department d ON e.department_id = d.id
+)
+SELECT department, employee, salary
+FROM DeptRanked
+WHERE rnk = 1;`,
+            output: 'Returns top earner(s) per department including ties',
+            vivaQuestions: [
+              'Why is WHERE evaluated before GROUP BY while HAVING is evaluated after?',
+              'Compare ROW_NUMBER(), RANK(), and DENSE_RANK() with an example.',
+            ],
+            quiz: [
+              {
+                q: 'Which window function should you use to return all tied items at rank 1 without skipping rank 2?',
+                options: ['ROW_NUMBER()', 'DENSE_RANK()', 'NTILE(2)', 'LAG()'],
+                answerIndex: 1,
+              },
+            ],
+            linkedDocId: 'lang-sql',
+            linkedInterviewTopic: 'SQL',
+          },
+          {
+            id: 'dbms-sql-internals-tuning',
+            number: '05',
+            title: 'Indexes, Views, Triggers, Cursors, Stored Procedures & OLTP vs OLAP',
+            readTime: '14 min',
+            keyTakeaways: [
+              'Clustered Index defines physical row order (max 1/table); Non-Clustered Index is a separate lookup structure; Heap has no indexes.',
+              'Views are virtual tables for abstraction/security; Stored Procedures are precompiled modular SQL routines.',
+              'OLTP optimizes high-concurrency short transactions (normalized); OLAP optimizes complex historical analytics (denormalized).',
+            ],
+            notes: [
+              'Use `EXPLAIN ANALYZE` / Execution Plans to spot full table scans vs index seeks.',
+              'Isolation levels in ascending strictness: Read Uncommitted < Read Committed < Repeatable Read < Serializable.',
+            ],
+            codeTitle: 'Execution Plan Check & Safe Transaction Isolation',
+            code: `SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+BEGIN;
+SELECT balance FROM accounts WHERE account_id = 101 FOR UPDATE;
+UPDATE accounts SET balance = balance - 500 WHERE account_id = 101;
+COMMIT;`,
+            output: 'Prevents dirty reads and concurrent lost updates',
+            vivaQuestions: [
+              'What is Lock Escalation and when does SQL Server trigger it?',
+              'What are Magic Tables (INSERTED / DELETED) inside DML triggers?',
+            ],
+            quiz: [
+              {
+                q: 'What is a table with neither a Clustered Index nor a Non-Clustered Index called?',
+                options: ['View', 'Heap', 'Cursor', 'Data Mart'],
+                answerIndex: 1,
+              },
+            ],
+            linkedDocId: 'lang-sql',
+            linkedInterviewTopic: 'SQL',
+          },
         ],
       },
       {
