@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Search,
   Sun,
@@ -12,7 +12,6 @@ import {
   MessageSquareText,
   User,
   Shield,
-  LayoutDashboard,
   LogIn,
 } from 'lucide-react';
 
@@ -27,24 +26,32 @@ export default function EdTechNavbar({
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mobileOpen]);
+
   const isPrivileged = user && (user.roles?.includes('admin') || user.roles?.includes('moderator'));
   const navItems = [
-    { id: 'home', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'academic', label: 'Academic', icon: GraduationCap },
     { id: 'docs', label: 'Tech Docs', icon: BookOpen },
     { id: 'coding', label: 'Coding', icon: Code2 },
     { id: 'interview', label: 'Interview', icon: MessageSquareText },
     { id: 'placement', label: 'Placement', icon: Briefcase },
-    { id: 'profile', label: 'Profile', icon: User },
     ...(isPrivileged ? [{ id: 'admin', label: 'Admin', icon: Shield }] : []),
   ];
 
   return (
-    <header className="pointer-events-none sticky top-0 z-40 w-full px-3 pt-2.5 pb-1 sm:px-5">
-      <div className="pointer-events-auto mx-auto flex h-13 max-w-[1440px] items-center justify-between gap-2 rounded-full border border-[var(--ed-border)] bg-[var(--ed-surface)]/85 px-3 shadow-[0_10px_30px_rgba(15,23,42,0.10)] backdrop-blur-xl transition-all sm:px-4">
+    <header className="pointer-events-none sticky top-0 z-40 w-full px-3 pt-2.5 pb-1 sm:px-6">
+      <div className="pointer-events-auto mx-auto flex h-13 max-w-[1400px] items-center justify-between gap-2 rounded-full border border-[var(--ed-border)] bg-[var(--ed-surface)]/85 px-3 shadow-[0_8px_24px_rgba(15,23,42,0.08)] backdrop-blur-xl transition-all duration-150 ease-out sm:px-4">
         <button
           type="button"
           onClick={() => onSelectPortal('home')}
+          aria-label="CampusStack Home"
           className="flex shrink-0 cursor-pointer items-center gap-2 text-[15px] font-bold tracking-tight text-[var(--ed-text)]"
         >
           <span className="flex h-7 items-center justify-center rounded-full bg-[var(--ed-green)] px-2.5 font-mono text-[11.5px] font-bold text-white">
@@ -53,7 +60,7 @@ export default function EdTechNavbar({
           <span className="hidden sm:inline">CampusStack</span>
         </button>
 
-        <nav aria-label="Primary Navigation" className="hidden items-center gap-0.5 rounded-full border border-[var(--ed-border)]/70 bg-[var(--ed-bg)]/80 p-1 xl:flex">
+        <nav aria-label="Primary Navigation" className="hidden items-center gap-0.5 rounded-full border border-[var(--ed-border)]/70 bg-[var(--ed-bg)]/80 p-1 lg:flex">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = activePortal === item.id;
@@ -62,7 +69,7 @@ export default function EdTechNavbar({
                 key={item.id}
                 type="button"
                 onClick={() => onSelectPortal(item.id)}
-                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] whitespace-nowrap transition-all ${
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] whitespace-nowrap transition-all duration-150 ease-out ${
                   active
                     ? 'bg-[var(--ed-green)] font-semibold text-white'
                     : 'font-medium text-[var(--ed-text-secondary)] hover:bg-[var(--ed-surface)] hover:text-[var(--ed-text)]'
@@ -120,7 +127,7 @@ export default function EdTechNavbar({
             type="button"
             onClick={() => setMobileOpen((p) => !p)}
             aria-label="Toggle navigation menu"
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[var(--ed-border)] bg-[var(--ed-bg)]/90 text-[var(--ed-text)] xl:hidden"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[var(--ed-border)] bg-[var(--ed-bg)]/90 text-[var(--ed-text)] lg:hidden"
           >
             {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
@@ -128,8 +135,8 @@ export default function EdTechNavbar({
       </div>
 
       {mobileOpen && (
-        <div className="pointer-events-auto mx-auto mt-2 max-w-[1440px] rounded-2xl border border-[var(--ed-border)] bg-[var(--ed-surface)]/95 p-3 shadow-lg backdrop-blur-xl xl:hidden">
-          <nav className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+        <div className="pointer-events-auto mx-auto mt-2 max-w-[1400px] rounded-2xl border border-[var(--ed-border)] bg-[var(--ed-surface)]/95 p-3 shadow-lg backdrop-blur-xl lg:hidden">
+          <nav className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
             {navItems.map((item) => {
               const Icon = item.icon;
               const active = activePortal === item.id;

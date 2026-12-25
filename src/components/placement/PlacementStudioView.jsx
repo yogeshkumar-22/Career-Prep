@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useRef } from 'react';
+import React, { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import {
   Search,
   Building2,
@@ -17,6 +17,10 @@ import {
   GitCompare,
 } from 'lucide-react';
 import { apiFetch } from '../../api/client';
+import { CAMPUS_COMPANIES, SAMPLE_RESUMES } from '../../data/placementData';
+import { analyzeResumeAndFit } from '../../utils/atsEngine';
+import CampusCompanyVault from './CampusCompanyVault';
+import AtsAndFitStudio from './AtsAndFitStudio';
 
 const ELIG_BADGE = {
   ELIGIBLE: { label: 'Eligible', cls: 'bg-[var(--ed-green-soft)] text-[var(--ed-green)] border-[var(--ed-green-border)]' },
@@ -60,7 +64,24 @@ export default function PlacementStudioView({
   const [parseWarning, setParseWarning] = useState(null);
   const [compareIds, setCompareIds] = useState([null, null]);
   const [uploading, setUploading] = useState(false);
+  const [useStaticFallback, setUseStaticFallback] = useState(false);
+  const [staticResumeText, setStaticResumeText] = useState(SAMPLE_RESUMES[0].text);
+  const [staticCgpa, setStaticCgpa] = useState(SAMPLE_RESUMES[0].cgpa);
+  const [staticBranch, setStaticBranch] = useState(SAMPLE_RESUMES[0].branch);
+  const [staticAcceptedIds, setStaticAcceptedIds] = useState([]);
+  const [staticCompanyId, setStaticCompanyId] = useState(initialCompanySlug || CAMPUS_COMPANIES[0].id);
   const fileRef = useRef(null);
+
+  const staticAtsAnalysis = useMemo(
+    () =>
+      analyzeResumeAndFit({
+        resumeText: staticResumeText,
+        cgpa: staticCgpa,
+        branch: staticBranch,
+        solvedProblemIds: [],
+      }),
+    [staticResumeText, staticCgpa, staticBranch]
+  );
 
   const loadCompanies = useCallback(async () => {
     const params = new URLSearchParams();
@@ -68,6 +89,7 @@ export default function PlacementStudioView({
     if (branchFilter) params.set('branch', branchFilter);
     const d = await apiFetch(`/placement/companies?${params.toString()}`);
     setCompanies(d.companies || []);
+    setUseStaticFallback(false);
   }, [searchQ, branchFilter]);
 
   const openCompany = useCallback(async (slug) => {
@@ -95,7 +117,7 @@ export default function PlacementStudioView({
     }
   }, [user]);
 
-  useEffect(() => { loadCompanies().catch(() => {}); }, [loadCompanies]);
+  useEffect(() => { loadCompanies().catch(() => setUseStaticFallback(true)); }, [loadCompanies]);
   useEffect(() => { if (initialCompanySlug) openCompany(initialCompanySlug); }, [initialCompanySlug, openCompany]);
   useEffect(() => { if (subTab === 'experiences') loadExperiences().catch(() => {}); }, [subTab, loadExperiences]);
   useEffect(() => { if (subTab === 'ats' && user) loadResumes(); }, [subTab, user, loadResumes]);
@@ -268,6 +290,83 @@ export default function PlacementStudioView({
 
   const compareOld = activeResumeDetail?.versions?.find((v) => v.id === compareIds[0]);
   const compareNew = activeResumeDetail?.versions?.find((v) => v.id === compareIds[1]);
+
+  if (useStaticFallback) {
+    const isAts = subTab === 'ats';
+    return (
+      <div className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6 space-y-5">
+        <div className="ed-card flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
+          <div>
+            <div className="ed-eyebrow text-[var(--ed-green)]">PLACEMENT STUDIO</div>
+            <h1 className="mt-1 text-xl font-bold text-[var(--ed-text)]">
+              Company Vault &amp; ATS Resume Studio
+            </h1>
+          </div>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => setSubTab('directory')}
+              className={`cursor-pointer rounded-[8px] px-3.5 py-2 font-mono text-[12px] font-semibold transition-colors duration-150 ease-out ${
+                !isAts
+                  ? 'bg-[var(--ed-green)] text-white'
+                  : 'border border-[var(--ed-border)] bg-[var(--ed-bg)] text-[var(--ed-text-secondary)]'
+              }`}
+            >
+              Company Vault
+            </button>
+            <button
+              type="button"
+              onClick={() => setSubTab('ats')}
+              className={`cursor-pointer rounded-[8px] px-3.5 py-2 font-mono text-[12px] font-semibold transition-colors duration-150 ease-out ${
+                isAts
+                  ? 'bg-[var(--ed-green)] text-white'
+                  : 'border border-[var(--ed-border)] bg-[var(--ed-bg)] text-[var(--ed-text-secondary)]'
+              }`}
+            >
+              ATS Checker &amp; Enhancer
+            </button>
+          </div>
+        </div>
+
+        {isAts ? (
+          <AtsAndFitStudio
+            resumeText={staticResumeText}
+            onChangeResumeText={setStaticResumeText}
+            cgpa={staticCgpa}
+            onChangeCgpa={setStaticCgpa}
+            branch={staticBranch}
+            onChangeBranch={setStaticBranch}
+            atsAnalysis={staticAtsAnalysis}
+            acceptedLineIds={staticAcceptedIds}
+            onToggleAcceptLine={(id) =>
+              setStaticAcceptedIds((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))
+            }
+            onAcceptAllFixes={() =>
+              setStaticAcceptedIds(
+                staticAtsAnalysis.lineDiffs.filter((l) => l.isBullet && !l.isStrong).map((l) => l.id)
+              )
+            }
+            onResetFixes={() => setStaticAcceptedIds([])}
+            onOpenCompanyInVault={(cid) => {
+              setStaticCompanyId(cid);
+              setSubTab('directory');
+            }}
+            onPracticeCompanyInArena={() => onOpenProblem('')}
+            onOpenStudyPathForGap={() => onOpenDoc('lang-sql')}
+            onToast={onToast}
+          />
+        ) : (
+          <CampusCompanyVault
+            selectedCompanyId={staticCompanyId}
+            onSelectCompanyId={setStaticCompanyId}
+            atsAnalysis={staticAtsAnalysis}
+            onOpenProblemInArena={(pid) => onOpenProblem(pid)}
+            onPracticeCompanyInArena={() => onOpenProblem('')}
+          />
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 space-y-5">
@@ -517,7 +616,84 @@ export default function PlacementStudioView({
                 <div className="mt-3 space-y-2">
                   {companyDetail.prepChecklist.map((item) => {
                     const checked = (companyDetail.completedChecklistIds || []).includes(item.id);
-                    return (
+                    if (useStaticFallback) {
+    const isAts = subTab === 'ats';
+    return (
+      <div className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6 space-y-5">
+        <div className="ed-card flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
+          <div>
+            <div className="ed-eyebrow text-[var(--ed-green)]">PLACEMENT STUDIO</div>
+            <h1 className="mt-1 text-xl font-bold text-[var(--ed-text)]">
+              Company Vault &amp; ATS Resume Studio
+            </h1>
+          </div>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => setSubTab('directory')}
+              className={`cursor-pointer rounded-[8px] px-3.5 py-2 font-mono text-[12px] font-semibold transition-colors duration-150 ease-out ${
+                !isAts
+                  ? 'bg-[var(--ed-green)] text-white'
+                  : 'border border-[var(--ed-border)] bg-[var(--ed-bg)] text-[var(--ed-text-secondary)]'
+              }`}
+            >
+              Company Vault
+            </button>
+            <button
+              type="button"
+              onClick={() => setSubTab('ats')}
+              className={`cursor-pointer rounded-[8px] px-3.5 py-2 font-mono text-[12px] font-semibold transition-colors duration-150 ease-out ${
+                isAts
+                  ? 'bg-[var(--ed-green)] text-white'
+                  : 'border border-[var(--ed-border)] bg-[var(--ed-bg)] text-[var(--ed-text-secondary)]'
+              }`}
+            >
+              ATS Checker &amp; Enhancer
+            </button>
+          </div>
+        </div>
+
+        {isAts ? (
+          <AtsAndFitStudio
+            resumeText={staticResumeText}
+            onChangeResumeText={setStaticResumeText}
+            cgpa={staticCgpa}
+            onChangeCgpa={setStaticCgpa}
+            branch={staticBranch}
+            onChangeBranch={setStaticBranch}
+            atsAnalysis={staticAtsAnalysis}
+            acceptedLineIds={staticAcceptedIds}
+            onToggleAcceptLine={(id) =>
+              setStaticAcceptedIds((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))
+            }
+            onAcceptAllFixes={() =>
+              setStaticAcceptedIds(
+                staticAtsAnalysis.lineDiffs.filter((l) => l.isBullet && !l.isStrong).map((l) => l.id)
+              )
+            }
+            onResetFixes={() => setStaticAcceptedIds([])}
+            onOpenCompanyInVault={(cid) => {
+              setStaticCompanyId(cid);
+              setSubTab('directory');
+            }}
+            onPracticeCompanyInArena={() => onOpenProblem('')}
+            onOpenStudyPathForGap={() => onOpenDoc('lang-sql')}
+            onToast={onToast}
+          />
+        ) : (
+          <CampusCompanyVault
+            selectedCompanyId={staticCompanyId}
+            onSelectCompanyId={setStaticCompanyId}
+            atsAnalysis={staticAtsAnalysis}
+            onOpenProblemInArena={(pid) => onOpenProblem(pid)}
+            onPracticeCompanyInArena={() => onOpenProblem('')}
+          />
+        )}
+      </div>
+    );
+  }
+
+  return (
                       <label key={item.id} className="flex cursor-pointer items-start gap-2.5 text-[13px] text-[var(--ed-text)]">
                         <input type="checkbox" checked={checked} onChange={() => handleToggleChecklist(item.id)} className="mt-1 accent-[#2F8D46]" />
                         <span className={checked ? 'line-through text-[var(--ed-text-muted)]' : ''}>{item.label}</span>
@@ -719,7 +895,84 @@ export default function PlacementStudioView({
                   <div className="mt-3 space-y-3">
                     {previewMatches.map((m) => {
                       const eb = ELIG_BADGE[m.eligibilityStatus] || ELIG_BADGE.INSUFFICIENT_INFORMATION;
-                      return (
+                      if (useStaticFallback) {
+    const isAts = subTab === 'ats';
+    return (
+      <div className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6 space-y-5">
+        <div className="ed-card flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
+          <div>
+            <div className="ed-eyebrow text-[var(--ed-green)]">PLACEMENT STUDIO</div>
+            <h1 className="mt-1 text-xl font-bold text-[var(--ed-text)]">
+              Company Vault &amp; ATS Resume Studio
+            </h1>
+          </div>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => setSubTab('directory')}
+              className={`cursor-pointer rounded-[8px] px-3.5 py-2 font-mono text-[12px] font-semibold transition-colors duration-150 ease-out ${
+                !isAts
+                  ? 'bg-[var(--ed-green)] text-white'
+                  : 'border border-[var(--ed-border)] bg-[var(--ed-bg)] text-[var(--ed-text-secondary)]'
+              }`}
+            >
+              Company Vault
+            </button>
+            <button
+              type="button"
+              onClick={() => setSubTab('ats')}
+              className={`cursor-pointer rounded-[8px] px-3.5 py-2 font-mono text-[12px] font-semibold transition-colors duration-150 ease-out ${
+                isAts
+                  ? 'bg-[var(--ed-green)] text-white'
+                  : 'border border-[var(--ed-border)] bg-[var(--ed-bg)] text-[var(--ed-text-secondary)]'
+              }`}
+            >
+              ATS Checker &amp; Enhancer
+            </button>
+          </div>
+        </div>
+
+        {isAts ? (
+          <AtsAndFitStudio
+            resumeText={staticResumeText}
+            onChangeResumeText={setStaticResumeText}
+            cgpa={staticCgpa}
+            onChangeCgpa={setStaticCgpa}
+            branch={staticBranch}
+            onChangeBranch={setStaticBranch}
+            atsAnalysis={staticAtsAnalysis}
+            acceptedLineIds={staticAcceptedIds}
+            onToggleAcceptLine={(id) =>
+              setStaticAcceptedIds((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))
+            }
+            onAcceptAllFixes={() =>
+              setStaticAcceptedIds(
+                staticAtsAnalysis.lineDiffs.filter((l) => l.isBullet && !l.isStrong).map((l) => l.id)
+              )
+            }
+            onResetFixes={() => setStaticAcceptedIds([])}
+            onOpenCompanyInVault={(cid) => {
+              setStaticCompanyId(cid);
+              setSubTab('directory');
+            }}
+            onPracticeCompanyInArena={() => onOpenProblem('')}
+            onOpenStudyPathForGap={() => onOpenDoc('lang-sql')}
+            onToast={onToast}
+          />
+        ) : (
+          <CampusCompanyVault
+            selectedCompanyId={staticCompanyId}
+            onSelectCompanyId={setStaticCompanyId}
+            atsAnalysis={staticAtsAnalysis}
+            onOpenProblemInArena={(pid) => onOpenProblem(pid)}
+            onPracticeCompanyInArena={() => onOpenProblem('')}
+          />
+        )}
+      </div>
+    );
+  }
+
+  return (
                         <div key={m.companySlug} className="rounded-[8px] border border-[var(--ed-border)] bg-[var(--ed-bg)] p-3.5 space-y-2">
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div>

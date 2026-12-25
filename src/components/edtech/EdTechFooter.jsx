@@ -18,9 +18,7 @@ export default function EdTechFooter({
               <span>CampusStack</span>
             </div>
             <p className="mt-3 text-[13.5px] leading-relaxed text-[var(--ed-text-secondary)]">
-              Open-access 4-year university engineering EdTech platform: Semesters
-              1–8 chapters, Beginner-to-Expert tech docs, interview Q&amp;As, coding
-              arena, and ATS placement tools.
+              Engineering curriculum, Beginner-to-Expert tech docs, 820+ interview Q&amp;As, coding arena, and honest ATS resume tools.
             </p>
           </div>
 

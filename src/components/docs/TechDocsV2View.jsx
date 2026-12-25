@@ -10,7 +10,74 @@ import {
   Clock,
 } from 'lucide-react';
 import { apiFetch } from '../../api/client';
+import { TECH_DOCS_DATA } from '../../data/docsAndInterviewData';
 import CodeBlock from '../common/CodeBlock';
+
+function buildLocalCategories() {
+  return TECH_DOCS_DATA.map((d) => ({
+    slug: d.id,
+    category: d.name,
+    topic_count: 3,
+    completedCount: 0,
+  }));
+}
+
+function buildLocalTechTree(slug) {
+  const doc = TECH_DOCS_DATA.find((d) => d.id === slug) || TECH_DOCS_DATA[0];
+  const levels = ['Beginner', 'Intermediate', 'Expert'];
+  return {
+    technology: { id: doc.id, name: doc.name, badge: doc.badge },
+    totalTopics: levels.length,
+    learningPaths: [
+      {
+        id: `${doc.id}-path`,
+        title: `${doc.name} Mastery Track`,
+        modules: [
+          {
+            id: `${doc.id}-mod`,
+            chapters: [
+              {
+                id: `${doc.id}-ch`,
+                title: doc.category,
+                topics: levels.map((lvl) => ({
+                  id: `${doc.id}--${lvl}`,
+                  slug: `${doc.id}--${lvl}`,
+                  title: `${lvl}: ${doc.levels[lvl]?.title || lvl}`,
+                  isCompleted: false,
+                })),
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  };
+}
+
+function buildLocalTopicData(topicSlug) {
+  const [docId, lvl = 'Beginner'] = String(topicSlug || '').split('--');
+  const doc = TECH_DOCS_DATA.find((d) => d.id === docId) || TECH_DOCS_DATA[0];
+  const content = doc.levels[lvl] || doc.levels.Beginner;
+  return {
+    topic: {
+      id: topicSlug,
+      slug: topicSlug,
+      technologySlug: doc.id,
+      technologyName: doc.name,
+      pathTitle: `${doc.name} Track`,
+      chapterTitle: doc.category,
+      title: content.title,
+      level: lvl,
+      explanationMd: content.overview,
+      subtopics: content.points || [],
+      codeExample: content.code,
+      expectedOutput: content.output,
+      codeLanguage: doc.id.replace('lang-', '').replace('tech-', ''),
+      practicalExample: content.pitfall,
+      isCompleted: false,
+    },
+  };
+}
 
 export default function TechDocsV2View({
   user,
@@ -29,9 +96,14 @@ export default function TechDocsV2View({
   const [error, setError] = useState(null);
 
   const loadCategories = useCallback(async () => {
-    const res = await apiFetch('/tech-docs/categories');
-    setCategories(res.categories || []);
-    setLastVisited(res.lastVisited || null);
+    try {
+      const res = await apiFetch('/tech-docs/categories');
+      setCategories(res.categories || buildLocalCategories());
+      setLastVisited(res.lastVisited || null);
+    } catch {
+      setCategories(buildLocalCategories());
+      setLastVisited(null);
+    }
   }, []);
 
   const openTopic = useCallback(async (slug) => {
@@ -39,8 +111,8 @@ export default function TechDocsV2View({
       setError(null);
       const data = await apiFetch(`/tech-docs/topics/${encodeURIComponent(slug)}`);
       setTopicData(data);
-    } catch (err) {
-      setError(err.message);
+    } catch {
+      setTopicData(buildLocalTopicData(slug));
     }
   }, []);
 
@@ -55,8 +127,11 @@ export default function TechDocsV2View({
       const pick = desiredTopicSlug || allTopics[0]?.slug;
       if (pick) await openTopic(pick);
       else setTopicData(null);
-    } catch (err) {
-      setError(err.message);
+    } catch {
+      const localTree = buildLocalTechTree(slug);
+      setTechTree(localTree);
+      const firstSlug = desiredTopicSlug || localTree.learningPaths[0].modules[0].chapters[0].topics[0].slug;
+      setTopicData(buildLocalTopicData(firstSlug));
     }
   }, [openTopic]);
 
@@ -118,7 +193,33 @@ export default function TechDocsV2View({
   };
 
   if (loading) {
-    return <div className="mx-auto max-w-6xl px-6 py-16 text-center font-mono text-sm text-[var(--ed-text-muted)]">Loading Tech Docs library...</div>;
+    return (
+      <div className="mx-auto max-w-[1400px] px-4 py-8 sm:px-6 space-y-5" aria-busy="true">
+        <div className="ed-card p-5 space-y-3">
+          <div className="ed-skeleton h-3.5 w-48" />
+          <div className="ed-skeleton h-7 w-80 max-w-full" />
+          <div className="flex gap-2">
+            <div className="ed-skeleton h-7 w-24 rounded-full" />
+            <div className="ed-skeleton h-7 w-24 rounded-full" />
+            <div className="ed-skeleton h-7 w-24 rounded-full" />
+          </div>
+        </div>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div className="ed-card p-4 space-y-2.5 lg:col-span-3">
+            <div className="ed-skeleton h-4 w-28" />
+            <div className="ed-skeleton h-8 w-full" />
+            <div className="ed-skeleton h-8 w-full" />
+            <div className="ed-skeleton h-8 w-full" />
+          </div>
+          <div className="ed-card p-6 space-y-4 lg:col-span-9">
+            <div className="ed-skeleton h-7 w-64 max-w-full" />
+            <div className="ed-skeleton h-4 w-full" />
+            <div className="ed-skeleton h-4 w-5/6" />
+            <div className="ed-skeleton h-36 w-full" />
+          </div>
+        </div>
+      </div>
+    );
   }
 
   const topic = topicData?.topic;
@@ -251,7 +352,7 @@ export default function TechDocsV2View({
                 </div>
               </div>
 
-              <div className="text-[15.5px] leading-[1.75] text-[var(--ed-text-secondary)] whitespace-pre-line">
+              <div className="ed-prose text-[15px] leading-[1.7] text-[var(--ed-text-secondary)] whitespace-pre-line">
                 {topic.explanationMd}
               </div>
 

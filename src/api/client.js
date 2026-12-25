@@ -42,6 +42,12 @@ export async function apiFetch(path, options = {}) {
   });
 
   const ct = res.headers.get('content-type') || '';
+  if (res.ok && ct.includes('text/html')) {
+    const err = new Error('Backend API unavailable in static preview');
+    err.status = 503;
+    err.code = 'STATIC_MODE';
+    throw err;
+  }
   const data = ct.includes('application/json') ? await res.json() : await res.text();
   if (!res.ok) {
     const msg =
