@@ -354,7 +354,7 @@ export default function EdTechHome({
                 Interview Q&amp;A + Coding Arena
               </h3>
               <p className="mt-1.5 text-[13.5px] leading-relaxed text-[var(--ed-text-secondary)]">
-                {INTERVIEW_QUESTIONS_BANK.length} curated Q&amp;As, 14 Drive PDFs, and {CODING_PROBLEMS.length} DSA &amp; SQL coding challenges.
+                {INTERVIEW_QUESTIONS_BANK.length} curated Q&amp;As and {CODING_PROBLEMS.length} DSA &amp; SQL coding challenges.
               </p>
             </div>
             <div className="mt-4 inline-flex items-center gap-1 font-mono text-[12px] font-semibold text-[var(--ed-green)]">
