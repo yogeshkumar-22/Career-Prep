@@ -48,12 +48,7 @@ export default function EdTechHome({
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
             {/* Left: Value Proposition & Primary/Secondary CTAs */}
             <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[var(--ed-border)] bg-[var(--ed-bg)] px-3 py-1 font-mono text-[11px] font-semibold text-[var(--ed-text-secondary)]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[var(--ed-green)]" />
-                <span>OPEN ACCESS • SEMESTERS 1–8 TO PLACEMENTS</span>
-              </div>
-
-              <h1 className="mt-5 text-3xl font-bold tracking-[-0.03em] text-[var(--ed-text)] sm:text-5xl">
+              <h1 className="text-3xl font-bold tracking-[-0.03em] text-[var(--ed-text)] sm:text-5xl">
                 Master engineering.{' '}
                 <span className="text-[var(--ed-green)]">Crack campus placements.</span>
               </h1>
