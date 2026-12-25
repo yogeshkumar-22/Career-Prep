@@ -163,9 +163,6 @@ export default function App() {
     return () => clearTimeout(t);
   }, [toastMessage]);
 
-  const xpPoints = completedChapterIds.length * 25 + solvedProblemIds.length * 50;
-  const streakDays = Math.max(1, Math.min(30, 1 + Math.floor(xpPoints / 50)));
-
   const atsAnalysis = useMemo(
     () =>
       analyzeResumeAndFit({
@@ -180,7 +177,7 @@ export default function App() {
   const handleToggleCompleteChapter = (chapterId) => {
     setCompletedChapterIds((prev) => {
       if (prev.includes(chapterId)) return prev.filter((id) => id !== chapterId);
-      triggerToast('Chapter marked complete (+25 XP)');
+      triggerToast('Chapter marked complete');
       return [...prev, chapterId];
     });
   };
@@ -281,8 +278,6 @@ export default function App() {
         onOpenSearch={() => setSearchOpen(true)}
         onOpenBookmarks={() => setBookmarksOpen(true)}
         bookmarkCount={bookmarks.length}
-        xpPoints={xpPoints}
-        streakDays={streakDays}
         theme={theme}
         onToggleTheme={() => setTheme((p) => (p === 'dark' ? 'light' : 'dark'))}
       />
@@ -299,8 +294,6 @@ export default function App() {
             onOpenSearch={() => setSearchOpen(true)}
             completedChapterIds={completedChapterIds}
             solvedProblemIds={solvedProblemIds}
-            xpPoints={xpPoints}
-            streakDays={streakDays}
           />
         )}
 

@@ -354,7 +354,7 @@ export default function SemesterHub({
           <div className="ed-card p-4">
             <div className="ed-eyebrow text-[var(--ed-green)]">CHAPTER COMPLETION</div>
             <p className="mt-1.5 text-[13px] text-[var(--ed-text-secondary)]">
-              Mark this chapter complete to earn <strong>+25 XP</strong> and track semester readiness.
+              Mark this chapter complete to track your semester readiness.
             </p>
             <button
               type="button"
@@ -366,7 +366,7 @@ export default function SemesterHub({
               }`}
             >
               <CheckCircle2 className="h-4 w-4" />
-              <span>{isCompleted ? 'Completed ✓ (+25 XP)' : 'Mark Chapter Complete'}</span>
+              <span>{isCompleted ? 'Completed ✓' : 'Mark Chapter Complete'}</span>
             </button>
           </div>
 

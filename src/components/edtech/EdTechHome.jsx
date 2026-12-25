@@ -9,7 +9,6 @@ import {
   Search,
   CheckCircle2,
   Sparkles,
-  Flame,
 } from 'lucide-react';
 import { SEMESTERS_DATA } from '../../data/curriculumData';
 import { TECH_DOCS_DATA } from '../../data/docsAndInterviewData';
@@ -23,8 +22,6 @@ export default function EdTechHome({
   onOpenSearch,
   completedChapterIds,
   solvedProblemIds,
-  xpPoints,
-  streakDays,
 }) {
   const totalChapters = SEMESTERS_DATA.reduce(
     (sum, sem) =>
@@ -95,16 +92,13 @@ export default function EdTechHome({
       </section>
 
       <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 space-y-10">
-        {/* Student Progress & Engagement Banner */}
+        {/* Student Progress Banner */}
         <section className="ed-card flex flex-wrap items-center justify-between gap-4 p-5">
           <div className="flex flex-wrap items-center gap-6">
             <div>
-              <div className="ed-eyebrow text-[var(--ed-text-muted)]">YOUR PROGRESS</div>
-              <div className="mt-1 flex items-center gap-2 font-mono text-[20px] font-bold text-[var(--ed-text)] tabular-nums">
-                <Flame className="h-5 w-5 text-amber-500" />
-                <span>{streakDays} Day Streak</span>
-                <span className="text-[var(--ed-border-strong)]">•</span>
-                <span className="text-[var(--ed-green)]">{xpPoints} XP</span>
+              <div className="ed-eyebrow text-[var(--ed-text-muted)]">YOUR STUDY PROGRESS</div>
+              <div className="mt-1 font-mono text-[18px] font-bold text-[var(--ed-text)]">
+                Track completed chapters &amp; coding problems
               </div>
             </div>
 

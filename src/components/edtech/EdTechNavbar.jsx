@@ -3,7 +3,6 @@ import {
   Search,
   Sun,
   Moon,
-  Flame,
   Bookmark,
   Menu,
   X,
@@ -26,8 +25,6 @@ export default function EdTechNavbar({
   onOpenSearch,
   onOpenBookmarks,
   bookmarkCount,
-  xpPoints,
-  streakDays,
   theme,
   onToggleTheme,
 }) {
@@ -76,7 +73,7 @@ export default function EdTechNavbar({
           })}
         </nav>
 
-        {/* Right: Global Search + Streak/XP + Bookmarks + Theme Toggle */}
+        {/* Right: Global Search + Bookmarks + Theme Toggle */}
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -89,19 +86,6 @@ export default function EdTechNavbar({
               Ctrl K
             </kbd>
           </button>
-
-          {/* Student XP & Streak */}
-          <div
-            title="Earned by completing chapters, quizzes & coding problems"
-            className="hidden items-center gap-2 rounded-[6px] border border-[var(--ed-border)] bg-[var(--ed-bg)] px-2.5 py-1 font-mono text-[11.5px] font-bold tabular-nums xl:flex"
-          >
-            <span className="flex items-center gap-1 text-amber-500">
-              <Flame className="h-3.5 w-3.5" />
-              {streakDays}d
-            </span>
-            <span className="text-[var(--ed-border-strong)]">|</span>
-            <span className="text-[var(--ed-green)]">{xpPoints} XP</span>
-          </div>
 
           <button
             type="button"
@@ -166,10 +150,6 @@ export default function EdTechNavbar({
               );
             })}
           </nav>
-          <div className="mt-3 flex items-center justify-between border-t border-[var(--ed-border)] pt-2.5 font-mono text-[11.5px]">
-            <span className="text-amber-500">Streak: {streakDays} days</span>
-            <span className="text-[var(--ed-green)]">{xpPoints} XP Earned</span>
-          </div>
         </div>
       )}
     </header>

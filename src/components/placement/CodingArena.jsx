@@ -146,7 +146,7 @@ export default function CodingArena({
         if (allPassed && isSubmit) {
           onMarkProblemSolved(activeProblem.id);
           onToast(
-            `Accepted! "${activeProblem.title}" solved (+50 XP) — Company Fit updated`
+            `Accepted! "${activeProblem.title}" solved — Company Fit updated`
           );
         }
       } else {
@@ -186,7 +186,7 @@ export default function CodingArena({
 
         if (isSubmit) {
           onMarkProblemSolved(activeProblem.id);
-          onToast(`Accepted (${lang.toUpperCase()})! "${activeProblem.title}" solved (+50 XP)`);
+          onToast(`Accepted (${lang.toUpperCase()})! "${activeProblem.title}" solved`);
         }
       }
     } catch (err) {
