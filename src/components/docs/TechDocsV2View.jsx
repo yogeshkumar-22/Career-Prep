@@ -12,35 +12,49 @@ import {
 import { apiFetch } from '../../api/client';
 import { TECH_DOCS_DATA } from '../../data/docsAndInterviewData';
 import { PYTHON_TUTORIAL_SECTIONS } from '../../data/pythonTutorialData';
+import { SYSTEMS_LANGUAGE_TUTORIALS } from '../../data/langTutorialsSystems';
+import { WEB_DATA_LANGUAGE_TUTORIALS } from '../../data/langTutorialsWebData';
 import CodeBlock from '../common/CodeBlock';
 
-const PYTHON_CHAPTERS = PYTHON_TUTORIAL_SECTIONS.flatMap((sec) =>
-  sec.chapters.map((ch) => ({ ...ch, sectionTitle: sec.title }))
+const ALL_LANGUAGE_SECTIONS = {
+  'lang-python': PYTHON_TUTORIAL_SECTIONS,
+  ...SYSTEMS_LANGUAGE_TUTORIALS,
+  ...WEB_DATA_LANGUAGE_TUTORIALS,
+};
+
+const ALL_TUTORIAL_CHAPTERS = Object.entries(ALL_LANGUAGE_SECTIONS).flatMap(([docId, sections]) =>
+  sections.flatMap((sec) =>
+    sec.chapters.map((ch) => ({ ...ch, docId, sectionTitle: sec.title }))
+  )
 );
 
 function buildLocalCategories() {
   return TECH_DOCS_DATA.map((d) => ({
     slug: d.id,
     category: d.name,
-    topic_count: d.id === 'lang-python' ? PYTHON_CHAPTERS.length : 3,
+    topic_count: ALL_LANGUAGE_SECTIONS[d.id]
+      ? ALL_LANGUAGE_SECTIONS[d.id].reduce((sum, s) => sum + s.chapters.length, 0)
+      : 3,
     completedCount: 0,
   }));
 }
 
 function buildLocalTechTree(slug) {
   const doc = TECH_DOCS_DATA.find((d) => d.id === slug) || TECH_DOCS_DATA[0];
-  if (doc.id === 'lang-python') {
+  const sections = ALL_LANGUAGE_SECTIONS[doc.id];
+  if (sections) {
+    const total = sections.reduce((sum, s) => sum + s.chapters.length, 0);
     return {
-      technology: { id: doc.id, name: doc.name, badge: 'COMPLETE 7-SECTION TUTORIAL' },
-      totalTopics: PYTHON_CHAPTERS.length,
+      technology: { id: doc.id, name: doc.name, badge: `${sections.length}-SECTION TUTORIAL` },
+      totalTopics: total,
       learningPaths: [
         {
-          id: 'lang-python-path',
-          title: 'Python Tutorial (Section by Section)',
+          id: `${doc.id}-path`,
+          title: `${doc.name} (Section by Section)`,
           modules: [
             {
-              id: 'lang-python-mod',
-              chapters: PYTHON_TUTORIAL_SECTIONS.map((sec) => ({
+              id: `${doc.id}-mod`,
+              chapters: sections.map((sec) => ({
                 id: sec.id,
                 title: sec.title,
                 topics: sec.chapters.map((ch) => ({
@@ -87,26 +101,28 @@ function buildLocalTechTree(slug) {
 }
 
 function buildLocalTopicData(topicSlug) {
-  const pyChapter = PYTHON_CHAPTERS.find((c) => c.slug === topicSlug);
-  if (pyChapter) {
+  const ch = ALL_TUTORIAL_CHAPTERS.find((c) => c.slug === topicSlug);
+  if (ch) {
+    const doc = TECH_DOCS_DATA.find((d) => d.id === ch.docId);
+    const codeLang = ch.docId.replace('lang-', '').replace('tech-', '');
     return {
       topic: {
-        id: pyChapter.slug,
-        slug: pyChapter.slug,
-        technologySlug: 'lang-python',
-        technologyName: 'Python',
-        pathTitle: 'Python Tutorial',
-        chapterTitle: pyChapter.sectionTitle,
-        title: pyChapter.title,
-        level: pyChapter.level,
-        explanationMd: pyChapter.explanationMd,
-        subtopics: pyChapter.subtopics || [],
-        syntaxBlock: pyChapter.syntaxBlock,
-        codeExample: pyChapter.codeExample,
-        expectedOutput: pyChapter.expectedOutput,
-        codeLanguage: 'python',
-        stepByStep: pyChapter.stepByStep || [],
-        practicalExample: pyChapter.practicalExample,
+        id: ch.slug,
+        slug: ch.slug,
+        technologySlug: ch.docId,
+        technologyName: doc?.name || ch.docId,
+        pathTitle: `${doc?.name || ''} Tutorial`,
+        chapterTitle: ch.sectionTitle,
+        title: ch.title,
+        level: ch.level,
+        explanationMd: ch.explanationMd,
+        subtopics: ch.subtopics || [],
+        syntaxBlock: ch.syntaxBlock,
+        codeExample: ch.codeExample,
+        expectedOutput: ch.expectedOutput,
+        codeLanguage: codeLang,
+        stepByStep: ch.stepByStep || [],
+        practicalExample: ch.practicalExample,
         isCompleted: false,
       },
     };
