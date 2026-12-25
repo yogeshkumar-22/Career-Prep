@@ -11,11 +11,9 @@ import {
   BookOpen,
   Code2,
   Briefcase,
-  Home,
 } from 'lucide-react';
 
 const NAV_ITEMS = [
-  { id: 'home', label: 'Home', icon: Home },
   { id: 'semesters', label: 'Semesters 1–8', icon: GraduationCap },
   { id: 'docs', label: 'Tech Docs', icon: BookOpen },
   { id: 'interview', label: 'Interview & Coding', icon: Code2 },
@@ -49,9 +47,6 @@ export default function EdTechNavbar({
               &lt;/&gt;
             </span>
             <span>CampusStack</span>
-            <span className="hidden rounded bg-[var(--ed-green-soft)] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[var(--ed-green)] sm:inline-block">
-              OPEN ACCESS
-            </span>
           </button>
         </div>
 
