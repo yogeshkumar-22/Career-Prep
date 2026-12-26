@@ -4,6 +4,7 @@ import { FRESHER_INTERVIEW_BANK } from './fresherInterviewBank';
 import { EXPANDED_CORE_CS_BANK } from './expandedCoreCSBank';
 import { EXPANDED_DEV_DESIGN_BANK } from './expandedDevDesignBank';
 import { EXPANDED_LANG_HR_BANK } from './expandedLangHRBank';
+import { BANK_2000_QUESTIONS } from './bank2000';
 
 export const TECH_DOCS_DATA = [
   {
@@ -1065,6 +1066,7 @@ export const INTERVIEW_QUESTIONS_BANK = [
   ...EXPANDED_CORE_CS_BANK,
   ...EXPANDED_DEV_DESIGN_BANK,
   ...EXPANDED_LANG_HR_BANK,
+  ...BANK_2000_QUESTIONS,
   ...SQL_INTERVIEW_QUESTIONS,
   ...DRIVE_ALL_QUESTIONS,
 ];
