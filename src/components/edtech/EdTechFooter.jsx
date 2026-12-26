@@ -14,7 +14,7 @@ export default function EdTechFooter({
               Prepare with clarity. Ship with confidence.
             </h2>
             <p className="mt-1 text-[13.5px] text-[var(--ed-text-secondary)]">
-              990+ interview Q&amp;As, 20 coding challenges, and 8 language tutorials.
+              1,400+ interview Q&amp;As, 20 coding challenges, and 8 language tutorials.
             </p>
           </div>
           <button
@@ -92,7 +92,7 @@ export default function EdTechFooter({
                   onClick={() => onSelectPortal('interview')}
                   className="cursor-pointer transition-colors duration-150 ease-out hover:text-[var(--ed-green)]"
                 >
-                  Coding Arena &amp; 990+ Interview Q&amp;As
+                  Coding Arena &amp; 1,400+ Interview Q&amp;As
                 </button>
               </li>
               <li>

@@ -132,7 +132,7 @@ export default function LandingHome({ user, onNavigate, onOpenSearch, onOpenAuth
     { id: 'academic', title: 'Academic Materials', icon: GraduationCap, desc: 'Semester-wise subjects, syllabus hierarchy, notes, PDFs, viva & quizzes.' },
     { id: 'docs', title: 'Tech Docs (8 Languages)', icon: BookOpen, desc: 'Section-by-section tutorials for Python, C, C++, Java, JS, TS, SQL & Go.' },
     { id: 'coding', title: 'Coding Practice Arena', icon: Code2, desc: '20 DSA & SQL challenges with live Web Worker JS execution and SQL judging.' },
-    { id: 'interview', title: 'Interview Preparation', icon: MessageSquareText, desc: '990+ Q&As across SQL, OS, DBMS, Java, Python, CN, DSA & HR mock drills.' },
+    { id: 'interview', title: 'Interview Preparation', icon: MessageSquareText, desc: '1,400+ Q&As across SQL, OS, DBMS, Java, Python, CN, DSA & HR mock drills.' },
     { id: 'placement', title: 'Placement Studio', icon: Briefcase, desc: 'Company directory, placement records, experiences, and prep checklists.' },
     { id: 'ats', title: 'ATS Checker & Enhancer', icon: FileCheck2, desc: 'PDF/DOCX upload, 10-dimension report, bullet enhancer & company match.' },
   ];
@@ -157,7 +157,7 @@ export default function LandingHome({ user, onNavigate, onOpenSearch, onOpenAuth
                   <span className="text-[var(--ed-green)]">Crack campus placements.</span>
                 </h1>
                 <p className="mt-4 max-w-[54ch] text-[15.5px] leading-relaxed text-[var(--ed-text-secondary)]">
-                  Semesters 1–8 notes, 8-language section tutorials, 990+ interview Q&amp;As, live DSA &amp; SQL practice, and honest ATS resume feedback.
+                  Semesters 1–8 notes, 8-language section tutorials, 1,400+ interview Q&amp;As, live DSA &amp; SQL practice, and honest ATS resume feedback.
                 </p>
               </div>
 
@@ -266,7 +266,7 @@ export default function LandingHome({ user, onNavigate, onOpenSearch, onOpenAuth
         {/* 2. TELEMETRY KPI STRIP */}
         <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[
-            { val: '990+', lbl: 'Interview Q&As', target: { portal: 'interview' } },
+            { val: '1,400+', lbl: 'Interview Q&As', target: { portal: 'interview' } },
             { val: '8 Langs', lbl: 'Section-by-Section Docs', target: { portal: 'docs' } },
             { val: '20 OAs', lbl: 'DSA & SQL Challenges', target: { portal: 'coding' } },
             { val: '11 Branches', lbl: 'Semesters 1–8 Subjects', target: { portal: 'academic' } },

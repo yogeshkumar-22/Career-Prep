@@ -1,6 +1,9 @@
 import { SQL_INTERVIEW_QUESTIONS } from './sqlInterviewData';
 import { DRIVE_ALL_QUESTIONS } from './driveQuestionsAll';
 import { FRESHER_INTERVIEW_BANK } from './fresherInterviewBank';
+import { EXPANDED_CORE_CS_BANK } from './expandedCoreCSBank';
+import { EXPANDED_DEV_DESIGN_BANK } from './expandedDevDesignBank';
+import { EXPANDED_LANG_HR_BANK } from './expandedLangHRBank';
 
 export const TECH_DOCS_DATA = [
   {
@@ -1059,6 +1062,9 @@ export const INTERVIEW_QUESTIONS_BANK = [
     followUp: 'Why should you avoid asking questions easily answered on the company’s homepage?',
   },
   ...FRESHER_INTERVIEW_BANK,
+  ...EXPANDED_CORE_CS_BANK,
+  ...EXPANDED_DEV_DESIGN_BANK,
+  ...EXPANDED_LANG_HR_BANK,
   ...SQL_INTERVIEW_QUESTIONS,
   ...DRIVE_ALL_QUESTIONS,
 ];
