@@ -1,4 +1,5 @@
 import { SQL_CODING_PROBLEMS } from './sqlCodingProblems';
+import { ITER_EXTRA_COMPANIES, TIER23_CODING_PROBLEMS } from './iterCompaniesAndProblems';
 
 export const PLATFORM_BRAND = 'thelabgen';
 
@@ -793,6 +794,7 @@ export const CAMPUS_COMPANIES = [
       },
     ],
   },
+  ...ITER_EXTRA_COMPANIES,
 ];
 
 export const CODING_PROBLEMS = [
@@ -912,7 +914,7 @@ export const CODING_PROBLEMS = [
     difficulty: 'Easy',
     levelGate: 1,
     topic: 'Bit Manipulation',
-    companies: ['nvidia', 'microsoft'],
+    companies: ['nvidia', 'microsoft', 'bosch'],
     askedTags: ['NVIDIA Systems OA 2025', 'Microsoft 2023'],
     timeTarget: 'O(log n)',
     spaceTarget: 'O(1)',
@@ -1225,4 +1227,5 @@ export const CODING_PROBLEMS = [
     ],
   },
   ...SQL_CODING_PROBLEMS,
+  ...TIER23_CODING_PROBLEMS,
 ];
