@@ -47,12 +47,12 @@ export default function EdTechNavbar({
 
   return (
     <header className="pointer-events-none sticky top-0 z-40 w-full px-3 pt-2.5 pb-1 sm:px-6">
-      <div className="pointer-events-auto mx-auto flex h-13 max-w-[1400px] items-center justify-between gap-2 rounded-full border border-[var(--ed-border)] bg-[var(--ed-surface)]/85 px-3 shadow-[0_8px_24px_rgba(15,23,42,0.08)] backdrop-blur-xl transition-all duration-150 ease-out sm:px-4">
+      <div className="pointer-events-auto mx-auto flex h-13 max-w-[1400px] items-center justify-between gap-2 rounded-full border border-[var(--ed-border)] bg-[var(--ed-surface)]/85 px-3 shadow-[0_8px_24px_rgba(15,23,42,0.08)] backdrop-blur-xl transition-all duration-150 ease-out sm:px-4 lg:grid lg:grid-cols-[1fr_auto_1fr]">
         <button
           type="button"
           onClick={() => onSelectPortal('home')}
           aria-label="CampusStack Home"
-          className="flex shrink-0 cursor-pointer items-center gap-2 text-[15px] font-bold tracking-tight text-[var(--ed-text)]"
+          className="flex shrink-0 cursor-pointer items-center gap-2 text-[15px] font-bold tracking-tight text-[var(--ed-text)] lg:justify-self-start"
         >
           <span className="flex h-7 items-center justify-center rounded-full bg-[var(--ed-green)] px-2.5 font-mono text-[11.5px] font-bold text-white">
             &lt;/&gt;
@@ -60,7 +60,7 @@ export default function EdTechNavbar({
           <span className="hidden sm:inline">CampusStack</span>
         </button>
 
-        <nav aria-label="Primary Navigation" className="hidden items-center gap-0.5 rounded-full border border-[var(--ed-border)]/70 bg-[var(--ed-bg)]/80 p-1 lg:flex">
+        <nav aria-label="Primary Navigation" className="hidden items-center gap-0.5 rounded-full border border-[var(--ed-border)]/70 bg-[var(--ed-bg)]/80 p-1 lg:flex lg:justify-self-center">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = activePortal === item.id;
@@ -82,7 +82,7 @@ export default function EdTechNavbar({
           })}
         </nav>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1.5 lg:justify-self-end">
           <button
             type="button"
             onClick={onOpenSearch}
@@ -90,7 +90,7 @@ export default function EdTechNavbar({
             className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--ed-border)] bg-[var(--ed-bg)]/90 px-3 text-[12px] text-[var(--ed-text-muted)] hover:border-[var(--ed-green)]"
           >
             <Search className="h-3.5 w-3.5" />
-            <span className="hidden md:inline">Search...</span>
+            <span className="hidden md:inline lg:hidden xl:inline">Search...</span>
             <kbd className="hidden rounded-full border border-[var(--ed-border)] bg-[var(--ed-surface)] px-1.5 font-mono text-[10px] lg:inline-block">Ctrl K</kbd>
           </button>
 
