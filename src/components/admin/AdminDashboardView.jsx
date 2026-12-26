@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Shield, CheckCircle2, XCircle, Building2, BookOpen, Settings, Flag } from 'lucide-react';
 import { apiFetch } from '../../api/client';
+import AdminTechDocsTab from './AdminTechDocsTab';
 
 export default function AdminDashboardView({ user, onToast }) {
   const [tab, setTab] = useState('overview'); // overview | companies | moderation | tech | policy
@@ -138,6 +139,7 @@ export default function AdminDashboardView({ user, onToast }) {
         <div className="flex flex-wrap gap-1.5">
           {[
             { id: 'overview', label: 'Overview & Audit' },
+            { id: 'techdocs', label: 'Tech Docs CMS' },
             { id: 'moderation', label: `Moderation (${pendingExps.length})` },
             ...(isAdmin ? [
               { id: 'companies', label: 'Add Company' },
@@ -153,6 +155,8 @@ export default function AdminDashboardView({ user, onToast }) {
       </section>
 
       {error && <div className="ed-card border-rose-500/40 bg-rose-500/10 p-4 text-sm text-rose-500">{error}</div>}
+
+      {tab === 'techdocs' && <AdminTechDocsTab isAdmin={isAdmin} onToast={onToast} />}
 
       {tab === 'overview' && overview && (
         <div className="space-y-6">

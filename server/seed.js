@@ -5,6 +5,7 @@ import { runMigrations } from './migrations/runner.js';
 import { hashPassword } from './auth.js';
 import { loadExistingRepoDatasets } from './seedData/loadExistingData.js';
 import { ALL_19_TECH_CATEGORIES, PYTHON_FUNDAMENTALS_TOPICS, EXTRA_TECH_MODULES } from './seedData/techDocsCatalog.js';
+import { seedTechDocsKnowledgeBase } from './seedData/seedTechDocsKB.js';
 
 // Real SQLite seed DDL + expected rows for all 8 SQL coding challenges so SQL runs genuinely!
 const SQL_SANDBOX_DEFS = {
@@ -802,6 +803,10 @@ export async function seedDatabase(db) {
       }
     }
     stats.companies = data.CAMPUS_COMPANIES.length;
+
+    // 11. Tech Docs Knowledge Base v2 (licenses, robots-checked sources, live-verified metadata refs,
+    //     46+ new canonical topics across standalone paths, structured 17-section content, and CSE subject mappings)
+    stats.techDocsKB = seedTechDocsKnowledgeBase(db);
   });
 
   return stats;

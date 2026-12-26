@@ -231,7 +231,7 @@ export default function AcademicMaterialsView({
 
   // Subject Detail View
   if (activeSubjectDetail) {
-    const { subject, units, materials, relatedProblems, progress } = activeSubjectDetail;
+    const { subject, units, materials, relatedProblems, canonicalTechDocs = [], externalResources = [], progress } = activeSubjectDetail;
     const allTopics = units.flatMap((u) => u.chapters.flatMap((c) => c.topics));
     const activeTopic = allTopics.find((t) => t.id === activeTopicId) || allTopics[0] || null;
     const badge = STATUS_BADGE[subject.verification_status] || STATUS_BADGE.UNCERTAIN_REGULATION_VERSION;
@@ -550,6 +550,52 @@ export default function AcademicMaterialsView({
                   ))}
                 </div>
               </section>
+
+              {/* Canonical Tech Docs Mapped to This Subject (Zero Duplication!) */}
+              {(canonicalTechDocs.length > 0 || externalResources.length > 0) && (
+                <section className="ed-card p-6 space-y-4">
+                  {canonicalTechDocs.length > 0 && (
+                    <div>
+                      <div className="ed-eyebrow text-[var(--ed-green)]">CONNECTED CANONICAL TECH DOCS ({canonicalTechDocs.length})</div>
+                      <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        {canonicalTechDocs.map((doc) => (
+                          <button
+                            key={doc.slug}
+                            type="button"
+                            onClick={() => onOpenDoc(doc.technology_slug, doc.slug)}
+                            className="flex cursor-pointer items-center justify-between gap-2 rounded-[6px] border border-[var(--ed-border)] bg-[var(--ed-bg)] px-3.5 py-2.5 text-left hover:border-[var(--ed-green)]"
+                          >
+                            <div className="min-w-0">
+                              <div className="truncate text-[13.5px] font-semibold text-[var(--ed-text)]">{doc.title}</div>
+                              <div className="font-mono text-[10.5px] text-[var(--ed-text-muted)]">{doc.technology_name} • {doc.estimated_minutes} min</div>
+                            </div>
+                            <span className="shrink-0 font-mono text-[10.5px] font-bold text-[var(--ed-green)]">{doc.level}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {externalResources.length > 0 && (
+                    <div className="border-t border-[var(--ed-border)] pt-3">
+                      <div className="font-mono text-[10.5px] font-bold text-[var(--ed-text-muted)]">VERIFIED EXTERNAL REFERENCES</div>
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {externalResources.map((er) => (
+                          <a
+                            key={er.id}
+                            href={er.canonical_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded border border-[var(--ed-border)] bg-[var(--ed-bg)] px-2.5 py-1 text-[11.5px] text-[var(--ed-text-secondary)] hover:border-[var(--ed-green)] hover:text-[var(--ed-green)]"
+                          >
+                            <span>{er.title}</span>
+                            <ExternalLink className="h-3 w-3" />
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </section>
+              )}
 
               {/* Linked Coding Problems */}
               {relatedProblems.length > 0 && (

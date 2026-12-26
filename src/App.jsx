@@ -428,7 +428,7 @@ export default function App() {
               initialSubjectId={routeParams.subjectId || null}
               initialSemNumber={routeParams.semNumber || null}
               onOpenProblem={(slug) => handleNavigate({ portal: 'coding', problemSlug: slug })}
-              onOpenDoc={(slug) => handleNavigate({ portal: 'docs', techSlug: slug })}
+              onOpenDoc={(techSlug, docTopicSlug = null) => handleNavigate({ portal: 'docs', techSlug, docTopicSlug })}
               onOpenInterviewTopic={(topic) => handleNavigate({ portal: 'interview', topic })}
               onRequireAuth={() => setAuthOpen(true)}
               onToast={triggerToast}
@@ -441,6 +441,7 @@ export default function App() {
               initialTechSlug={routeParams.techSlug || 'lang-python'}
               initialTopicSlug={routeParams.docTopicSlug || null}
               onOpenProblem={(slug) => handleNavigate({ portal: 'coding', problemSlug: slug })}
+              onOpenSubject={(subjectId, semNumber) => handleNavigate({ portal: 'academic', subjectId, semNumber })}
               onRequireAuth={() => setAuthOpen(true)}
               onToast={triggerToast}
             />
