@@ -1,5 +1,6 @@
 import { SQL_INTERVIEW_QUESTIONS } from './sqlInterviewData';
 import { DRIVE_ALL_QUESTIONS } from './driveQuestionsAll';
+import { FRESHER_INTERVIEW_BANK } from './fresherInterviewBank';
 
 export const TECH_DOCS_DATA = [
   {
@@ -1057,6 +1058,7 @@ export const INTERVIEW_QUESTIONS_BANK = [
       'Ask role-specific questions that show engineering curiosity: 1) "What does a typical sprint or on-call rotation look like for a new grad on your team?" 2) "What is the biggest technical bottleneck the team is solving over the next 6 months?" 3) "How do you measure success in the first 90 days?"',
     followUp: 'Why should you avoid asking questions easily answered on the company’s homepage?',
   },
+  ...FRESHER_INTERVIEW_BANK,
   ...SQL_INTERVIEW_QUESTIONS,
   ...DRIVE_ALL_QUESTIONS,
 ];

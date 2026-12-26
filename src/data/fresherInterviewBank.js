@@ -1,0 +1,1888 @@
+// Comprehensive Fresher & Tier-2 / Tier-3 Campus Placement Interview Q&A Bank
+// Covers OS, CN, DBMS, OOP, DSA, System Design, Web Dev, HR / Behavioral, and Python
+
+export const FRESHER_INTERVIEW_BANK = [
+  // =========================================================================
+  // OPERATING SYSTEMS (OS) — 35 Fresher & Campus Placement Questions
+  // =========================================================================
+  {
+    id: 'iq-fresh-os-1',
+    topic: 'OS',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'Wipro', 'Cognizant'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What is the difference between a Program and a Process, and what does a PCB store?',
+    shortAnswer:
+      'A Program is a passive executable file stored on disk, whereas a Process is an active program loaded into RAM and executing. Every process is tracked by the OS using a Process Control Block (PCB), which stores its Process ID (PID), current state, Program Counter, CPU registers, memory limits/page table pointer, and open file descriptors.',
+    followUp: 'What happens to the PCB when a process terminates?',
+  },
+  {
+    id: 'iq-fresh-os-2',
+    topic: 'OS',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Accenture', 'Capgemini', 'Amazon'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Explain the 5-state Process Lifecycle (New, Ready, Running, Waiting, Terminated).',
+    shortAnswer:
+      '1) New: process is being created. 2) Ready: loaded in RAM, waiting for CPU assignment. 3) Running: instructions are executing on the CPU. 4) Waiting/Blocked: paused for an I/O operation or event (like disk read or mutex). 5) Terminated: execution finished and OS reclaims its PCB and memory.',
+    followUp: 'Can a process transition directly from Waiting to Running?',
+  },
+  {
+    id: 'iq-fresh-os-3',
+    topic: 'OS',
+    difficulty: 'Core',
+    companies: ['Infosys SP', 'TCS Prime', 'Wipro'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Compare Long-Term, Short-Term, and Medium-Term Schedulers.',
+    shortAnswer:
+      'Long-Term Scheduler (Job Scheduler) selects programs from disk to load into RAM and controls the degree of multiprogramming. Short-Term Scheduler (CPU Scheduler) picks one Ready process from RAM to run on the CPU every few milliseconds. Medium-Term Scheduler swaps processes out of RAM to disk (and back) to free memory and reduce multiprogramming.',
+    followUp: 'Which scheduler runs most frequently and must be the fastest?',
+  },
+  {
+    id: 'iq-fresh-os-4',
+    topic: 'OS',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Cognizant', 'Accenture', 'Microsoft'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What is the difference between Preemptive and Non-Preemptive CPU Scheduling?',
+    shortAnswer:
+      'In Non-Preemptive scheduling (e.g., FCFS, non-preemptive SJF), once a process gets the CPU it keeps it until it finishes or blocks for I/O. In Preemptive scheduling (e.g., Round Robin, SRTF), the OS can interrupt a running process mid-execution (via timer interrupt or higher-priority arrival) to give the CPU to another process.',
+    followUp: 'Which type is better for interactive desktop/mobile systems and why?',
+  },
+  {
+    id: 'iq-fresh-os-5',
+    topic: 'OS',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'Amazon'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Explain FCFS, SJF, SRTF, and Round Robin scheduling algorithms.',
+    shortAnswer:
+      'FCFS runs processes in arrival order (simple, suffers from Convoy Effect). SJF picks the shortest burst time next (minimum average waiting time, can cause starvation). SRTF is the preemptive version of SJF. Round Robin gives each process a fixed time quantum in cyclic order (fair, great response time for time-sharing systems).',
+    followUp: 'What happens in Round Robin if the time quantum is too large vs too small?',
+  },
+  {
+    id: 'iq-fresh-os-6',
+    topic: 'OS',
+    difficulty: 'Core',
+    companies: ['Wipro', 'TCS Prime', 'Capgemini'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What is the Convoy Effect in OS scheduling?',
+    shortAnswer:
+      'The Convoy Effect occurs in FCFS scheduling when a single long CPU-bound process holds the CPU while many short I/O-bound processes wait behind it in the Ready queue. This drastically increases average waiting time and lowers overall CPU and I/O device utilization.',
+    followUp: 'Which scheduling algorithm eliminates the Convoy Effect?',
+  },
+  {
+    id: 'iq-fresh-os-7',
+    topic: 'OS',
+    difficulty: 'Core',
+    companies: ['Infosys SP', 'Accenture', 'Amazon'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What is Starvation in OS, and how does Aging solve it?',
+    shortAnswer:
+      'Starvation (indefinite blocking) occurs when a low-priority process waits forever in the Ready queue because higher-priority processes keep arriving (common in Priority Scheduling and SJF). Aging solves this by gradually increasing the priority of waiting processes the longer they stay in the Ready queue.',
+    followUp: 'Is Starvation the same as Deadlock? Explain the difference.',
+  },
+  {
+    id: 'iq-fresh-os-8',
+    topic: 'OS',
+    difficulty: 'Medium',
+    companies: ['Amazon', 'Microsoft', 'TCS Prime'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What is Context Switching, and why is it considered pure overhead?',
+    shortAnswer:
+      'Context Switching is the mechanism where the OS saves the CPU state (registers, Program Counter, stack pointer) of the currently running process into its PCB and loads the saved state of the next process from its PCB. During this switch, the CPU does no useful user work, making it pure latency overhead.',
+    followUp: 'How do hardware register sets or threads reduce context switch overhead?',
+  },
+  {
+    id: 'iq-fresh-os-9',
+    topic: 'OS',
+    difficulty: 'Medium',
+    companies: ['Amazon', 'NVIDIA', 'Infosys SP'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What does `fork()` do in Linux/UNIX, and how does it differ from `exec()`?',
+    shortAnswer:
+      '`fork()` creates a new child process by duplicating the calling parent process; it returns `0` to the child, the child PID (>0) to the parent, and `-1` on failure. `exec()` replaces the current process memory image with a brand-new program without creating a new PID.',
+    followUp: 'If a program calls `fork()` 3 times in a row without conditions, how many total processes exist?',
+  },
+  {
+    id: 'iq-fresh-os-10',
+    topic: 'OS',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Cognizant', 'NVIDIA'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Differentiate between Zombie Process, Orphan Process, and Daemon Process.',
+    shortAnswer:
+      'A Zombie process has finished execution (`exit()`), but its entry remains in the process table because the parent has not called `wait()` to read its exit status. An Orphan process is a running child whose parent terminated early (adopted by `init`/PID 1). A Daemon is a background service process running detached from any terminal.',
+    followUp: 'Why can too many Zombie processes be dangerous even though they use no CPU?',
+  },
+  {
+    id: 'iq-fresh-os-11',
+    topic: 'OS',
+    difficulty: 'Core',
+    companies: ['Microsoft', 'TCS Prime', 'Wipro'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What is the difference between User Mode and Kernel Mode, and what is a System Call?',
+    shortAnswer:
+      'User Mode restricts applications from directly accessing hardware or other processes’ memory (CPU privilege ring 3). Kernel Mode gives the OS unrestricted access to hardware and privileged instructions (ring 0). A System Call (e.g., `read`, `write`, `fork`) is the controlled software trap interface user programs use to request OS services.',
+    followUp: 'What happens if a user-mode program tries to execute a privileged instruction directly?',
+  },
+  {
+    id: 'iq-fresh-os-12',
+    topic: 'OS',
+    difficulty: 'Medium',
+    companies: ['NVIDIA', 'Microsoft', 'Amazon'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Compare Hardware Interrupts vs Software Interrupts (Traps/Exceptions).',
+    shortAnswer:
+      'A Hardware Interrupt is an asynchronous signal sent by external devices (keyboard, disk controller, timer) to notify the CPU of an event. A Trap (Software Interrupt/Exception) is synchronous and triggered by the executing instruction itself—either intentionally via a System Call or due to an error like divide-by-zero or Page Fault.',
+    followUp: 'How does the CPU know which handler function to run for a given interrupt number?',
+  },
+  {
+    id: 'iq-fresh-os-13',
+    topic: 'OS',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'Accenture', 'Capgemini'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Differentiate between Multiprogramming, Multitasking, Multiprocessing, and Multithreading.',
+    shortAnswer:
+      'Multiprogramming keeps multiple jobs in RAM so CPU stays busy when one waits for I/O. Multitasking (Time-Sharing) rapidly switches a single CPU among tasks for responsiveness. Multiprocessing uses 2+ physical CPUs/cores in parallel. Multithreading runs multiple lightweight execution paths inside a single process.',
+    followUp: 'Can you achieve true parallelism on a single-core CPU?',
+  },
+  {
+    id: 'iq-fresh-os-14',
+    topic: 'OS',
+    difficulty: 'Medium',
+    companies: ['Amazon', 'Microsoft', 'JP Morgan'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Compare User-Level Threads (ULT) vs Kernel-Level Threads (KLT).',
+    shortAnswer:
+      'User-Level Threads are managed by a user-space library without kernel awareness—switching is ultra-fast (no mode switch), but if one ULT blocks on a system call, the entire process blocks and it cannot use multiple cores. Kernel-Level Threads are managed by the OS—slower to switch, but can run on multiple cores and block independently.',
+    followUp: 'What is the Many-to-One vs One-to-One threading model?',
+  },
+  {
+    id: 'iq-fresh-os-15',
+    topic: 'OS',
+    difficulty: 'Medium',
+    companies: ['Amazon', 'Razorpay', 'TCS Prime'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What is Inter-Process Communication (IPC)? Compare Shared Memory vs Message Passing.',
+    shortAnswer:
+      'IPC allows separate processes to exchange data and synchronize. Shared Memory maps a common RAM region into both processes’ address spaces (fastest after setup, requires manual synchronization like semaphores). Message Passing uses OS syscalls like Pipes, Message Queues, or Sockets (easier/safer across networks, higher syscall copy overhead).',
+    followUp: 'Why is Shared Memory faster than Pipes for large data transfers?',
+  },
+  {
+    id: 'iq-fresh-os-16',
+    topic: 'OS',
+    difficulty: 'Core',
+    companies: ['Infosys SP', 'Amazon', 'Microsoft'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What is a Race Condition and what 3 requirements must a Critical Section solution satisfy?',
+    shortAnswer:
+      'A Race Condition happens when two or more threads/processes access and modify shared data concurrently, making the final result depend on execution order. Any valid Critical Section solution must guarantee: 1) Mutual Exclusion (only one inside at a time), 2) Progress (no deadlock when deciding who enters next), and 3) Bounded Waiting (no starvation).',
+    followUp: 'Give a real-world example of a race condition in a banking or ticket-booking app.',
+  },
+  {
+    id: 'iq-fresh-os-17',
+    topic: 'OS',
+    difficulty: 'Core',
+    companies: ['Amazon', 'Microsoft', 'TCS Prime', 'JP Morgan'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What is the exact difference between a Mutex and a Semaphore?',
+    shortAnswer:
+      'A Mutex (Mutual Exclusion lock) has strict ownership: only the thread that locked it can unlock it, protecting a single resource/critical section. A Semaphore is a signaling counter (`wait()`/`signal()`): a Counting Semaphore manages N identical resources, and any thread can signal a semaphore even if another thread called `wait()`.',
+    followUp: 'Can a Binary Semaphore always replace a Mutex? Why is ownership important?',
+  },
+  {
+    id: 'iq-fresh-os-18',
+    topic: 'OS',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'Wipro', 'Amazon'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What is Deadlock, and what are the 4 necessary (Coffman) conditions for it?',
+    shortAnswer:
+      'Deadlock is a state where two or more processes are permanently blocked, each waiting for a resource held by another. All 4 Coffman conditions must hold simultaneously: 1) Mutual Exclusion, 2) Hold and Wait, 3) No Preemption, and 4) Circular Wait.',
+    followUp: 'How do you break Circular Wait in real backend code?',
+  },
+  {
+    id: 'iq-fresh-os-19',
+    topic: 'OS',
+    difficulty: 'Medium',
+    companies: ['TCS Prime', 'Infosys SP', 'Accenture'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Compare Deadlock Prevention, Deadlock Avoidance (Banker’s Algorithm), and Detection.',
+    shortAnswer:
+      'Prevention designs the system so at least one of the 4 Coffman conditions can never occur (e.g., imposing strict lock ordering breaks Circular Wait). Avoidance checks every resource request dynamically (e.g., Banker’s Algorithm) to ensure the system stays in a Safe State. Detection lets deadlocks happen, runs a wait-for-graph cycle check, and recovers by killing or preempting a victim process.',
+    followUp: 'Why do general-purpose OSes like Linux and Windows mostly ignore deadlocks (Ostrich Algorithm)?',
+  },
+  {
+    id: 'iq-fresh-os-20',
+    topic: 'OS',
+    difficulty: 'Medium',
+    companies: ['Microsoft', 'Amazon', 'Razorpay'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Explain the Producer-Consumer Problem and how Semaphores solve it.',
+    shortAnswer:
+      'A Producer writes items into a fixed-size bounded buffer while a Consumer removes them. Three semaphores solve it safely: `mutex` (initialized to 1) for mutual exclusion on the buffer, `empty` (initialized to N) counting free slots, and `full` (initialized to 0) counting available items. Producer waits on `empty` then `mutex`; Consumer waits on `full` then `mutex`.',
+    followUp: 'What happens if you swap the order of `wait(empty)` and `wait(mutex)`?',
+  },
+  {
+    id: 'iq-fresh-os-21',
+    topic: 'OS',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Wipro', 'Cognizant'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Differentiate between Logical (Virtual) Address and Physical Address, and the role of the MMU.',
+    shortAnswer:
+      'A Logical Address is generated by the CPU during program execution (its own isolated address space starting at 0). A Physical Address is the actual location in RAM hardware chips. The Memory Management Unit (MMU) translates logical addresses to physical addresses at runtime using the process’s Page Table.',
+    followUp: 'Why is virtual address isolation critical for security?',
+  },
+  {
+    id: 'iq-fresh-os-22',
+    topic: 'OS',
+    difficulty: 'Core',
+    companies: ['Infosys SP', 'TCS Prime', 'Capgemini'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Compare First Fit, Best Fit, and Worst Fit memory allocation strategies.',
+    shortAnswer:
+      'First Fit allocates the first free memory block large enough (fastest). Best Fit scans all blocks to pick the smallest sufficient hole (leaves tiny unusable fragments). Worst Fit picks the largest available hole (leaves bigger leftover holes, but breaks large contiguous blocks needed later).',
+    followUp: 'Which strategy suffers most from external fragmentation over time?',
+  },
+  {
+    id: 'iq-fresh-os-23',
+    topic: 'OS',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'Accenture', 'Amazon'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What is the difference between Internal Fragmentation and External Fragmentation?',
+    shortAnswer:
+      'Internal Fragmentation is wasted space *inside* an allocated fixed-size block/page when a process needs less than the full block (e.g., 3KB allocated in a 4KB page wastes 1KB). External Fragmentation happens when enough total free RAM exists, but it is split into small non-contiguous holes so a large contiguous request fails.',
+    followUp: 'How does Paging eliminate External Fragmentation?',
+  },
+  {
+    id: 'iq-fresh-os-24',
+    topic: 'OS',
+    difficulty: 'Core',
+    companies: ['Amazon', 'Microsoft', 'TCS Prime'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Compare Paging vs Segmentation in OS memory management.',
+    shortAnswer:
+      'Paging divides logical memory into fixed-size Pages and physical RAM into equal-size Frames—eliminating external fragmentation and simplifying swapping, though it is invisible to the programmer. Segmentation divides memory into variable-size logical units (Code, Stack, Heap) matching program structure—allows segment-level protection/sharing, but suffers from external fragmentation.',
+    followUp: 'What is Segmented Paging used in x86 architectures?',
+  },
+  {
+    id: 'iq-fresh-os-25',
+    topic: 'OS',
+    difficulty: 'Medium',
+    companies: ['Amazon', 'NVIDIA', 'Microsoft'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What is Demand Paging and Copy-on-Write (CoW)?',
+    shortAnswer:
+      'Demand Paging loads pages into RAM lazily only when they are actually accessed (triggering a page fault on first use), speeding up process startup and saving RAM. Copy-on-Write lets a `fork()` child share the parent’s read-only physical pages initially and only duplicates a page in RAM if either process writes to it.',
+    followUp: 'Why does CoW make `fork()` followed by `exec()` very fast?',
+  },
+  {
+    id: 'iq-fresh-os-26',
+    topic: 'OS',
+    difficulty: 'Medium',
+    companies: ['TCS Prime', 'Infosys SP', 'Amazon'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Compare FIFO, Optimal, and LRU Page Replacement algorithms, and explain Belady’s Anomaly.',
+    shortAnswer:
+      'FIFO evicts the oldest loaded page (simple, can evict heavily used pages). Optimal evicts the page not needed for the longest time in the future (theoretical benchmark). LRU evicts the least recently used page (practical approximation of Optimal). Belady’s Anomaly is the counter-intuitive phenomenon in FIFO where giving a process *more* RAM frames actually increases page faults.',
+    followUp: 'Does LRU ever suffer from Belady’s Anomaly? (No, it is a stack algorithm.)',
+  },
+  {
+    id: 'iq-fresh-os-27',
+    topic: 'OS',
+    difficulty: 'Core',
+    companies: ['Wipro', 'Cognizant', 'TCS Prime'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What is the difference between Spooling, Buffering, and Caching?',
+    shortAnswer:
+      'Buffering uses a small temporary RAM area to handle speed mismatches between producer/consumer devices. Spooling (Simultaneous Peripheral Operations On-Line) queues entire jobs on disk (e.g., print spooler) so slow devices process jobs sequentially without blocking apps. Caching keeps a fast copy of frequently accessed data closer to the CPU.',
+    followUp: 'Why does a printer use Spooling instead of just a tiny hardware buffer?',
+  },
+  {
+    id: 'iq-fresh-os-28',
+    topic: 'OS',
+    difficulty: 'Core',
+    companies: ['Infosys SP', 'TCS Prime', 'Accenture'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Explain Disk Scheduling algorithms: FCFS, SSTF, SCAN (Elevator), and C-SCAN.',
+    shortAnswer:
+      'FCFS services disk I/O requests in arrival order (fair, high seek time). SSTF picks the request closest to the current head (low seek time, can starve outer tracks). SCAN sweeps the head back and forth across the disk like an elevator. C-SCAN sweeps in one direction only and jumps back to the start, giving more uniform wait times.',
+    followUp: 'How does LOOK differ from SCAN?',
+  },
+  {
+    id: 'iq-fresh-os-29',
+    topic: 'OS',
+    difficulty: 'Medium',
+    companies: ['Amazon', 'JP Morgan', 'TCS Prime'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Compare RAID 0, RAID 1, RAID 5, and RAID 10.',
+    shortAnswer:
+      'RAID 0 stripes data across disks for max speed, zero redundancy. RAID 1 mirrors data identically across two disks (high fault tolerance, 50% capacity). RAID 5 stripes data + distributed parity across 3+ disks (survives 1 disk failure). RAID 10 combines mirroring + striping (high speed and redundancy, 50% capacity).',
+    followUp: 'Why is RAID not a replacement for off-site backups?',
+  },
+  {
+    id: 'iq-fresh-os-30',
+    topic: 'OS',
+    difficulty: 'Medium',
+    companies: ['Microsoft', 'NVIDIA', 'Amazon'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Compare Monolithic Kernel vs Microkernel architectures.',
+    shortAnswer:
+      'A Monolithic Kernel (e.g., Linux) runs scheduling, memory, file systems, and device drivers in a single kernel address space—very fast IPC, but a driver bug can crash the entire OS. A Microkernel (e.g., QNX, seL4) keeps only minimal IPC/scheduling in kernel mode and runs drivers/FS in user space—higher isolation/reliability, slightly slower IPC.',
+    followUp: 'What is a Hybrid Kernel (used by Windows NT and macOS XNU)?',
+  },
+  {
+    id: 'iq-fresh-os-31',
+    topic: 'OS',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'Wipro', 'Cognizant'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What is Virtual Memory, and how does it let you run a 16GB game on 8GB RAM?',
+    shortAnswer:
+      'Virtual Memory gives each process the illusion of a huge, contiguous private address space backed by RAM + Disk Swap. Only the active working-set pages need to sit in physical RAM frames at any moment; inactive pages stay on disk and are swapped in on demand.',
+    followUp: 'What happens if the active working set of all running apps exceeds physical RAM?',
+  },
+  {
+    id: 'iq-fresh-os-32',
+    topic: 'OS',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Accenture', 'Infosys SP'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Explain Static Linking vs Dynamic Linking (`.a`/`.lib` vs `.so`/`.dll`).',
+    shortAnswer:
+      'Static Linking copies library code directly into your final executable at compile time (larger binary, no external dependency issues, faster startup). Dynamic Linking references shared libraries loaded at runtime into RAM and shared across processes (smaller binaries, easy security patching without recompiling apps).',
+    followUp: 'What is "DLL Hell" and how do containers/virtualenvs solve it?',
+  },
+  {
+    id: 'iq-fresh-os-33',
+    topic: 'OS',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Cognizant', 'Accenture', 'Amazon'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What essential Linux commands should a fresher know for debugging and permissions?',
+    shortAnswer:
+      '`ps aux` / `top` (inspect running processes & CPU/RAM), `kill -9 <pid>` (force-stop a process), `chmod 755 file` (change rwx permissions), `grep -rn "pattern" .` (search text in files), `df -h` / `free -h` (check disk & RAM), and `tail -f app.log` (stream live logs).',
+    followUp: 'What does `chmod 755` mean in terms of owner, group, and others?',
+  },
+  {
+    id: 'iq-fresh-os-34',
+    topic: 'OS',
+    difficulty: 'Medium',
+    companies: ['Microsoft', 'Amazon', 'NVIDIA'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What is the Dining Philosophers Problem, and how do you avoid deadlock in it?',
+    shortAnswer:
+      'Five philosophers sit around a table with one chopstick between each pair and need both adjacent chopsticks to eat. If all pick up their left chopstick simultaneously, Circular Wait deadlocks them. Fix: break symmetry (e.g., odd philosophers pick left first, even pick right first) or allow at most 4 philosophers at the table.',
+    followUp: 'How can a solution be deadlock-free yet still cause starvation?',
+  },
+  {
+    id: 'iq-fresh-os-35',
+    topic: 'OS',
+    difficulty: 'Core',
+    companies: ['Wipro', 'TCS Prime', 'Capgemini'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What is a Bootstrap Program (BIOS/UEFI + Bootloader) in OS startup?',
+    shortAnswer:
+      'When power turns on, firmware (BIOS/UEFI) stored in ROM/flash runs POST (Power-On Self-Test) to check hardware, then loads the Bootloader (e.g., GRUB) from the boot sector/EFI partition. The Bootloader loads the OS kernel into RAM and hands over control to initialize drivers and PID 1 (`systemd`/`init`).',
+    followUp: 'What is the difference between MBR and GPT partitioning?',
+  },
+
+  // =========================================================================
+  // COMPUTER NETWORKS (CN) — 18 Fresher & Campus Placement Questions
+  // =========================================================================
+  {
+    id: 'iq-fresh-cn-1',
+    topic: 'CN',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'Wipro', 'Cognizant'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Name the 7 layers of the OSI Model vs 4 layers of TCP/IP with key protocols.',
+    shortAnswer:
+      'OSI (top to bottom): 7-Application (HTTP, DNS, SMTP), 6-Presentation (TLS/SSL, JPEG), 5-Session (RPC, NetBIOS), 4-Transport (TCP, UDP), 3-Network (IP, ICMP, Router), 2-Data Link (Ethernet, MAC, Switch), 1-Physical (Cables, Hub, Bits). TCP/IP merges 5–7 into Application and 1–2 into Network Access.',
+    followUp: 'At which OSI layer do a Switch and a Router operate?',
+  },
+  {
+    id: 'iq-fresh-cn-2',
+    topic: 'CN',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Accenture', 'Capgemini'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Compare Hub, Switch, Router, and Gateway.',
+    shortAnswer:
+      'A Hub (Layer 1) broadcasts incoming bits to all ports (high collisions). A Switch (Layer 2) learns MAC addresses and forwards frames only to the target port. A Router (Layer 3) connects different IP networks and routes packets using IP routing tables. A Gateway translates between different protocols or acts as the exit point of a LAN.',
+    followUp: 'Why does a Switch reduce collision domains compared to a Hub?',
+  },
+  {
+    id: 'iq-fresh-cn-3',
+    topic: 'CN',
+    difficulty: 'Core',
+    companies: ['Amazon', 'TCS Prime', 'Infosys SP', 'JP Morgan'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Compare TCP vs UDP with real-world examples.',
+    shortAnswer:
+      'TCP is connection-oriented, reliable (ACKs, retransmissions, ordered delivery, congestion control) with a 20-byte header—used for HTTP/HTTPS, SSH, email, file transfers. UDP is connectionless, unordered, best-effort with an 8-byte header and ultra-low latency—used for DNS, live video streaming, VoIP, and online gaming.',
+    followUp: 'Why does DNS mostly use UDP, and when does it fall back to TCP?',
+  },
+  {
+    id: 'iq-fresh-cn-4',
+    topic: 'CN',
+    difficulty: 'Medium',
+    companies: ['Amazon', 'Microsoft', 'Razorpay'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Explain the TCP 3-Way Handshake and 4-Way Connection Teardown (`TIME_WAIT`).',
+    shortAnswer:
+      'Handshake: Client sends `SYN(seq=x)`, Server replies `SYN-ACK(seq=y, ack=x+1)`, Client sends `ACK(ack=y+1)` to synchronize sequence numbers in both directions. Teardown uses 4 steps (`FIN -> ACK -> FIN -> ACK`) because TCP is full-duplex. The active closer waits in `TIME_WAIT` (2*MSL) to ensure the final ACK arrives and delayed packets expire.',
+    followUp: 'What is a SYN Flood attack, and how do SYN cookies mitigate it?',
+  },
+  {
+    id: 'iq-fresh-cn-5',
+    topic: 'CN',
+    difficulty: 'Medium',
+    companies: ['Amazon', 'Microsoft', 'TCS Prime'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What is the difference between Flow Control and Congestion Control in TCP?',
+    shortAnswer:
+      'Flow Control prevents a fast sender from overwhelming a slow *receiver* using the receiver’s advertised Sliding Window (`rwnd`). Congestion Control prevents senders from overwhelming the *network routers* using Congestion Window (`cwnd`), Slow Start, Congestion Avoidance (AIMD), and Fast Retransmit.',
+    followUp: 'How does TCP decide the effective sending window (`min(rwnd, cwnd)`)?',
+  },
+  {
+    id: 'iq-fresh-cn-6',
+    topic: 'CN',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'Wipro'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Compare IPv4 vs IPv6 and list the Private IPv4 address ranges.',
+    shortAnswer:
+      'IPv4 uses 32-bit addresses (~4.3 billion, dotted-decimal like `192.168.1.1`). IPv6 uses 128-bit addresses (`3.4×10^38`, hexadecimal colon-separated) with built-in IPsec and no NAT needed. Private IPv4 ranges (RFC 1918): `10.0.0.0/8`, `172.16.0.0/12`, and `192.168.0.0/16`; `127.0.0.1` is loopback (`localhost`).',
+    followUp: 'Why can two different homes both use `192.168.1.10` without conflicting on the internet?',
+  },
+  {
+    id: 'iq-fresh-cn-7',
+    topic: 'CN',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Cognizant', 'Accenture'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What is Subnetting and CIDR notation (e.g., `/24` or `/26`)?',
+    shortAnswer:
+      'Subnetting divides a large IP network into smaller sub-networks to reduce broadcast traffic and conserve IPs. CIDR (`/n`) specifies how many leading bits form the Network ID vs Host ID. For example, `/24` (`255.255.255.0`) leaves 8 host bits (`2^8 - 2 = 254` usable hosts); `/26` leaves 6 host bits (`62` usable hosts).',
+    followUp: 'Why do we subtract 2 from `2^h` when counting usable host IPs?',
+  },
+  {
+    id: 'iq-fresh-cn-8',
+    topic: 'CN',
+    difficulty: 'Core',
+    companies: ['Wipro', 'TCS Prime', 'Infosys SP'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Explain NAT (Network Address Translation) and PAT.',
+    shortAnswer:
+      'NAT translates private LAN IP addresses into a public IP address at the router so internal devices can access the internet. PAT (Port Address Translation / NAT Overload) maps thousands of private `IP:Port` pairs to a single public IP using distinct source ports.',
+    followUp: 'How does your home router know which laptop should receive an incoming webpage response?',
+  },
+  {
+    id: 'iq-fresh-cn-9',
+    topic: 'CN',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Capgemini', 'Accenture'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'How does DHCP assign IP addresses automatically (DORA process)?',
+    shortAnswer:
+      'DHCP uses 4 UDP steps (DORA): 1) **D**iscover: client broadcasts looking for a DHCP server. 2) **O**ffer: server offers an available IP + lease time. 3) **R**equest: client broadcasts acceptance of the offered IP. 4) **A**cknowledge: server confirms the lease along with subnet mask, default gateway, and DNS server.',
+    followUp: 'What happens when a DHCP lease expires while a device is still connected?',
+  },
+  {
+    id: 'iq-fresh-cn-10',
+    topic: 'CN',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'Amazon'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What is ARP (Address Resolution Protocol) and why is it needed?',
+    shortAnswer:
+      'ARP maps a known Layer-3 IPv4 address on the local LAN to its Layer-2 physical MAC address. A host broadcasts an ARP Request ("Who has IP X?"), and the owner replies with its MAC address, which is cached in the local ARP table.',
+    followUp: 'What happens if the destination IP is outside your local subnet?',
+  },
+  {
+    id: 'iq-fresh-cn-11',
+    topic: 'CN',
+    difficulty: 'Core',
+    companies: ['Amazon', 'TCS Prime', 'JP Morgan'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Explain DNS Resolution and common DNS record types (A, AAAA, CNAME, MX).',
+    shortAnswer:
+      'DNS translates domain names to IP addresses via a hierarchy: Browser/OS cache -> Recursive Resolver -> Root Server -> TLD Server (`.com`) -> Authoritative Nameserver. Common records: `A` (IPv4), `AAAA` (IPv6), `CNAME` (alias to another domain), `MX` (mail server), and `TXT` (verification/SPF).',
+    followUp: 'What is the difference between Iterative and Recursive DNS queries?',
+  },
+  {
+    id: 'iq-fresh-cn-12',
+    topic: 'CN',
+    difficulty: 'Core',
+    companies: ['Amazon', 'Razorpay', 'TCS Prime', 'Infosys SP'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'How does HTTPS (TLS) secure data? Why does it use both asymmetric and symmetric encryption?',
+    shortAnswer:
+      'HTTPS runs HTTP inside a TLS-encrypted tunnel (port 443). During the TLS handshake, the server proves identity via an X.509 certificate and uses **asymmetric** cryptography (RSA/ECDHE) to securely agree on a shared session key. Then both sides switch to fast **symmetric** encryption (AES-GCM) for all bulk HTTP data.',
+    followUp: 'Why not use asymmetric encryption for the entire HTTP payload?',
+  },
+  {
+    id: 'iq-fresh-cn-13',
+    topic: 'CN',
+    difficulty: 'Medium',
+    companies: ['Razorpay', 'Atlassian', 'Amazon'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Compare HTTP/1.1 vs HTTP/2 vs HTTP/3.',
+    shortAnswer:
+      'HTTP/1.1 is text-based and processes one request per TCP connection at a time (pipelining suffers from head-of-line blocking). HTTP/2 uses binary framing, header compression (HPACK), and multiplexing over a single TCP connection. HTTP/3 runs over QUIC (UDP) to eliminate TCP-level head-of-line blocking and speed up connection setup.',
+    followUp: 'Why did HTTP/2 still suffer from TCP head-of-line blocking on lossy Wi-Fi?',
+  },
+  {
+    id: 'iq-fresh-cn-14',
+    topic: 'CN',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Wipro', 'Cognizant'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Differentiate between MAC Address, IP Address, and Port Number.',
+    shortAnswer:
+      'A MAC Address (48-bit hex, Layer 2) uniquely identifies a physical network interface card within a local LAN. An IP Address (Layer 3) identifies a host’s logical location across networks for routing. A Port Number (16-bit, Layer 4, e.g., 80/443/5432) identifies the specific application/process on that host.',
+    followUp: 'Which well-known ports are used by HTTP, HTTPS, SSH, DNS, and PostgreSQL?',
+  },
+  {
+    id: 'iq-fresh-cn-15',
+    topic: 'CN',
+    difficulty: 'Core',
+    companies: ['Infosys SP', 'TCS Prime', 'Accenture'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Compare Unicast, Multicast, Broadcast, and Anycast.',
+    shortAnswer:
+      'Unicast is one-to-one communication (standard web browsing). Broadcast is one-to-all in a LAN subnet (ARP/DHCP Discover). Multicast is one-to-many subscribed hosts (IPTV/video conferencing). Anycast routes traffic from a sender to the topologically nearest node sharing the same IP (used by CDNs and DNS root servers).',
+    followUp: 'Does IPv6 still support Broadcast? (No, it uses Multicast instead.)',
+  },
+  {
+    id: 'iq-fresh-cn-16',
+    topic: 'CN',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Cognizant', 'Wipro'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'How do `ping` and `traceroute` work under the hood?',
+    shortAnswer:
+      '`ping` sends ICMP Echo Request packets and measures round-trip time (RTT) until ICMP Echo Reply arrives, verifying reachability. `traceroute` sends packets with incrementally increasing IP TTL values (`1, 2, 3...`); each router that decrements TTL to 0 returns an ICMP Time Exceeded message, revealing every hop along the path.',
+    followUp: 'Why might a server be reachable via browser even if `ping` times out?',
+  },
+  {
+    id: 'iq-fresh-cn-17',
+    topic: 'CN',
+    difficulty: 'Core',
+    companies: ['Accenture', 'Capgemini', 'TCS Prime'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Differentiate between a Firewall, a Proxy Server, and a VPN.',
+    shortAnswer:
+      'A Firewall filters incoming/outgoing traffic by IP, port, or protocol rules to block unauthorized access. A Proxy acts as an intermediary forwarding requests on behalf of clients (for caching, anonymity, or filtering). A VPN creates an encrypted tunnel over a public network so remote users appear inside a private network.',
+    followUp: 'What is a Stateful vs Stateless Firewall?',
+  },
+  {
+    id: 'iq-fresh-cn-18',
+    topic: 'CN',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'Amazon'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Compare Circuit Switching vs Packet Switching.',
+    shortAnswer:
+      'Circuit Switching reserves a dedicated physical path for the entire call duration (constant delay, wastes bandwidth during silence—e.g., traditional PSTN phone lines). Packet Switching breaks data into independent packets routed dynamically sharing links (high utilization, fault-tolerant, variable delay—used by the Internet).',
+    followUp: 'Why can packets of the same file arrive out of order in Packet Switching?',
+  },
+
+  // =========================================================================
+  // DBMS — 18 Fresher & Campus Placement Questions
+  // =========================================================================
+  {
+    id: 'iq-fresh-dbms-1',
+    topic: 'DBMS',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'Wipro', 'Cognizant'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What is the difference between a DBMS and an RDBMS?',
+    shortAnswer:
+      'A DBMS stores data as files or hierarchical/network structures without enforcing tabular relationships (e.g., XML/file systems). An RDBMS (MySQL, PostgreSQL, Oracle) stores data in normalized 2D tables (relations) with rows and columns, enforces Primary/Foreign Key constraints, supports SQL, and guarantees ACID transactions.',
+    followUp: 'What are E.F. Codd’s 12 Rules for RDBMS?',
+  },
+  {
+    id: 'iq-fresh-dbms-2',
+    topic: 'DBMS',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Capgemini', 'Accenture'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Explain the 3-Schema Architecture of DBMS and Data Independence.',
+    shortAnswer:
+      '1) External (View) Level: customized user views. 2) Conceptual (Logical) Level: overall tables, types, and constraints. 3) Internal (Physical) Level: disk storage, indexes, and files. Logical Data Independence lets you alter tables without breaking user views; Physical Data Independence lets you change indexes/storage without changing table schemas.',
+    followUp: 'Which is harder to achieve in practice: Logical or Physical Data Independence?',
+  },
+  {
+    id: 'iq-fresh-dbms-3',
+    topic: 'DBMS',
+    difficulty: 'Core',
+    companies: ['Infosys SP', 'TCS Prime', 'Wipro'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'In ER Modeling, what is a Weak Entity and what is Cardinality?',
+    shortAnswer:
+      'A Weak Entity cannot be uniquely identified by its own attributes alone and depends on a Strong (Owner) Entity via a partial key and identifying relationship (e.g., `Loan_Installment` depends on `Loan`; double rectangle in ER diagrams). Cardinality specifies the max relationship count: `1:1`, `1:N`, or `M:N`.',
+    followUp: 'How do you convert an `M:N` relationship into relational tables?',
+  },
+  {
+    id: 'iq-fresh-dbms-4',
+    topic: 'DBMS',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'Cognizant', 'Accenture'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Explain Super Key, Candidate Key, Primary Key, Alternate Key, and Foreign Key.',
+    shortAnswer:
+      'Super Key: any set of columns uniquely identifying a row. Candidate Key: minimal Super Key (no redundant columns). Primary Key: the one Candidate Key chosen as the main row identifier (`NOT NULL`, unique). Alternate Key: remaining Candidate Keys not chosen. Foreign Key: a column referencing a Primary/Unique Key in another table for referential integrity.',
+    followUp: 'Can a Primary Key contain `NULL`? Can a Foreign Key contain `NULL`?',
+  },
+  {
+    id: 'iq-fresh-dbms-5',
+    topic: 'DBMS',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'Amazon', 'JP Morgan'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Explain Normalization (1NF, 2NF, 3NF, BCNF) and why we normalize tables.',
+    shortAnswer:
+      'Normalization eliminates redundancy and Insertion/Update/Deletion anomalies. 1NF: atomic values (no repeating groups). 2NF: in 1NF + no partial dependency on part of a composite key. 3NF: in 2NF + no transitive dependency (`A -> B -> C` where B is non-prime). BCNF: every determinant `X -> Y` must have `X` as a Super Key.',
+    followUp: 'When would you intentionally Denormalize a table in production?',
+  },
+  {
+    id: 'iq-fresh-dbms-6',
+    topic: 'DBMS',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Wipro', 'Accenture', 'Razorpay'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Explain ACID properties with a concrete bank transfer example.',
+    shortAnswer:
+      'Transferring Rs. 500 from A to B: **Atomicity** (both debit A and credit B succeed, or neither does), **Consistency** (total money A+B stays conserved and constraints hold), **Isolation** (concurrent transfers don’t see half-done balances), **Durability** (once committed, power loss won’t erase the transfer thanks to WAL logs).',
+    followUp: 'Which ACID property is primarily enforced by Write-Ahead Logging (WAL)?',
+  },
+  {
+    id: 'iq-fresh-dbms-7',
+    topic: 'DBMS',
+    difficulty: 'Medium',
+    companies: ['Amazon', 'JP Morgan', 'Razorpay'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Explain Dirty Read, Non-Repeatable Read, and Phantom Read.',
+    shortAnswer:
+      'Dirty Read: Transaction T1 reads uncommitted data written by T2 which later rolls back. Non-Repeatable Read: T1 reads a row twice and sees different values because T2 updated and committed it in between. Phantom Read: T1 runs the same range `WHERE` query twice and sees new/deleted rows inserted by T2.',
+    followUp: 'Which SQL isolation level prevents all three phenomena?',
+  },
+  {
+    id: 'iq-fresh-dbms-8',
+    topic: 'DBMS',
+    difficulty: 'Medium',
+    companies: ['Amazon', 'Microsoft', 'JP Morgan'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Explain the 4 SQL Isolation Levels.',
+    shortAnswer:
+      'From weakest to strongest: 1) `READ UNCOMMITTED` (allows dirty reads), 2) `READ COMMITTED` (default in Postgres/Oracle; prevents dirty reads), 3) `REPEATABLE READ` (default in MySQL InnoDB; prevents dirty & non-repeatable reads), 4) `SERIALIZABLE` (strictest; prevents phantoms via range locks or SSI, lowest concurrency).',
+    followUp: 'How does MVCC (Multi-Version Concurrency Control) let readers not block writers?',
+  },
+  {
+    id: 'iq-fresh-dbms-9',
+    topic: 'DBMS',
+    difficulty: 'Medium',
+    companies: ['Infosys SP', 'TCS Prime', 'Amazon'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What is Two-Phase Locking (2PL) and Strict 2PL?',
+    shortAnswer:
+      '2PL guarantees conflict serializability using two phases: Growing Phase (transaction acquires locks, cannot release any) and Shrinking Phase (releases locks, cannot acquire any). Strict 2PL holds all exclusive (write) locks until the transaction commits or aborts, preventing cascading rollbacks.',
+    followUp: 'Does 2PL prevent deadlocks? (No, wait-for cycles can still occur.)',
+  },
+  {
+    id: 'iq-fresh-dbms-10',
+    topic: 'DBMS',
+    difficulty: 'Medium',
+    companies: ['Razorpay', 'Amazon', 'JP Morgan'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What is Write-Ahead Logging (WAL) and Checkpointing in DBMS recovery?',
+    shortAnswer:
+      'WAL mandates that every change must be flushed to a sequential append-only log on disk *before* modifying the actual data pages. If the DB crashes, it replays committed transactions (REDO) and reverts uncommitted ones (UNDO). Checkpointing periodically flushes dirty pages to disk so crash recovery doesn’t replay the entire history.',
+    followUp: 'Why is appending to a WAL much faster than updating random B+ Tree pages on disk?',
+  },
+  {
+    id: 'iq-fresh-dbms-11',
+    topic: 'DBMS',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'Amazon', 'JP Morgan'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Compare Clustered Index vs Non-Clustered Index.',
+    shortAnswer:
+      'A Clustered Index physically sorts and stores the actual table rows in the leaf nodes—so a table can have at most **one** clustered index (usually the Primary Key). A Non-Clustered Index stores a separate B+ Tree containing indexed column values + row pointers/PKs—a table can have many non-clustered indexes.',
+    followUp: 'What is a Covering Index, and why does it avoid a table lookup?',
+  },
+  {
+    id: 'iq-fresh-dbms-12',
+    topic: 'DBMS',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Cognizant', 'Accenture'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Compare a View vs a Materialized View.',
+    shortAnswer:
+      'A regular View is a saved virtual SQL query; it stores no data and re-executes the underlying query every time you select from it (always fresh, great for security/abstraction). A Materialized View physically caches the query results on disk for instant reads on heavy aggregations, requiring periodic `REFRESH`.',
+    followUp: 'Can you run `INSERT` or `UPDATE` directly on a View?',
+  },
+  {
+    id: 'iq-fresh-dbms-13',
+    topic: 'DBMS',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Wipro', 'Infosys SP'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Differentiate between Stored Procedures, User-Defined Functions, and Triggers.',
+    shortAnswer:
+      'A Function must return a value, cannot perform DML (`INSERT/UPDATE`) in most DBs, and can be called inside `SELECT`. A Stored Procedure executes precompiled SQL logic/transactions (`CALL`), may return 0 or more outputs. A Trigger fires automatically in response to `INSERT`, `UPDATE`, or `DELETE` events on a table.',
+    followUp: 'Why do modern teams often avoid heavy business logic inside Triggers?',
+  },
+  {
+    id: 'iq-fresh-dbms-14',
+    topic: 'DBMS',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'Wipro', 'Cognizant'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Explain `INNER JOIN`, `LEFT JOIN`, `RIGHT JOIN`, `FULL OUTER JOIN`, and `SELF JOIN`.',
+    shortAnswer:
+      '`INNER JOIN` returns only matching rows in both tables. `LEFT JOIN` returns all left rows + matching right rows (`NULL` if no match). `RIGHT JOIN` is the mirror. `FULL OUTER JOIN` returns all rows from both tables. `SELF JOIN` joins a table with itself (e.g., `employee.manager_id = manager.emp_id`).',
+    followUp: 'If Table A has 3 rows and Table B has 4 rows, how many rows does `CROSS JOIN` return?',
+  },
+  {
+    id: 'iq-fresh-dbms-15',
+    topic: 'DBMS',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Accenture', 'Capgemini', 'Amazon'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Compare `WHERE` vs `HAVING` and `UNION` vs `UNION ALL`.',
+    shortAnswer:
+      '`WHERE` filters individual rows *before* `GROUP BY` (cannot use `COUNT`/`SUM`). `HAVING` filters grouped aggregates *after* `GROUP BY`. `UNION` combines two result sets and removes duplicates (requires sorting/hashing). `UNION ALL` keeps all rows including duplicates and is significantly faster.',
+    followUp: 'What is the logical execution order of an SQL query (`FROM -> WHERE -> GROUP BY -> HAVING -> SELECT -> ORDER BY`)?',
+  },
+  {
+    id: 'iq-fresh-dbms-16',
+    topic: 'DBMS',
+    difficulty: 'Core',
+    companies: ['Amazon', 'JP Morgan', 'Infosys SP'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Compare `ROW_NUMBER()`, `RANK()`, and `DENSE_RANK()` in SQL.',
+    shortAnswer:
+      'For tied salaries `[100, 100, 90]`: `ROW_NUMBER()` assigns unique sequential numbers `1, 2, 3`. `RANK()` assigns `1, 1, 3` (leaves a gap after ties). `DENSE_RANK()` assigns `1, 1, 2` (no gaps, ideal for finding the Nth highest distinct salary).',
+    followUp: 'Write a quick query using `DENSE_RANK()` to get the top 2 salaries per department.',
+  },
+  {
+    id: 'iq-fresh-dbms-17',
+    topic: 'DBMS',
+    difficulty: 'Medium',
+    companies: ['Amazon', 'Razorpay', 'Microsoft'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Compare Horizontal Partitioning (Sharding) vs Vertical Partitioning.',
+    shortAnswer:
+      'Horizontal Partitioning splits rows across tables/nodes (e.g., orders by year or `user_id` shard), keeping the same columns. Vertical Partitioning splits columns into separate tables (e.g., moving heavy `bio`/`avatar_blob` columns out of the hot `users` table) to fit more rows per RAM page.',
+    followUp: 'What happens to a `WHERE` query if it does not include the partition key?',
+  },
+  {
+    id: 'iq-fresh-dbms-18',
+    topic: 'DBMS',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Wipro', 'Cognizant'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What is Referential Integrity and what do `ON DELETE CASCADE` vs `ON DELETE SET NULL` do?',
+    shortAnswer:
+      'Referential Integrity ensures every non-null Foreign Key value matches an existing Primary/Unique Key in the parent table (preventing orphan records). `ON DELETE CASCADE` automatically deletes child rows when the parent row is deleted; `ON DELETE SET NULL` sets the child’s foreign key to `NULL` instead.',
+    followUp: 'When is `ON DELETE RESTRICT` safer than `CASCADE` in production?',
+  },
+
+  // =========================================================================
+  // OBJECT-ORIENTED PROGRAMMING (OOP) — 18 Fresher & Campus Questions
+  // =========================================================================
+  {
+    id: 'iq-fresh-oop-1',
+    topic: 'OOP',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'Wipro', 'Cognizant'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What is the difference between a Class and an Object?',
+    shortAnswer:
+      'A Class is a logical blueprint/template defining properties (fields) and behaviors (methods) without occupying runtime object memory. An Object is a concrete instance of a class allocated in Heap memory with its own state.',
+    followUp: 'Does an empty class in C++ have size 0 bytes? (No, 1 byte so distinct objects have unique addresses.)',
+  },
+  {
+    id: 'iq-fresh-oop-2',
+    topic: 'OOP',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Accenture', 'Capgemini'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Explain Default, Parameterized, and Copy Constructors, plus Destructors.',
+    shortAnswer:
+      'A Constructor initializes an object automatically on creation (same name as class, no return type). Default takes no args; Parameterized takes initial values; Copy Constructor creates a new object from an existing one. A Destructor (`~ClassName()` in C++) cleans up resources/memory when an object goes out of scope.',
+    followUp: 'Can a constructor be `private`? When is that useful? (Yes, Singleton pattern.)',
+  },
+  {
+    id: 'iq-fresh-oop-3',
+    topic: 'OOP',
+    difficulty: 'Core',
+    companies: ['Infosys SP', 'TCS Prime', 'JP Morgan'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Compare Method Overloading vs Method Overriding.',
+    shortAnswer:
+      'Method Overloading (Compile-time Polymorphism) defines multiple methods with the same name in the same class but different parameter lists (count/types/order). Method Overriding (Runtime Polymorphism) redefines a parent class method in a subclass with the exact same signature.',
+    followUp: 'Can you overload a method solely by changing its return type?',
+  },
+  {
+    id: 'iq-fresh-oop-4',
+    topic: 'OOP',
+    difficulty: 'Medium',
+    companies: ['NVIDIA', 'Microsoft', 'Amazon'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'How do Virtual Functions, `vtable`, and `vptr` work in C++?',
+    shortAnswer:
+      'When a class declares a `virtual` function, the compiler builds a static `vtable` (array of function pointers) for that class and adds a hidden `vptr` pointer to each object instance. At runtime, calling a virtual method through a Base pointer dereferences `obj->vptr` to invoke the Derived implementation dynamically.',
+    followUp: 'Can a constructor be `virtual` in C++? Why not?',
+  },
+  {
+    id: 'iq-fresh-oop-5',
+    topic: 'OOP',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'Amazon'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What is the Diamond Problem in Multiple Inheritance, and how is it solved?',
+    shortAnswer:
+      'If `B` and `C` both inherit from `A`, and `D` inherits from both `B` and `C`, `D` gets two ambiguous copies of `A`’s members. C++ solves this using `virtual` inheritance (`class B : virtual public A`). Java avoids it for classes by disallowing multiple class inheritance and using `interface`s.',
+    followUp: 'What happens in Java 8+ if a class implements two interfaces with the same `default` method?',
+  },
+  {
+    id: 'iq-fresh-oop-6',
+    topic: 'OOP',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Wipro', 'Cognizant'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Compare `public`, `private`, and `protected` access specifiers.',
+    shortAnswer:
+      '`public` members are accessible everywhere. `private` members are accessible only inside the declaring class (enforcing encapsulation). `protected` members are accessible inside the class and its subclasses (and same package in Java).',
+    followUp: 'Why is making fields `private` with getters/setters better than `public` fields?',
+  },
+  {
+    id: 'iq-fresh-oop-7',
+    topic: 'OOP',
+    difficulty: 'Core',
+    companies: ['Infosys SP', 'JP Morgan', 'Amazon'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Differentiate between Association, Aggregation, and Composition.',
+    shortAnswer:
+      'Association is a general "uses-a" link between independent classes (Teacher–Student). Aggregation is a weak "has-a" relationship where the child can outlive the parent (Department–Professor). Composition is a strong "part-of" ownership where destroying the parent destroys the child (House–Room).',
+    followUp: 'Why is Composition often preferred over Inheritance for code reuse?',
+  },
+  {
+    id: 'iq-fresh-oop-8',
+    topic: 'OOP',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Amazon', 'NVIDIA'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Explain Shallow Copy vs Deep Copy with a pointer/array example.',
+    shortAnswer:
+      'Shallow Copy duplicates primitive values and copies *references/pointers*—so both objects point to the same heap array (mutating one corrupts the other, and double-free crashes in C++). Deep Copy allocates fresh heap memory and recursively copies the underlying data so both objects are completely independent.',
+    followUp: 'When does the default compiler-generated copy constructor fail?',
+  },
+  {
+    id: 'iq-fresh-oop-9',
+    topic: 'OOP',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Wipro', 'Accenture'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What do `this` and `super` keywords do in OOP?',
+    shortAnswer:
+      '`this` refers to the current object instance (used to resolve shadowing like `this.name = name` or chain constructors). `super` refers to the immediate parent class (used to call `super()` constructor or invoke an overridden parent method `super.save()`).',
+    followUp: 'Can you use `this` or `super` inside a `static` method?',
+  },
+  {
+    id: 'iq-fresh-oop-10',
+    topic: 'OOP',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'Cognizant'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What does the `static` keyword mean for variables, methods, and blocks?',
+    shortAnswer:
+      'A `static` member belongs to the Class itself rather than any object instance—one copy is shared across all objects. `static` methods can be called via `ClassName.method()` without creating an object, and cannot directly access non-static instance variables.',
+    followUp: 'Why is `main()` declared `static` in Java?',
+  },
+  {
+    id: 'iq-fresh-oop-11',
+    topic: 'OOP',
+    difficulty: 'Medium',
+    companies: ['NVIDIA', 'TCS Prime', 'Microsoft'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What is a `friend` function or `friend` class in C++? Does it break encapsulation?',
+    shortAnswer:
+      'A `friend` function/class is granted access to another class’s `private` and `protected` members without being a member itself (commonly used for operator overloading like `operator<<`). While it bypasses strict hiding, it is explicitly declared by the owning class, so it represents controlled, intentional access.',
+    followUp: 'Is friendship inherited or mutual in C++? (Neither.)',
+  },
+  {
+    id: 'iq-fresh-oop-12',
+    topic: 'OOP',
+    difficulty: 'Medium',
+    companies: ['Atlassian', 'Amazon', 'JP Morgan'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Explain the 5 SOLID Principles in simple terms.',
+    shortAnswer:
+      '**S**ingle Responsibility (1 class = 1 reason to change), **O**pen/Closed (open for extension, closed for modification), **L**iskov Substitution (subclasses must honor parent contracts without breaking behavior), **I**nterface Segregation (prefer small focused interfaces over fat ones), **D**ependency Inversion (depend on abstractions/interfaces, not concrete classes).',
+    followUp: 'Give a quick example of violating Liskov Substitution (e.g., Square extending Rectangle).',
+  },
+  {
+    id: 'iq-fresh-oop-13',
+    topic: 'OOP',
+    difficulty: 'Medium',
+    companies: ['Amazon', 'Razorpay', 'JP Morgan'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Explain the Singleton and Factory Design Patterns.',
+    shortAnswer:
+      'Singleton ensures a class has only one global instance (private constructor + static `getInstance()`, made thread-safe via double-checked locking or enum/module scope—e.g., DB pool/Logger). Factory delegates object creation to a creator method based on input type, decoupling callers from concrete classes.',
+    followUp: 'Why do some engineers consider Singleton an anti-pattern in unit testing?',
+  },
+  {
+    id: 'iq-fresh-oop-14',
+    topic: 'OOP',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'Capgemini'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What is the difference between Encapsulation and Abstraction?',
+    shortAnswer:
+      'Abstraction focuses on *design/what* an object does by hiding internal complexity and exposing only a clean interface (like a car’s steering wheel). Encapsulation focuses on *implementation/how* by bundling data + methods together and restricting direct access using `private` modifiers.',
+    followUp: 'How do abstract classes and interfaces help achieve Abstraction?',
+  },
+  {
+    id: 'iq-fresh-oop-15',
+    topic: 'OOP',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Wipro', 'Cognizant'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Compare Early Binding (Static) vs Late Binding (Dynamic).',
+    shortAnswer:
+      'Early Binding resolves which function to call at compile time (normal functions, overloaded methods, `final`/`static` methods—faster, no vtable lookup). Late Binding resolves the target method at runtime based on the actual object type (overridden/`virtual` methods—enables polymorphism).',
+    followUp: 'Which binding does operator overloading use in C++?',
+  },
+  {
+    id: 'iq-fresh-oop-16',
+    topic: 'OOP',
+    difficulty: 'Core',
+    companies: ['Infosys SP', 'TCS Prime', 'Accenture'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What is the difference between `final`, `finally`, and `finalize` in Java?',
+    shortAnswer:
+      '`final` is a keyword making a variable constant, method non-overridable, or class non-inheritable. `finally` is a `try/catch` block that always executes for cleanup regardless of exceptions. `finalize()` was a deprecated Object method called by GC before reclaiming memory.',
+    followUp: 'If a `try` block has a `return` statement, does `finally` still run?',
+  },
+  {
+    id: 'iq-fresh-oop-17',
+    topic: 'OOP',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Accenture', 'Wipro'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Can a Pure Procedural language like C mimic OOP concepts?',
+    shortAnswer:
+      'Yes—C can mimic encapsulation via opaque `struct` pointers in headers, methods via functions taking `struct* self`, and polymorphism via `struct`s containing function pointers (vtable-style, as used extensively inside the Linux Kernel VFS).',
+    followUp: 'What is the main advantage C++/Java give over doing manual vtables in C?',
+  },
+  {
+    id: 'iq-fresh-oop-18',
+    topic: 'OOP',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'JP Morgan'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What is Constructor Chaining, and why is it used?',
+    shortAnswer:
+      'Constructor Chaining is calling one constructor from another within the same class (`this(...)`) or from a subclass to its parent (`super(...)`). It avoids duplicating initialization logic and guarantees parent state is initialized before child state.',
+    followUp: 'Why must `this()` or `super()` be the very first statement in a Java constructor?',
+  },
+
+  // =========================================================================
+  // DATA STRUCTURES & ALGORITHMS (DSA) — 18 Fresher & Campus Questions
+  // =========================================================================
+  {
+    id: 'iq-fresh-dsa-1',
+    topic: 'DSA',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'Wipro', 'Cognizant'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Compare Array vs Linked List across memory, access time, and insertions.',
+    shortAnswer:
+      'Arrays store elements contiguously in memory—giving `O(1)` random access and great CPU cache locality, but fixed size (or amortized resize) and `O(n)` middle insert/delete. Linked Lists store non-contiguous nodes with `next` pointers—`O(1)` insert/delete at head/known node, `O(n)` search, and extra pointer memory.',
+    followUp: 'Why is iterating a `std::vector` / array much faster than a Linked List in practice?',
+  },
+  {
+    id: 'iq-fresh-dsa-2',
+    topic: 'DSA',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'Amazon'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'How do you detect a cycle in a Linked List in `O(1)` space (Floyd’s Algorithm)?',
+    shortAnswer:
+      'Use two pointers: `slow` moves 1 step and `fast` moves 2 steps per iteration. If there is no cycle, `fast` reaches `NULL`. If a cycle exists, `fast` gains 1 step on `slow` each turn inside the loop and is guaranteed to meet `slow`. To find the cycle start, reset `slow` to `head` and move both 1 step until they meet.',
+    followUp: 'Why can’t `fast` jump right over `slow` without meeting?',
+  },
+  {
+    id: 'iq-fresh-dsa-3',
+    topic: 'DSA',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Accenture', 'Amazon'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'How do you reverse a Singly Linked List iteratively in `O(n)` time and `O(1)` space?',
+    shortAnswer:
+      'Maintain three pointers: `prev = null`, `curr = head`, `next = null`. In each step: save `next = curr.next`, reverse link `curr.next = prev`, advance `prev = curr`, `curr = next`. When `curr` becomes `null`, `prev` is the new head.',
+    followUp: 'What is the space complexity of the recursive version? (`O(n)` call stack.)',
+  },
+  {
+    id: 'iq-fresh-dsa-4',
+    topic: 'DSA',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'Wipro'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'How do you implement a Queue using two Stacks (and get amortized `O(1)` operations)?',
+    shortAnswer:
+      'Use `inStack` for `enqueue` (`O(1)` push) and `outStack` for `dequeue`. When `dequeue` is called and `outStack` is empty, pop all elements from `inStack` and push them into `outStack` (reversing order), then pop from `outStack`. Each element is moved at most once, giving amortized `O(1)` time.',
+    followUp: 'How would you implement a Stack using Queues?',
+  },
+  {
+    id: 'iq-fresh-dsa-5',
+    topic: 'DSA',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Cognizant', 'Capgemini'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Compare Infix, Prefix, and Postfix expressions. Why do compilers/evaluators use Postfix?',
+    shortAnswer:
+      'Infix (`A + B`) puts the operator between operands and requires precedence rules and parentheses. Prefix (`+ A B`) puts it before; Postfix (`A B +`) puts it after. Postfix needs zero parentheses and can be evaluated in a single left-to-right pass using one Stack.',
+    followUp: 'How do you convert Infix to Postfix using a Stack?',
+  },
+  {
+    id: 'iq-fresh-dsa-6',
+    topic: 'DSA',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'Amazon'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'In Binary Search, why do we write `mid = low + (high - low) / 2` instead of `(low + high) / 2`?',
+    shortAnswer:
+      'If `low` and `high` are large 32-bit signed integers (e.g., near `2^31 - 1`), `low + high` overflows into a negative number and causes an out-of-bounds crash or infinite loop. `low + (high - low) / 2` computes the exact same midpoint safely without integer overflow.',
+    followUp: 'How do you modify Binary Search to find the first occurrence of a duplicate target?',
+  },
+  {
+    id: 'iq-fresh-dsa-7',
+    topic: 'DSA',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'Wipro', 'Amazon'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Compare Merge Sort, Quick Sort, Heap Sort, and Insertion Sort.',
+    shortAnswer:
+      'Merge Sort: `O(n log n)` worst-case, stable, `O(n)` extra space (great for linked lists/external sort). Quick Sort: `O(n log n)` avg, `O(n^2)` worst, unstable, `O(log n)` stack space, fastest in-memory due to cache locality. Heap Sort: `O(n log n)` worst, `O(1)` space, unstable. Insertion Sort: `O(n)` on nearly sorted small arrays.',
+    followUp: 'How do you avoid QuickSort’s `O(n^2)` worst case on already-sorted arrays?',
+  },
+  {
+    id: 'iq-fresh-dsa-8',
+    topic: 'DSA',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Amazon', 'Microsoft'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Compare Binary Tree, Binary Search Tree (BST), and AVL / Red-Black Trees.',
+    shortAnswer:
+      'A Binary Tree has at most 2 children per node. A BST adds the ordering invariant (`left < root < right`), giving `O(h)` search/insert—which degrades to `O(n)` if skewed. AVL and Red-Black Trees are self-balancing BSTs using rotations to keep `h = O(log n)` guaranteed.',
+    followUp: 'When would you choose Red-Black Tree (used in `std::map`/Java `TreeMap`) over AVL?',
+  },
+  {
+    id: 'iq-fresh-dsa-9',
+    topic: 'DSA',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'Accenture'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Explain Tree Traversals (Inorder, Preorder, Postorder, Level Order) and their uses.',
+    shortAnswer:
+      'Inorder (L-Root-R): produces sorted order on a BST. Preorder (Root-L-R): useful for serializing/cloning a tree. Postorder (L-R-Root): useful for deleting a tree or evaluating expression trees bottom-up. Level Order (BFS via Queue): visits level by level, useful for shortest path/right-side view.',
+    followUp: 'Can you reconstruct a unique Binary Tree from Preorder + Postorder alone? (No, unless full; need Inorder.)',
+  },
+  {
+    id: 'iq-fresh-dsa-10',
+    topic: 'DSA',
+    difficulty: 'Medium',
+    companies: ['Amazon', 'Microsoft', 'Razorpay'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What is a Heap (Priority Queue), and why is building a Heap `O(n)` instead of `O(n log n)`?',
+    shortAnswer:
+      'A Binary Heap is a complete binary tree stored in an array satisfying the heap property (parent >= children for Max-Heap). `push`/`pop` take `O(log n)`. Bottom-up `heapify` runs in `O(n)` because half the nodes are leaves (0 work), a quarter sift down at most 1 level, etc., summing to `< 2n`.',
+    followUp: 'How do you find the K-th largest element in a stream using a Min-Heap?',
+  },
+  {
+    id: 'iq-fresh-dsa-11',
+    topic: 'DSA',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Amazon', 'JP Morgan'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'How does a Hash Table work, and how are collisions resolved?',
+    shortAnswer:
+      'A Hash Table maps keys to bucket indices via `hash(key) % capacity` for `O(1)` average lookup. Collisions (two keys -> same bucket) are resolved via: 1) **Separate Chaining** (linked list or balanced tree per bucket, e.g., Java `HashMap`) or 2) **Open Addressing** (Linear/Quadratic probing or Double Hashing inside the array).',
+    followUp: 'What is Load Factor, and what happens when it exceeds ~0.75?',
+  },
+  {
+    id: 'iq-fresh-dsa-12',
+    topic: 'DSA',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'Amazon'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Compare BFS vs DFS on Graphs.',
+    shortAnswer:
+      'BFS uses a Queue to explore neighbors level-by-level—guaranteed to find the shortest path in unweighted graphs (`O(V + E)`). DFS uses a Stack/Recursion to go deep before backtracking—uses less memory on deep sparse graphs and is ideal for cycle detection, topological sort, and connected components.',
+    followUp: 'How do you detect a cycle in a Directed Graph vs an Undirected Graph using DFS?',
+  },
+  {
+    id: 'iq-fresh-dsa-13',
+    topic: 'DSA',
+    difficulty: 'Medium',
+    companies: ['Amazon', 'Microsoft', 'Atlassian'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Compare Dijkstra’s, Bellman-Ford, and Floyd-Warshall shortest path algorithms.',
+    shortAnswer:
+      'Dijkstra (`O((V+E) log V)` with Min-Heap) finds single-source shortest paths for **non-negative** weights. Bellman-Ford (`O(V·E)`) handles **negative** edge weights and detects negative cycles. Floyd-Warshall (`O(V^3)`) computes **all-pairs** shortest paths.',
+    followUp: 'Why does Dijkstra fail on negative edge weights?',
+  },
+  {
+    id: 'iq-fresh-dsa-14',
+    topic: 'DSA',
+    difficulty: 'Medium',
+    companies: ['Amazon', 'Infosys SP', 'TCS Prime'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Compare Kruskal’s vs Prim’s algorithm for Minimum Spanning Tree (MST).',
+    shortAnswer:
+      'Kruskal’s sorts all edges by weight and greedily adds edges that don’t form a cycle using Union-Find/DSU (`O(E log E)`—better for sparse graphs). Prim’s grows a single tree from a start vertex by always picking the cheapest outgoing edge via a Min-Heap (`O(E log V)`—better for dense graphs).',
+    followUp: 'How do Path Compression and Union by Rank speed up Disjoint Set Union (DSU)?',
+  },
+  {
+    id: 'iq-fresh-dsa-15',
+    topic: 'DSA',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'Amazon'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Explain Dynamic Programming: Memoization (Top-Down) vs Tabulation (Bottom-Up).',
+    shortAnswer:
+      'DP solves problems with Overlapping Subproblems and Optimal Substructure. Memoization starts from the main problem recursively and caches subproblem results in a table (only computes needed states). Tabulation fills a DP table iteratively from base cases upward (avoids recursion stack overhead and enables space optimization).',
+    followUp: 'How can you optimize 2D Knapsack or Fibonacci DP space down to 1D or `O(1)`?',
+  },
+  {
+    id: 'iq-fresh-dsa-16',
+    topic: 'DSA',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Accenture', 'Amazon'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'When should you use Sliding Window vs Two Pointers?',
+    shortAnswer:
+      'Use Sliding Window for contiguous subarrays/substrings (e.g., max sum of size K, longest substring without repeating chars) expanding `right` and shrinking `left` in `O(n)`. Use Two Pointers on sorted arrays or linked lists (e.g., 2-Sum sorted, container with most water, palindrome check).',
+    followUp: 'Why doesn’t standard Sliding Window work if an array has negative numbers for "subarray sum = K"?',
+  },
+  {
+    id: 'iq-fresh-dsa-17',
+    topic: 'DSA',
+    difficulty: 'Medium',
+    companies: ['Amazon', 'Microsoft', 'Atlassian'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What is Topological Sort, and where is it used?',
+    shortAnswer:
+      'Topological Sort is a linear ordering of vertices in a Directed Acyclic Graph (DAG) such that for every directed edge `u -> v`, `u` comes before `v`. Computed via Kahn’s Algorithm (BFS with in-degrees) or DFS post-order. Used in build systems, course prerequisites, and package managers.',
+    followUp: 'How does Kahn’s Algorithm automatically detect if a graph has a cycle?',
+  },
+  {
+    id: 'iq-fresh-dsa-18',
+    topic: 'DSA',
+    difficulty: 'Medium',
+    companies: ['Amazon', 'Google', 'Razorpay'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What is a Trie (Prefix Tree), and why is it better than a HashMap for autocomplete?',
+    shortAnswer:
+      'A Trie stores strings character-by-character in a tree where each node has children for next letters and an `isEnd` flag. Lookup/insert takes `O(L)` (word length). Unlike a HashMap, a Trie shares common prefixes and supports `startsWith(prefix)` autocomplete queries in `O(L)` without scanning all keys.',
+    followUp: 'What is the main memory trade-off of a Trie?',
+  },
+
+  // =========================================================================
+  // SYSTEM DESIGN — 12 Fresher & Junior Backend Questions
+  // =========================================================================
+  {
+    id: 'iq-fresh-sys-1',
+    topic: 'System Design',
+    difficulty: 'Core',
+    companies: ['Razorpay', 'Atlassian', 'TCS Prime', 'Infosys SP'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Monolith vs Microservices: When should a team choose a Monolith first?',
+    shortAnswer:
+      'A Monolith keeps all modules in one deployable unit—simple local debugging, zero network latency between modules, easy ACID transactions, and ideal for startups/small teams. Microservices split domains into independent services for team autonomy and independent scaling, at the cost of distributed tracing, network failures, and DevOps complexity.',
+    followUp: 'What is a Modular Monolith?',
+  },
+  {
+    id: 'iq-fresh-sys-2',
+    topic: 'System Design',
+    difficulty: 'Core',
+    companies: ['Amazon', 'JP Morgan', 'TCS Prime'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'SQL vs NoSQL: How do you decide which database to pick for a new project?',
+    shortAnswer:
+      'Pick SQL (PostgreSQL/MySQL) when you have structured relational data, complex JOINs, and strict ACID guarantees (payments, orders, user accounts). Pick NoSQL (MongoDB/DynamoDB/Redis) for flexible schemas, ultra-high write throughput, key-value caching, or horizontal scaling on denormalized documents.',
+    followUp: 'Can PostgreSQL store JSON documents too? (`JSONB` with GIN indexes.)',
+  },
+  {
+    id: 'iq-fresh-sys-3',
+    topic: 'System Design',
+    difficulty: 'Core',
+    companies: ['Razorpay', 'Atlassian', 'JP Morgan'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Compare Offset Pagination (`?page=2&limit=20`) vs Cursor Pagination.',
+    shortAnswer:
+      'Offset Pagination (`LIMIT 20 OFFSET 10000`) is easy to jump to any page, but gets slow on deep pages (DB scans and discards 10k rows) and shows duplicates/skips if new items are inserted. Cursor Pagination (`WHERE id < last_id LIMIT 20`) uses an index for constant `O(log n)` speed and zero drift in infinite feeds.',
+    followUp: 'When is Offset Pagination still fine to use?',
+  },
+  {
+    id: 'iq-fresh-sys-4',
+    topic: 'System Design',
+    difficulty: 'Core',
+    companies: ['Amazon', 'Microsoft', 'TCS Prime'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Compare a Forward Proxy, Reverse Proxy, and API Gateway.',
+    shortAnswer:
+      'A Forward Proxy sits in front of *clients* (hiding client IP, corporate filtering). A Reverse Proxy (Nginx/Cloudflare) sits in front of *backend servers* (TLS termination, load balancing, caching). An API Gateway is a specialized reverse proxy for APIs adding auth, rate limiting, and request routing.',
+    followUp: 'Why do we terminate TLS at the Reverse Proxy instead of every app container?',
+  },
+  {
+    id: 'iq-fresh-sys-5',
+    topic: 'System Design',
+    difficulty: 'Core',
+    companies: ['Amazon', 'JP Morgan', 'Infosys SP'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Explain common Load Balancing algorithms (Round Robin, Least Connections, IP Hash).',
+    shortAnswer:
+      'Round Robin cycles requests evenly across servers (Weighted Round Robin accounts for stronger machines). Least Connections sends new requests to the server with fewest active requests (great when request durations vary). IP Hash routes a client IP consistently to the same server (useful for sticky sessions).',
+    followUp: 'How does a Load Balancer know if one backend server crashed? (Periodic `/health` checks.)',
+  },
+  {
+    id: 'iq-fresh-sys-6',
+    topic: 'System Design',
+    difficulty: 'Core',
+    companies: ['Amazon', 'Razorpay', 'Atlassian'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What is Redis commonly used for in backend architectures?',
+    shortAnswer:
+      'Redis is an in-memory key-value data store used for: 1) API/DB response caching (sub-millisecond reads), 2) Distributed session storage, 3) Rate limiting counters (`INCR` + `EXPIRE`), 4) Real-time leaderboards (`Sorted Sets`), and 5) Lightweight Pub/Sub for WebSocket scaling.',
+    followUp: 'What happens to Redis data if the server restarts? (RDB snapshots & AOF persistence.)',
+  },
+  {
+    id: 'iq-fresh-sys-7',
+    topic: 'System Design',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Razorpay', 'Amazon'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Why shouldn’t a web server send emails or parse large PDFs synchronously inside an HTTP request?',
+    shortAnswer:
+      'Slow external/CPU tasks block worker threads, cause HTTP timeouts for the user, and crash the server under traffic spikes. Instead, the API validates the request, pushes a job onto a background queue (BullMQ/RabbitMQ/SQS), and returns `202 Accepted` immediately while workers process it asynchronously with retries.',
+    followUp: 'How does the frontend know when the background PDF job finishes?',
+  },
+  {
+    id: 'iq-fresh-sys-8',
+    topic: 'System Design',
+    difficulty: 'Medium',
+    companies: ['Amazon', 'Microsoft', 'Atlassian'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'How would you design a Real-Time Chat / Notification System for 100k users?',
+    shortAnswer:
+      'Clients maintain persistent WebSocket connections to stateless Chat Gateway servers. When User A messages User B, the gateway persists the message in DB (for history/offline delivery) and publishes it to a Redis Pub/Sub or Kafka topic so the gateway holding User B’s socket delivers it instantly (or triggers a push notification if offline).',
+    followUp: 'How do you handle message ordering when clocks on two phones differ?',
+  },
+  {
+    id: 'iq-fresh-sys-9',
+    topic: 'System Design',
+    difficulty: 'Core',
+    companies: ['Amazon', 'JP Morgan', 'TCS Prime'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'How should a web app handle large file uploads (images/PDFs/videos) reliably?',
+    shortAnswer:
+      'Never proxy large files through your Node/Python app server RAM. Instead, the backend generates a short-lived **Pre-signed URL** for Object Storage (AWS S3 / Cloudflare R2), the browser uploads the file directly to S3, and notifies the backend with the file key/URL to store in the database.',
+    followUp: 'How do you enforce max file size and allowed MIME types with Pre-signed URLs?',
+  },
+  {
+    id: 'iq-fresh-sys-10',
+    topic: 'System Design',
+    difficulty: 'Core',
+    companies: ['Razorpay', 'Amazon', 'Infosys SP'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Why can adding too many database indexes actually hurt application performance?',
+    shortAnswer:
+      'Every index speeds up `SELECT` reads, but on every `INSERT`, `UPDATE`, or `DELETE`, the database must update every B+ Tree index on that table—slowing down write throughput and consuming extra RAM/disk. Only index columns frequently used in `WHERE`, `JOIN`, and `ORDER BY` clauses.',
+    followUp: 'How do you check if Postgres/MySQL is actually using your index? (`EXPLAIN ANALYZE`.)',
+  },
+  {
+    id: 'iq-fresh-sys-11',
+    topic: 'System Design',
+    difficulty: 'Medium',
+    companies: ['Atlassian', 'Amazon', 'Razorpay'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What is Graceful Shutdown in a backend server, and why does it matter during deployments?',
+    shortAnswer:
+      'When Kubernetes or a PaaS restarts a server (`SIGTERM`), Graceful Shutdown stops accepting new HTTP requests, waits for in-flight requests to finish, closes DB pools and Redis connections cleanly, and then exits—preventing half-written DB operations and dropped `502` responses for users.',
+    followUp: 'What happens if an in-flight request hangs past the shutdown timeout (`SIGKILL`)?',
+  },
+  {
+    id: 'iq-fresh-sys-12',
+    topic: 'System Design',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'Amazon'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What is the N+1 Query Problem, and how do you fix it?',
+    shortAnswer:
+      'N+1 occurs when fetching 100 posts (`1` query) and then looping in code to query the author for each post individually (`100` extra queries). Fix it by eager loading with a `JOIN` or batching IDs into a single `WHERE id IN (...)` query (reducing 101 round-trips to 1–2).',
+    followUp: 'How can ORMs like Prisma/Hibernate accidentally hide N+1 queries?',
+  },
+
+  // =========================================================================
+  // WEB DEV (HTML/CSS/JS/React/Node) — 15 Fresher & Campus Questions
+  // =========================================================================
+  {
+    id: 'iq-fresh-web-1',
+    topic: 'Web Dev',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'Wipro', 'Cognizant'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What are Semantic HTML5 tags, and why are they better than `<div>` soup?',
+    shortAnswer:
+      'Semantic tags (`<header>`, `<nav>`, `<main>`, `<article>`, `<section>`, `<footer>`) describe the meaning of content to browsers, screen readers (accessibility), and search engine crawlers (SEO), whereas `<div>` and `<span>` carry zero semantic meaning.',
+    followUp: 'Why should an interactive action use `<button>` instead of `<div onClick>`?',
+  },
+  {
+    id: 'iq-fresh-web-2',
+    topic: 'Web Dev',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Accenture', 'Capgemini'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Explain the CSS Box Model and `box-sizing: border-box`.',
+    shortAnswer:
+      'Every HTML element is a box with 4 layers: Content -> Padding -> Border -> Margin. By default (`content-box`), `width: 200px` sets only content width, so padding/border expand total size. `box-sizing: border-box` includes padding and border inside the declared `200px` width, making layouts predictable.',
+    followUp: 'What is Margin Collapsing in CSS?',
+  },
+  {
+    id: 'iq-fresh-web-3',
+    topic: 'Web Dev',
+    difficulty: 'Core',
+    companies: ['Infosys SP', 'TCS Prime', 'Razorpay'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Compare CSS Flexbox vs CSS Grid.',
+    shortAnswer:
+      'Flexbox is 1-dimensional (aligning items along a single row OR column—ideal for navbars, button groups, centering). CSS Grid is 2-dimensional (controlling rows AND columns simultaneously—ideal for full page layouts, dashboards, and bento grids).',
+    followUp: 'How do you center a `<div>` both vertically and horizontally in 2 lines of CSS?',
+  },
+  {
+    id: 'iq-fresh-web-4',
+    topic: 'Web Dev',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'Amazon', 'JP Morgan'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Compare `var`, `let`, and `const` in JavaScript (Scope, Hoisting, TDZ).',
+    shortAnswer:
+      '`var` is function-scoped, can be redeclared, and hoists initialized as `undefined`. `let` and `const` are block-scoped (`{}`), cannot be redeclared in the same scope, and sit in the Temporal Dead Zone (TDZ) until their declaration line (`ReferenceError` if accessed early). `const` prevents reassignment of the binding.',
+    followUp: 'Can you still mutate properties of an object declared with `const`?',
+  },
+  {
+    id: 'iq-fresh-web-5',
+    topic: 'Web Dev',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Wipro', 'Cognizant'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What is the difference between `==` and `===` in JavaScript?',
+    shortAnswer:
+      '`==` (loose equality) performs implicit type coercion before comparing (`"5" == 5` is `true`, `null == undefined` is `true`). `===` (strict equality) checks both value AND type without coercion (`"5" === 5` is `false`), preventing subtle bugs.',
+    followUp: 'What are the 7 falsy values in JavaScript? (`false`, `0`, `-0`, `0n`, `""`, `null`, `undefined`, `NaN`.)',
+  },
+  {
+    id: 'iq-fresh-web-6',
+    topic: 'Web Dev',
+    difficulty: 'Core',
+    companies: ['Amazon', 'Razorpay', 'Atlassian', 'TCS Prime'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What is a Closure in JavaScript, and give a real-world use case?',
+    shortAnswer:
+      'A Closure is formed when an inner function remembers and accesses variables from its outer lexical scope even after the outer function has returned. Real uses: data privacy (encapsulated counters), `debounce`/`throttle` timers, memoization caches, and React custom hooks.',
+    followUp: 'Why did `for (var i=0; i<3; i++) setTimeout(() => console.log(i))` print `3, 3, 3`, and how does `let` fix it?',
+  },
+  {
+    id: 'iq-fresh-web-7',
+    topic: 'Web Dev',
+    difficulty: 'Core',
+    companies: ['Infosys SP', 'TCS Prime', 'Amazon'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Compare Promises vs `async/await` and `Promise.all` vs `Promise.allSettled`.',
+    shortAnswer:
+      '`async/await` is syntactic sugar over Promises that lets async code read synchronously with `try/catch` error handling. `Promise.all` runs promises in parallel and fails immediately if *any* rejects; `Promise.allSettled` waits for all to finish and returns each status (`fulfilled`/`rejected`).',
+    followUp: 'What happens if you `await` inside a `for` loop instead of using `Promise.all`?',
+  },
+  {
+    id: 'iq-fresh-web-8',
+    topic: 'Web Dev',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Wipro', 'Accenture'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Explain `map()`, `filter()`, and `reduce()` in JavaScript.',
+    shortAnswer:
+      '`map` transforms every element and returns a new array of the same length. `filter` keeps only elements matching a predicate (`true`). `reduce` folds an array down to a single accumulated value (sum, frequency map, grouped object). None of them mutate the original array.',
+    followUp: 'Why shouldn’t you use `map` when you only want side effects (`forEach`)?',
+  },
+  {
+    id: 'iq-fresh-web-9',
+    topic: 'Web Dev',
+    difficulty: 'Medium',
+    companies: ['Razorpay', 'Amazon', 'JP Morgan'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Explain `call`, `apply`, and `bind` in JavaScript.',
+    shortAnswer:
+      'All three explicitly set the `this` context of a function. `fn.call(obj, a, b)` invokes immediately with comma-separated args. `fn.apply(obj, [a, b])` invokes immediately with an array of args. `fn.bind(obj, a)` returns a *new bound function* to invoke later.',
+    followUp: 'Do arrow functions (`() => {}`) have their own `this` binding? (No, lexical `this`.)',
+  },
+  {
+    id: 'iq-fresh-web-10',
+    topic: 'Web Dev',
+    difficulty: 'Core',
+    companies: ['Amazon', 'Infosys SP', 'TCS Prime'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What are Event Bubbling, Event Capturing, and Event Delegation?',
+    shortAnswer:
+      'When you click a button inside a `<div>`, the event travels down from `window` to target (Capturing), then bubbles back up from target to `window` (Bubbling). Event Delegation attaches a single listener on a parent container (reading `e.target`) instead of 1,000 listeners on child items—saving memory and handling dynamic items.',
+    followUp: 'What is the difference between `e.stopPropagation()` and `e.preventDefault()`?',
+  },
+  {
+    id: 'iq-fresh-web-11',
+    topic: 'Web Dev',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'Razorpay'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Compare `useState`, `useRef`, and `useEffect` in React.',
+    shortAnswer:
+      '`useState` stores reactive UI state and triggers a re-render when updated. `useRef` holds a mutable `.current` value (or DOM node reference) across renders *without* triggering re-renders. `useEffect` runs side effects (API fetches, timers, subscriptions) after render based on its dependency array and supports a cleanup return function.',
+    followUp: 'What happens if you omit the dependency array `[]` in `useEffect`?',
+  },
+  {
+    id: 'iq-fresh-web-12',
+    topic: 'Web Dev',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Accenture', 'Atlassian'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What is Prop Drilling, and when should you use Context API vs Zustand/Redux?',
+    shortAnswer:
+      'Prop Drilling is passing props through many intermediate components that don’t need them just to reach a deep child. Context API solves this cleanly for low-frequency global values (theme, auth user). For complex, frequently updated client state across many components, Zustand or Redux prevents unnecessary Context re-renders.',
+    followUp: 'Can component composition (`children` prop) eliminate Prop Drilling without Context?',
+  },
+  {
+    id: 'iq-fresh-web-13',
+    topic: 'Web Dev',
+    difficulty: 'Core',
+    companies: ['Infosys SP', 'TCS Prime', 'Wipro'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Compare Controlled vs Uncontrolled Components in React forms.',
+    shortAnswer:
+      'In a Controlled Component, form input value is driven by React `state` (`value={name}`, `onChange`), giving instant validation and conditional UI. In an Uncontrolled Component, the DOM itself holds the value accessed on submit via `useRef`—simpler for large forms or file `<input type="file">`.',
+    followUp: 'Why must `<input type="file">` always be uncontrolled in React?',
+  },
+  {
+    id: 'iq-fresh-web-14',
+    topic: 'Web Dev',
+    difficulty: 'Core',
+    companies: ['Razorpay', 'JP Morgan', 'TCS Prime'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What is CORS, and why does `localhost:5173` calling `localhost:3000` fail without it?',
+    shortAnswer:
+      'Same-Origin Policy is a browser security rule blocking scripts on one origin (protocol + host + port) from reading responses from another origin. CORS (Cross-Origin Resource Sharing) lets the backend opt in via response headers like `Access-Control-Allow-Origin` and handle `OPTIONS` preflight checks.',
+    followUp: 'Why does `curl` or Postman work even when the browser throws a CORS error?',
+  },
+  {
+    id: 'iq-fresh-web-15',
+    topic: 'Web Dev',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'Razorpay'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'How does Node.js handle thousands of concurrent users with a single main thread?',
+    shortAnswer:
+      'Node.js uses a non-blocking, event-driven architecture powered by V8 and `libuv`. Network/DB/file I/O is offloaded to the OS kernel (epoll/kqueue) or `libuv`’s thread pool; when I/O completes, its callback is queued in the Event Loop. However, heavy CPU loops will block the single event loop.',
+    followUp: 'How do you handle CPU-heavy tasks in Node.js? (Worker Threads or separate microservice.)',
+  },
+
+  // =========================================================================
+  // HR / BEHAVIORAL — 20 Essential Tier-2 & Tier-3 Fresher Questions
+  // =========================================================================
+  {
+    id: 'iq-fresh-hr-1',
+    topic: 'HR / Behavioral',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'Wipro', 'Cognizant', 'Accenture'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Tell me about yourself. (The 60-second Fresher Formula)',
+    shortAnswer:
+      'Use **Present -> Past -> Future** in 60 seconds: 1) Present: "I’m a final-year B.Tech CSE student at [College] with a 8.4 CGPA, focused on backend/full-stack dev." 2) Past: "I built [Project X] using React/Node/SQL handling [metric], and solved 250+ DSA problems." 3) Future: "I’m excited to bring this ownership and fast learning to your engineering team."',
+    followUp: 'Never recite your family background or 10th/12th marks unless specifically asked.',
+  },
+  {
+    id: 'iq-fresh-hr-2',
+    topic: 'HR / Behavioral',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Accenture', 'Capgemini', 'Amazon'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Why should we hire you over other freshers from your college?',
+    shortAnswer:
+      'Combine **Proof + Coachability + Attitude**: "Two things: First, I don’t just know syntax—I’ve shipped working end-to-end projects and debugged real issues in SQL/API performance. Second, I’m highly coachable: I pick up unfamiliar stacks quickly, take code review feedback positively, and focus on delivering reliable work."',
+    followUp: 'Back up your claim with one concrete 1-sentence example from a project.',
+  },
+  {
+    id: 'iq-fresh-hr-3',
+    topic: 'HR / Behavioral',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'JP Morgan', 'Atlassian'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Why do you want to join our company?',
+    shortAnswer:
+      'Show you did 5 minutes of homework: mention 1) a real product, engineering blog, or scale domain the company works on, 2) how it matches your skills/interests (e.g., cloud, fintech, enterprise systems), and 3) the structured mentorship/growth environment for freshers.',
+    followUp: 'What recent news or product launch of our company did you read about?',
+  },
+  {
+    id: 'iq-fresh-hr-4',
+    topic: 'HR / Behavioral',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Wipro', 'Cognizant', 'Accenture'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What are your greatest strengths and weaknesses?',
+    shortAnswer:
+      'Strength: pick a real engineering habit (e.g., breaking complex problems into testable steps, calm debugging) with a brief example. Weakness: pick a genuine, non-fatal habit (e.g., "I used to spend too long perfecting UI details before testing core logic; now I timebox prototypes and write tests first").',
+    followUp: 'Avoid fake weaknesses like "I am a perfectionist" or "I work too hard".',
+  },
+  {
+    id: 'iq-fresh-hr-5',
+    topic: 'HR / Behavioral',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'Wipro', 'Capgemini'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Where do you see yourself in 3 to 5 years?',
+    shortAnswer:
+      'Show ambition aligned with staying and growing: "In year 1, I want to master your codebase, engineering standards, and ship production features reliably. By years 3–5, I aim to grow into a strong Senior/Module Lead who mentors new grads and owns end-to-end system architecture."',
+    followUp: 'Never say "In my own startup" or "Doing an MBA in 1 year" in a campus placement HR round.',
+  },
+  {
+    id: 'iq-fresh-hr-6',
+    topic: 'HR / Behavioral',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'Amazon', 'Razorpay'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Explain your final-year or major project to someone non-technical (or in 90 seconds).',
+    shortAnswer:
+      'Structure it in 4 beats: 1) **Problem** it solves in plain English, 2) **Your exact role** (don’t say "we" for everything—state what *you* built), 3) **Tech stack & why**, 4) **One hard technical challenge** you solved (e.g., query speed, auth, deployment).',
+    followUp: 'What would you add to this project if you had 2 more weeks?',
+  },
+  {
+    id: 'iq-fresh-hr-7',
+    topic: 'HR / Behavioral',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Wipro', 'Cognizant', 'Accenture'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Why is your CGPA low / Why did you have a backlog or gap year?',
+    shortAnswer:
+      'Never blame professors or make excuses. Own it briefly, show the turnaround: "In my 2nd/3rd semester I didn’t balance theory exams with practical coding well, which caused a dip/backlog. I changed my study routine, cleared it on the next attempt, and improved my SGPA to 8.2+ while building strong project skills."',
+    followUp: 'Highlight your upward grade trend and practical coding/project consistency.',
+  },
+  {
+    id: 'iq-fresh-hr-8',
+    topic: 'HR / Behavioral',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'Wipro', 'Cognizant', 'Capgemini'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Are you comfortable with relocation, rotational/night shifts, or a service agreement?',
+    shortAnswer:
+      'For Tier-2/3 campus drives, companies test flexibility and commitment. Answer clearly and positively if you are ready: "Yes, I am completely flexible with relocating to any business location and supporting project shifts when needed—my priority is learning and contributing to a great team."',
+    followUp: 'Only ask clarifying questions about bond terms politely after confirming willingness.',
+  },
+  {
+    id: 'iq-fresh-hr-9',
+    topic: 'HR / Behavioral',
+    difficulty: 'Core',
+    companies: ['Accenture', 'Infosys SP', 'Amazon'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Do you prefer working in a team or independently?',
+    shortAnswer:
+      '"I enjoy both—they serve different phases of work. In a team, brainstorming architecture, code reviews, and splitting modules helps us ship faster and catch blind spots. Once tasks are assigned, I like taking independent ownership to code, test, and deliver my piece without needing constant micromanagement."',
+    followUp: 'Give a quick example of collaborating with a teammate on Git.',
+  },
+  {
+    id: 'iq-fresh-hr-10',
+    topic: 'HR / Behavioral',
+    difficulty: 'Core',
+    companies: ['Amazon', 'Atlassian', 'JP Morgan', 'TCS Prime'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Tell me about a time you failed or made a mistake, and what you learned.',
+    shortAnswer:
+      'Use STAR honestly: e.g., pushing an untested config or skipping edge-case validation before a college demo that caused a crash. Explain how you owned it immediately, fixed the bug, and built a checklist/unit test habit so it never happened again.',
+    followUp: 'Interviewers value self-awareness and ownership far more than pretending you never fail.',
+  },
+  {
+    id: 'iq-fresh-hr-11',
+    topic: 'HR / Behavioral',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Wipro', 'Cognizant', 'JP Morgan'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'How do you handle pressure, tight deadlines, or overlapping exams and placements?',
+    shortAnswer:
+      '"I break the workload into priority buckets—must-do today vs can wait—and focus on one block at a time instead of panicking. During 7th semester exams + hackathon deadlines, I created a daily schedule, finished critical APIs first, and communicated early so nothing slipped."',
+    followUp: 'How do you recharge when feeling burned out?',
+  },
+  {
+    id: 'iq-fresh-hr-12',
+    topic: 'HR / Behavioral',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'Wipro', 'Accenture'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What if you get a higher-paying offer from another company after joining us?',
+    shortAnswer:
+      '"Compensation matters, of course, but as a fresher my top priority is strong engineering mentorship, real project ownership, and long-term career growth. Once I commit to an offer, I honor my commitment and focus on growing within the company."',
+    followUp: 'Keep your tone calm, genuine, and non-defensive.',
+  },
+  {
+    id: 'iq-fresh-hr-13',
+    topic: 'HR / Behavioral',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'Capgemini'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Are you planning for higher studies (GATE, MS, or MBA) in the next 1–2 years?',
+    shortAnswer:
+      'If you want the job now, answer clearly: "No, my immediate focus is gaining hands-on industry experience as a software engineer and applying what I’ve learned to real-world systems. If I ever upskill later, it would be through company certifications or part-time learning aligned with work."',
+    followUp: 'Hesitating here is a common reason freshers get rejected in service-company HR rounds.',
+  },
+  {
+    id: 'iq-fresh-hr-14',
+    topic: 'HR / Behavioral',
+    difficulty: 'Core',
+    companies: ['Amazon', 'Atlassian', 'Microsoft'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Tell me about a time you had to learn a completely new technology quickly.',
+    shortAnswer:
+      'Pick a real story (e.g., learning Docker, TypeScript, or PostgreSQL in 3 days for a project/hackathon). Explain your method: reading official docs, building a small working prototype first, debugging errors systematically, and shipping the feature cleanly.',
+    followUp: 'What resource do you trust most when learning a new framework?',
+  },
+  {
+    id: 'iq-fresh-hr-15',
+    topic: 'HR / Behavioral',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Accenture', 'Wipro'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'How would your college friends or project teammates describe you?',
+    shortAnswer:
+      '"They’d probably describe me as dependable and calm during debugging—someone who doesn’t panic when a demo breaks 2 hours before submission and actually steps up to help teammates fix their merge conflicts or logic bugs."',
+    followUp: 'Have you ever helped a teammate get unstuck on a tough bug?',
+  },
+  {
+    id: 'iq-fresh-hr-16',
+    topic: 'HR / Behavioral',
+    difficulty: 'Core',
+    companies: ['Infosys SP', 'TCS Prime', 'Cognizant'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What if we assign you to a tech stack you didn’t list on your resume (e.g., Java/.NET/Cloud)?',
+    shortAnswer:
+      '"I’m completely open to it. My fundamentals in OOP, DBMS, OS, and problem-solving transfer across languages. Whether it’s Java, Python, Go, or Cloud tooling, I’m excited to learn whatever stack the team needs to deliver value."',
+    followUp: 'Mention a time you switched between two languages (e.g., C++ to Python/JS).',
+  },
+  {
+    id: 'iq-fresh-hr-17',
+    topic: 'HR / Behavioral',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Wipro', 'Accenture'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What are your hobbies or achievements outside academics?',
+    shortAnswer:
+      'Mention 1–2 genuine interests (e.g., badminton, chess, mentoring juniors in coding club, open-source contributions, or writing tech notes) and briefly connect what they taught you (consistency, teamwork, focus).',
+    followUp: 'Be ready for a quick follow-up question—never list a hobby you haven’t done in years.',
+  },
+  {
+    id: 'iq-fresh-hr-18',
+    topic: 'HR / Behavioral',
+    difficulty: 'Core',
+    companies: ['Amazon', 'Atlassian', 'JP Morgan'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Describe a leadership experience from a college club, hackathon, or lab project.',
+    shortAnswer:
+      'Leadership for freshers doesn’t require a formal title: talk about organizing a 4-person hackathon team, dividing frontend/backend/DB tasks, setting daily checkpoints, resolving a Git conflict, and presenting the final working demo.',
+    followUp: 'How did you handle a teammate who wasn’t contributing on time?',
+  },
+  {
+    id: 'iq-fresh-hr-19',
+    topic: 'HR / Behavioral',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'Razorpay'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'How do you keep yourself updated with new technologies and AI tools?',
+    shortAnswer:
+      '"I follow official release notes and engineering blogs, practice on platforms like CampusStack/LeetCode, and build small weekend projects to test new tools rather than just watching tutorials passively."',
+    followUp: 'What is one new technical concept you learned in the last 30 days?',
+  },
+  {
+    id: 'iq-fresh-hr-20',
+    topic: 'HR / Behavioral',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'Wipro', 'Razorpay'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What are your salary expectations as a fresher?',
+    shortAnswer:
+      'For standard campus drives with fixed bands: "I’m aligned with your standard company compensation band for this role. Right now, my main focus is learning from strong engineers and proving my impact in the first year." For off-campus startups: give a researched market range based on your skills.',
+    followUp: 'Always research the company’s fresher CTC band beforehand so you aren’t caught off guard.',
+  },
+
+  // =========================================================================
+  // PYTHON — 14 Fresher & Campus Placement Questions
+  // =========================================================================
+  {
+    id: 'iq-fresh-py-1',
+    topic: 'Python',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'Wipro', 'Cognizant'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Compare `list`, `tuple`, `set`, and `dict` in Python.',
+    shortAnswer:
+      '`list`: ordered, mutable, allows duplicates (`[]`). `tuple`: ordered, **immutable**, faster & hashable if elements are immutable (`()`). `set`: unordered, mutable, **unique** elements with `O(1)` average lookup (`{}`). `dict`: key-value hash map preserving insertion order (Python 3.7+), `O(1)` average lookup.',
+    followUp: 'Why can a `tuple` be a dictionary key, while a `list` cannot?',
+  },
+  {
+    id: 'iq-fresh-py-2',
+    topic: 'Python',
+    difficulty: 'Core',
+    companies: ['Infosys SP', 'TCS Prime', 'Amazon'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What is the difference between `is` and `==` in Python?',
+    shortAnswer:
+      '`==` checks **value equality** (`a.__eq__(b)`), whereas `is` checks **object identity** (`id(a) == id(b)`, i.e., whether both variables point to the exact same object in memory). Always use `is None` instead of `== None`.',
+    followUp: 'Why is `a = 256; b = 256; a is b` True, while `a = 300; b = 300; a is b` can be False? (Small integer interning `-5..256`.)',
+  },
+  {
+    id: 'iq-fresh-py-3',
+    topic: 'Python',
+    difficulty: 'Core',
+    companies: ['Amazon', 'Razorpay', 'TCS Prime'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Explain Mutable vs Immutable types and the Default Mutable Argument trap in Python.',
+    shortAnswer:
+      'Immutable types (`int`, `str`, `tuple`, `bool`) cannot be changed in place; mutating creates a new object. Mutable types (`list`, `dict`, `set`) change in place. Trap: `def add(x, arr=[]):` evaluates `[]` **once** at function definition, sharing the same list across calls! Fix with `arr=None`.',
+    followUp: 'Is Python pass-by-value or pass-by-reference? (Pass-by-object-reference.)',
+  },
+  {
+    id: 'iq-fresh-py-4',
+    topic: 'Python',
+    difficulty: 'Medium',
+    companies: ['Amazon', 'Microsoft', 'Razorpay'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What is the Python GIL (Global Interpreter Lock), and when should you use Threading vs Multiprocessing?',
+    shortAnswer:
+      'The GIL is a mutex in CPython allowing only one thread to execute Python bytecode at a time—protecting memory management reference counts. Because of the GIL, use `threading`/`asyncio` for **I/O-bound** tasks (network/DB calls) and `multiprocessing` (separate processes/GILs) for **CPU-bound** tasks.',
+    followUp: 'Why do NumPy operations still run fast across cores despite the GIL? (C extensions release the GIL.)',
+  },
+  {
+    id: 'iq-fresh-py-5',
+    topic: 'Python',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'Razorpay'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What is a Decorator in Python, and what does `@functools.wraps` do?',
+    shortAnswer:
+      'A Decorator is a higher-order function that wraps another function to add behavior (logging, auth checks, timing) without modifying its source code (`@my_dec`). `@functools.wraps(func)` preserves the wrapped function’s original `__name__` and `__doc__` metadata.',
+    followUp: 'Write a 5-line timing decorator in Python.',
+  },
+  {
+    id: 'iq-fresh-py-6',
+    topic: 'Python',
+    difficulty: 'Core',
+    companies: ['Amazon', 'TCS Prime', 'Infosys SP'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Compare Generators (`yield`) vs normal functions (`return`) in Python.',
+    shortAnswer:
+      'A normal function builds and returns the entire list in memory at once. A Generator uses `yield` to pause execution, return one item lazily on `next()`, and resume from its saved state—consuming `O(1)` memory even when streaming million-row files.',
+    followUp: 'What is the difference between `[x*x for x in range(1000)]` and `(x*x for x in range(1000))`?',
+  },
+  {
+    id: 'iq-fresh-py-7',
+    topic: 'Python',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Wipro', 'Cognizant'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Explain `*args` and `**kwargs` in Python functions.',
+    shortAnswer:
+      '`*args` collects any extra positional arguments into a `tuple`. `**kwargs` collects any extra keyword arguments into a `dict`. They are widely used in wrapper functions, decorators, and subclass constructors forwarding arguments.',
+    followUp: 'What is the required parameter order in `def fn(a, *args, b=1, **kwargs)`?',
+  },
+  {
+    id: 'iq-fresh-py-8',
+    topic: 'Python',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'Capgemini'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Explain Shallow Copy (`copy.copy`) vs Deep Copy (`copy.deepcopy`) in Python.',
+    shortAnswer:
+      '`copy.copy(obj)` creates a new outer container, but nested mutable objects (like inner lists) still point to the same references. `copy.deepcopy(obj)` recursively clones every nested object so mutating the copy never affects the original.',
+    followUp: 'What does `new_list = old_list[:]` perform—shallow or deep copy? (Shallow.)',
+  },
+  {
+    id: 'iq-fresh-py-9',
+    topic: 'Python',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Wipro', 'Accenture'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What are List, Dict, and Set Comprehensions, and why are they preferred?',
+    shortAnswer:
+      'Comprehensions provide a concise, readable syntax to build collections (`[x*2 for x in nums if x > 0]`). They are faster than manual `.append()` loops in Python because the loop iteration runs inside C-level bytecode without repeated method-lookup overhead.',
+    followUp: 'How do you write a dictionary comprehension to invert `{k: v}` to `{v: k}`?',
+  },
+  {
+    id: 'iq-fresh-py-10',
+    topic: 'Python',
+    difficulty: 'Medium',
+    companies: ['Amazon', 'Razorpay', 'Infosys SP'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What is the difference between `__new__` and `__init__` in Python?',
+    shortAnswer:
+      '`__new__` is a static method called *first* to allocate and return the new object instance (rarely overridden except for Singletons or subclassing immutable types). `__init__` is called *after* creation to initialize the instance’s attributes (`self`).',
+    followUp: 'Why is `self` passed explicitly as the first parameter of instance methods in Python?',
+  },
+  {
+    id: 'iq-fresh-py-11',
+    topic: 'Python',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Cognizant', 'Wipro'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'How does `try / except / else / finally` work in Python?',
+    shortAnswer:
+      '`try` runs risky code. `except` catches specified exceptions. `else` runs **only if no exception** occurred in `try`. `finally` **always** runs (whether an exception occurred or not) for cleanup like closing sockets or DB cursors.',
+    followUp: 'Why should you avoid bare `except:` and catch specific exceptions instead?',
+  },
+  {
+    id: 'iq-fresh-py-12',
+    topic: 'Python',
+    difficulty: 'Core',
+    companies: ['Infosys SP', 'TCS Prime', 'Amazon'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'How does the `with` statement (Context Manager) work under the hood?',
+    shortAnswer:
+      '`with open("file.txt") as f:` guarantees the resource is cleaned up automatically even if an exception is raised inside the block. Under the hood, Python calls `obj.__enter__()` on entry and `obj.__exit__()` on exit (which closes the file).',
+    followUp: 'How can you write a custom Context Manager using `@contextlib.contextmanager`?',
+  },
+  {
+    id: 'iq-fresh-py-13',
+    topic: 'Python',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Wipro', 'Accenture'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'What are `lambda`, `map()`, and `filter()` in Python?',
+    shortAnswer:
+      '`lambda` creates a small anonymous single-expression function (`lambda x: x * 2`). `map(fn, iter)` applies `fn` lazily to each item; `filter(pred, iter)` yields items where `pred` is truthy. In modern Python, list/generator comprehensions are often preferred for readability.',
+    followUp: 'Where is `lambda` most commonly used in real Python code? (`sorted(..., key=lambda x: x[1])`.)',
+  },
+  {
+    id: 'iq-fresh-py-14',
+    topic: 'Python',
+    difficulty: 'Core',
+    companies: ['TCS Prime', 'Infosys SP', 'Accenture'],
+    source: 'Campus Placement Fresher Bank',
+    question: 'Why do we use Virtual Environments (`venv`) and `requirements.txt`?',
+    shortAnswer:
+      'A Virtual Environment isolates a project’s Python interpreter and installed `pip` packages into a local folder so Project A (needing Django 4) never conflicts with Project B (needing Django 5). `pip freeze > requirements.txt` pins exact versions for reproducible deployments.',
+    followUp: 'What is `if __name__ == "__main__":` used for in Python modules?',
+  },
+];
